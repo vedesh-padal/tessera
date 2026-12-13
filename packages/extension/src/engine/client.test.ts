@@ -63,7 +63,10 @@ class FrameReader {
   }
 }
 
-function harness(t: { after(fn: () => void): void }): {
+function harness(
+  t: { after(fn: () => void): void },
+  timeoutMs?: number,
+): {
   client: EngineClient;
   reader: FrameReader;
   toClient: PassThrough;
@@ -75,7 +78,7 @@ function harness(t: { after(fn: () => void): void }): {
     toClient.end();
   });
   return {
-    client: new EngineClient({ readable: toClient, writable: toEngine }),
+    client: new EngineClient({ readable: toClient, writable: toEngine }, timeoutMs),
     reader: new FrameReader(toEngine),
     toClient,
   };
@@ -149,4 +152,32 @@ test("a reply split across chunks resolves, and two replies in one chunk are mat
 
   assert.deepEqual(await first, { status: "ok" });
   assert.deepEqual(await second, { status: "degraded" });
+});
+
+test("a request with no reply rejects inside the timeout window", async (t) => {
+  const { client } = harness(t, 20);
+
+  const started = Date.now();
+  await assert.rejects(client.health(), (error: unknown) => {
+    assert.ok(error instanceof EngineError);
+    assert.equal(error.code, -32003);
+    assert.match(error.message, /timed out after 20 ms/);
+    return true;
+  });
+  assert.ok(Date.now() - started < 2_000, "the timeout fires instead of hanging");
+});
+
+test("a reply larger than 64 MB is refused instead of buffered", async (t) => {
+  const { client, reader, toClient } = harness(t);
+
+  const reply = client.health();
+  const request = JSON.parse(await reader.next()) as { id: number };
+  const oversized = 64 * 1024 * 1024 + 1;
+  toClient.write(Buffer.from(`Content-Length: ${oversized}\r\n\r\n`, "ascii"));
+
+  await assert.rejects(reply, (error: unknown) => {
+    assert.ok(error instanceof EngineError);
+    assert.equal(error.code, -32007);
+    return true;
+  });
 });

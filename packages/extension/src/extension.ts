@@ -35,11 +35,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     engine.onExit((code) =>
       show("$(circle-slash) Tessera: engine stopped", `Engine exited with code ${code ?? "null"}`),
     );
+    engine.onError((error) => {
+      show("$(error) Tessera: engine failed", error.message);
+      output.appendLine(error.message);
+    });
 
     const result = await engine.client.initialize({
       protocolVersion: PROTOCOL_VERSION,
       clientInfo: {
-        name: "tessera-vscode",
+        name: "tessera",
         version: String(context.extension.packageJSON.version),
       },
       workspaceFolders: (vscode.workspace.workspaceFolders ?? []).map((folder) => ({
@@ -69,6 +73,7 @@ export async function deactivate(): Promise<void> {
 }
 
 function engineBinaryPath(): string | undefined {
+  // shortcut: dev path only, replaced by the bundled bin/<target> before packaging
   const override = process.env.TESSERA_ENGINE_PATH;
   if (override) {
     return override;

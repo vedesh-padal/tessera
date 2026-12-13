@@ -7,6 +7,8 @@ export interface EngineProcess {
   client: EngineClient;
   onStderr(listener: (line: string) => void): void;
   onExit(listener: (code: number | null) => void): void;
+  /** Spawn failures (wrong path, not executable); surfaces instead of throwing. */
+  onError(listener: (error: Error) => void): void;
   /** `shutdown`, then `exit`, then a kill if the process is still there. */
   dispose(): Promise<void>;
 }
@@ -16,6 +18,16 @@ export function spawnEngine(binary: string): EngineProcess {
   const child: ChildProcessWithoutNullStreams = spawn(binary, [], { stdio: "pipe" });
   const client = new EngineClient({ readable: child.stdout, writable: child.stdin });
 
+  const errorListeners: ((error: Error) => void)[] = [];
+  let spawnError: Error | undefined;
+  // Attached immediately: without a listener, a spawn error is an uncaught exception.
+  child.on("error", (error: Error) => {
+    spawnError = error;
+    for (const listener of errorListeners) {
+      listener(error);
+    }
+  });
+
   return {
     client,
     onStderr(listener) {
@@ -24,6 +36,13 @@ export function spawnEngine(binary: string): EngineProcess {
     },
     onExit(listener) {
       child.on("exit", (code) => listener(code));
+    },
+    onError(listener) {
+      if (spawnError) {
+        listener(spawnError);
+        return;
+      }
+      errorListeners.push(listener);
     },
     async dispose() {
       try {

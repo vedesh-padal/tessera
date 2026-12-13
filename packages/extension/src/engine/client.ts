@@ -3,6 +3,12 @@ import type { Readable, Writable } from "node:stream";
 /** The only version this client speaks; the engine refuses anything else. */
 export const PROTOCOL_VERSION = 1 as const;
 
+/** Per-request timeout from `06 §8`; a request with no reply is cancelled locally. */
+export const DEFAULT_TIMEOUT_MS = 30_000;
+
+/** Matches `tess-protocol`'s cap so neither side accepts a larger frame. */
+const MAX_FRAME_BYTES = 64 * 1024 * 1024;
+
 export interface ClientInfo {
   name: string;
   version: string;
@@ -82,7 +88,10 @@ export class EngineClient {
   private buffer: Buffer = Buffer.alloc(0);
   private closed = false;
 
-  constructor(private readonly transport: Transport) {
+  constructor(
+    private readonly transport: Transport,
+    private readonly timeoutMs: number = DEFAULT_TIMEOUT_MS,
+  ) {
     transport.readable.on("data", (chunk: Buffer) => this.receive(chunk));
     transport.readable.on("end", () =>
       this.failAll(new EngineError(-32002, "engine closed the stream")),
@@ -107,7 +116,7 @@ export class EngineClient {
     this.write({ jsonrpc: "2.0", method: "exit" });
   }
 
-  private request<T>(method: string, params?: unknown): Promise<T> {
+  private request<T>(method: string, params?: unknown, timeoutMs: number = this.timeoutMs): Promise<T> {
     if (this.closed) {
       return Promise.reject(new EngineError(-32002, "engine is not running"));
     }
@@ -117,7 +126,22 @@ export class EngineClient {
       message.params = params;
     }
     return new Promise<T>((resolve, reject) => {
-      this.pending.set(id, { resolve: resolve as (value: unknown) => void, reject });
+      // -32003 (Cancelled): the engine never answered, so the client gives up.
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        reject(new EngineError(-32003, `${method} timed out after ${timeoutMs} ms`));
+      }, timeoutMs);
+      timer.unref();
+      this.pending.set(id, {
+        resolve: (value: unknown) => {
+          clearTimeout(timer);
+          resolve(value as T);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
       this.write(message);
     });
   }
@@ -143,6 +167,11 @@ export class EngineClient {
         return;
       }
       const length = Number(match[1]);
+      if (length > MAX_FRAME_BYTES) {
+        this.failAll(new EngineError(-32007, `reply frame of ${length} bytes exceeds the 64 MB limit`));
+        this.buffer = Buffer.alloc(0);
+        return;
+      }
       const bodyStart = headerEnd + 4;
       if (this.buffer.length < bodyStart + length) {
         return;
