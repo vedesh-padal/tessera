@@ -1,0 +1,30 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/tess-core",
+    "crates/tess-workspace",
+    "crates/tess-parse",
+    "crates/tess-lang-rust",
+    "crates/tess-lang-typescript",
+    "crates/tess-lang-python",
+    "crates/tess-lang-java",
+    "crates/tess-lang-go",
+    "crates/tess-resolve",
+    "crates/tess-semantic",
+    "crates/tess-graph",
+    "crates/tess-layout",
+    "crates/tess-diff",
+    "crates/tess-store",
+    "crates/tess-protocol",
+    "crates/tess-daemon",
+    "crates/tess-cli",
+    "crates/tess-mcp",
+]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.100"
+license = "MIT"
+authors = ["Vedesh Padal"]
+repository = "https://github.com/vedesh-padal/tessera"

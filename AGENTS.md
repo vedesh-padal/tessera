@@ -28,19 +28,19 @@ Future code paths (created in milestone M1): `crates/`, `packages/`, `fixtures/`
 
 ## Commands
 
-There is no build yet. Once scaffolding exists, keep this section current. Expected commands:
+The workspace builds. These are the commands CI runs, in order:
 
 ```bash
+pnpm install --frozen-lockfile
 cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
-pnpm install
-pnpm -r build
-pnpm -r test
-pnpm -C packages/webview dev
-node scripts/golden.ts <fixture>
-node scripts/bench.ts
+pnpm -r --if-present build
+node scripts/check-refs.mjs
+node scripts/gen-index.mjs --check
 ```
+
+Toolchain: Node 26 (`.nvmrc`, root `engines.node`), pnpm 12.29.0 (root `packageManager`), Rust 1.100.1 (`rust-toolchain.toml`). `pnpm -r --if-present build` is quiet until a package defines a real `build`.
 
 ## Hard rules
 

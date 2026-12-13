@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M0 complete — spec audited and applied. M1 (foundation) is unblocked.**
+**M1 — foundation. The monorepo is scaffolded; TASK-004 starts the engine.**
 
-No product code exists yet. The repository is docs-only; the next task creates `crates/` and `packages/`.
+The workspace builds and tests are green locally. There is no feature code yet: every crate and package is an empty seam.
 
 ## Done
 
@@ -21,12 +21,13 @@ No product code exists yet. The repository is docs-only; the next task creates `
 - [x] First commit: spec, design system, agent workflow.
 - [x] Spec audit (`TASK-001`): 48 items in `docs/spec/AUDIT.md`.
 - [x] Audit applied (`TASK-002`): 9 batch commits, 43 applied, 5 risks converted to `TASK-017…022`, 0 rejected.
-- [x] `INDEX.md` is generated (`scripts/gen-index.mjs`, `--check` in CI); link check passes.
+- [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
+- [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only.
 
 ## In progress
 
-- [ ] Nothing. `TASK-003` is next.
+- [ ] `TASK-003` CI green on the first push (local: build, test, clippy, pnpm build, both doc checks pass).
 
 ## Blocked
 
@@ -35,8 +36,9 @@ No product code exists yet. The repository is docs-only; the next task creates `
 ## Known issues
 
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
-- No CI for code yet; `docs.yml` runs the INDEX check and a link check.
-- `02 §10` decision IDs were relabelled `D1–D10` during the audit apply (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping. Historical references to "ADR-005" in the audit mean `D5`.
+- `edition = "2021"` is pinned by `02 §6.2`. Revisit it via an ADR **before `TASK-005`**, once the first adapter exercises real Rust; changing it is a spec change, not a scaffold edit.
+- `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
+- `tess-mcp` is a library today; the binary that exposes it is `tessera mcp` in `tess-cli` (`02 §7.1`, `05 §23.1`). Nothing links it yet.
 
 ## Decisions
 
@@ -47,27 +49,29 @@ No product code exists yet. The repository is docs-only; the next task creates `
 - **Attribution:** etchpad is credited as the concept inspiration; no assets or code are copied. See `CREDITS.md`.
 - **Step 0 of the audit (all approved):** no `onStartupFinished` (C13); virtual documents in the built-in diff editor (C4); no coordination file, read-only second window (G5); **zero telemetry in v1** (G8); strings externalized from day one (G9); `none` provider added, `custom` removed (C16); Phase 0 is 4 weeks, total stays 42 (C18); local socket with a short hashed path (G3).
 - **Docs freshness:** `AGENTS.md` and `STATE.md` every loop; `README.md`/`ROADMAP.md` status at milestone boundaries; the spec only via a spec-change task. See `AGENTS.md` §Docs to keep current.
+- **Scaffold shape:** `tess-daemon` is lib + bin (`tessera-engine`) so the dispatcher is unit-testable; `tess-cli` is bin-only (`tessera`). Node 26, pnpm 12.29.0, Rust 1.100.1, edition 2021.
 
 ## Next 3 tasks
 
-- `TASK-003` — Scaffold the monorepo (Rust workspace, pnpm workspace, CI).
 - `TASK-004` — Protocol framing + handshake.
 - `TASK-005` — Rust fixture + node extraction.
+- `TASK-006` — TypeScript/JavaScript fixture + node extraction.
 
 ## How to run
 
-Docs only. The two checks that exist:
-
 ```bash
-node scripts/gen-index.mjs           # regenerate docs/spec/INDEX.md
-node scripts/gen-index.mjs --check   # CI mode
+pnpm install --frozen-lockfile
+cargo build --workspace
+cargo test --workspace
+cargo clippy --workspace -- -D warnings
+pnpm -r --if-present build
+node scripts/check-refs.mjs
+node scripts/gen-index.mjs --check
 ```
-
-After scaffolding: `cargo test --workspace`, `pnpm -r build`.
 
 ## Notes for the next session
 
 - Read `AGENTS.md` first, then `docs/spec/INDEX.md` (generated — never hand-edit it).
-- `docs/spec/AUDIT.md` now opens with the TASK-002 changelog; the findings below it are the historical record, so their line numbers describe the *old* text.
-- Unlisted fixes made during the apply, worth knowing: `tess-lang-ts` → `tess-lang-typescript`; the stray `55 fps` acceptance bar deleted in favour of `06 §15`; motion numbers consolidated into `09 §3.5`; error codes `-32009` (auth) and `-32010` (read-only) added.
-- `TASK-003` must use `crates/tess-daemon` (binary `tessera-engine`) and `packages/design`.
+- `TASK-004` owns the first real code: framing + `initialize` / `initialized` / `health` / `shutdown` in `crates/tess-protocol`, `crates/tess-daemon`, `packages/extension/src/engine`.
+- `tess-daemon`'s `run()` is a stub; the unit tests for the dispatcher go against the library, the integration test spawns `tessera-engine`.
+- Do not add a package `build` script until there is something to build; `--if-present` is deliberate.

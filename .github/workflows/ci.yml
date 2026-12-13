@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
+      # Reads `packageManager` from the root package.json; no version here on purpose.
+      - uses: pnpm/action-setup@v4
+
+      - name: Install (pnpm)
+        run: pnpm install --frozen-lockfile
+
+      - name: Build (Rust)
+        run: cargo build --workspace
+
+      - name: Test (Rust)
+        run: cargo test --workspace
+
+      - name: Clippy
+        run: cargo clippy --workspace -- -D warnings
+
+      - name: Build (pnpm)
+        run: pnpm -r --if-present build
+
+      - name: Cross-references resolve
+        run: node scripts/check-refs.mjs
+
+      - name: INDEX.md is generated
+        run: node scripts/gen-index.mjs --check

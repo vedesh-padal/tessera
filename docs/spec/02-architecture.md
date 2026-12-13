@@ -404,6 +404,7 @@ tessera/
 - Rust `tess-protocol` derives `serde` + `schemars` JSON Schema.
 - CI generates TypeScript types and zod validators into `packages/protocol`.
 - Both sides fail fast on unknown `method`/`type`; `apiVersion` is negotiated at `initialize`.
+- `tess-mcp` is a library, not a process: the `tessera mcp` subcommand of `tess-cli` is the binary that exposes it (`05 §23.1`), and `tess-daemon` does not link it.
 
 ### 7.2 Engine binary packaging
 

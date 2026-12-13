@@ -1,0 +1,62 @@
+{
+  "name": "tessera",
+  "displayName": "Tessera — Spatial Code Map",
+  "description": "A live map of your codebase's real constructs and references.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "vedesh-padal",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vedesh-padal/tessera"
+  },
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "main": "./dist/extension.js",
+  "extensionKind": ["workspace"],
+  "capabilities": {
+    "virtualWorkspaces": false,
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "The map is disabled until the workspace is trusted."
+    }
+  },
+  "activationEvents": [
+    "onView:tessera.map",
+    "onView:tessera.scopes",
+    "onCommand:tessera.openMap",
+    "onCommand:tessera.traceSelection",
+    "workspaceContains:**/Cargo.toml",
+    "workspaceContains:**/package.json",
+    "workspaceContains:**/pyproject.toml",
+    "workspaceContains:**/pom.xml",
+    "workspaceContains:**/build.gradle*",
+    "workspaceContains:**/go.mod"
+  ],
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tessera",
+          "title": "Tessera",
+          "icon": "media/tessera.svg"
+        }
+      ]
+    },
+    "views": {
+      "tessera": [
+        { "id": "tessera.map", "name": "Map", "type": "webview" },
+        { "id": "tessera.scopes", "name": "Scopes" },
+        { "id": "tessera.overlays", "name": "Overlays" },
+        { "id": "tessera.index", "name": "Index" }
+      ]
+    },
+    "commands": [],
+    "menus": {},
+    "keybindings": [],
+    "configuration": {},
+    "terminal": { "profiles": [] },
+    "walkthroughs": [],
+    "customEditors": []
+  }
+}

@@ -1,0 +1,15 @@
+[package]
+name = "tess-daemon"
+description = "Long-lived stdio JSON-RPC server for the engine."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+
+[dependencies]
+
+[[bin]]
+name = "tessera-engine"
+path = "src/main.rs"

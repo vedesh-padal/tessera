@@ -1,0 +1,14 @@
+{
+  "name": "tessera",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "test": "pnpm -r --if-present test",
+    "check:docs": "node scripts/check-refs.mjs && node scripts/gen-index.mjs --check"
+  }
+}

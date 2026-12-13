@@ -6,7 +6,7 @@ Tessera turns a repository into a live, deterministic map of its real constructs
 
 > The map is **derived** from source. AI is **layered on top**. Derivation is ground truth; inference never writes into the graph.
 
-**Status: M0 complete — spec audited and applied.** The repository contains the build specification, the design system, the audit, the agent operating files, and the backlog. M1 (foundation) starts with the monorepo scaffold; there is no product code yet.
+**Status: M1 — monorepo scaffolded.** The Cargo workspace (18 crates), the pnpm workspace (5 packages) and CI exist; `cargo build --workspace`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings` and `pnpm -r --if-present build` all pass. There is no feature code yet — the crates and packages are empty seams for TASK-004 onward.
 
 ---
 
