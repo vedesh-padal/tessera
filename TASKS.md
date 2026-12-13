@@ -251,7 +251,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Done when: the extension imports generated types, no hand-written duplicate remains, and the stale check runs in CI.
 - Do not: hand-edit generated files; introduce a second schema source; switch to `ts-rs` or `typeshare` (that is a spec change). Codegen tooling is the only new dependency surface: propose each package and what it replaces before installing anything.
 
-### TASK-025 — Rust adapter: remaining declaration kinds · TODO
+### TASK-025 — Rust adapter: remaining declaration kinds · DONE
 - Blocked by: `TASK-005`
 - Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-core/**`
 - Spec: 03 §2.2, §2.3, §5.1
@@ -259,6 +259,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Tests: extend the fixture and the golden with one of each; a `#[path]` module; a `#[test]` function flagged; a private and a `pub(crate)` declaration with distinct visibility. The golden gains `visibility` and `isTest` columns, or the mapping is untested.
 - Done when: the golden covers every row of 03 §5.1's declaration table.
 - Do not: emit edges; `TASK-006` owns those.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49135302039>
 
 ### TASK-026 — Unresolved reference diagnostics · TODO
 - Blocked by: `TASK-006`
