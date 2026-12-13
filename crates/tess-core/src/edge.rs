@@ -5,6 +5,8 @@ use crate::{ByteRange, NodeId, id::encode_base32};
 /// The edge kinds this build emits. The full vocabulary is larger (`03 §3.1`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum EdgeKind {
+    Contains,
+    Declares,
     Calls,
     References,
     Imports,
@@ -15,6 +17,8 @@ pub enum EdgeKind {
 impl EdgeKind {
     pub fn as_str(self) -> &'static str {
         match self {
+            Self::Contains => "contains",
+            Self::Declares => "declares",
             Self::Calls => "calls",
             Self::References => "references",
             Self::Imports => "imports",

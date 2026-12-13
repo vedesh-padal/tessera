@@ -360,3 +360,81 @@ fn a_path_module_is_resolved_to_a_second_file() {
     assert_eq!(handle.file, "src/other.rs");
     assert_eq!(handle.visibility, Visibility::Public);
 }
+
+#[test]
+fn every_non_root_node_has_exactly_one_incoming_contains() {
+    let parsed = parse_fixture();
+    let root = parsed
+        .nodes
+        .iter()
+        .find(|node| node.kind == NodeKind::File && node.qualified_name == "src/lib.rs")
+        .expect("the crate-root file");
+
+    for node in &parsed.nodes {
+        let incoming = parsed
+            .edges
+            .iter()
+            .filter(|edge| edge.kind == EdgeKind::Contains && edge.to == node.id)
+            .count();
+        if node.id == root.id {
+            assert_eq!(incoming, 0, "the root has no parent");
+        } else {
+            assert_eq!(
+                incoming, 1,
+                "{} must have exactly one parent",
+                node.qualified_name
+            );
+        }
+    }
+}
+
+#[test]
+fn files_and_modules_declare_their_direct_declarations() {
+    let parsed = parse_fixture();
+    let by_id = |id: &tess_core::NodeId| {
+        parsed
+            .nodes
+            .iter()
+            .find(|node| &node.id == id)
+            .expect("edge endpoints exist")
+    };
+
+    for edge in parsed
+        .edges
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Declares)
+    {
+        let parent = by_id(&edge.from);
+        let child = by_id(&edge.to);
+        assert!(
+            matches!(parent.kind, NodeKind::File | NodeKind::Module),
+            "declares comes from a file or module, not {:?}",
+            parent.kind
+        );
+        assert_ne!(child.kind, NodeKind::File, "a file is not a declaration");
+        assert_eq!(edge.confidence, Confidence::Resolved);
+        assert_eq!(edge.evidence, child.range, "evidence is the child's range");
+    }
+
+    for edge in parsed
+        .edges
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Contains)
+    {
+        let parent = by_id(&edge.from);
+        let child = by_id(&edge.to);
+        if matches!(parent.kind, NodeKind::File | NodeKind::Module) && child.kind != NodeKind::File
+        {
+            assert!(
+                parsed.edges.iter().any(|candidate| {
+                    candidate.kind == EdgeKind::Declares
+                        && candidate.from == edge.from
+                        && candidate.to == edge.to
+                }),
+                "{} must be declared by its {}",
+                child.qualified_name,
+                parent.qualified_name
+            );
+        }
+    }
+}

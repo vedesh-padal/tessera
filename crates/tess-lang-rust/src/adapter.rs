@@ -77,7 +77,16 @@ impl RustAdapter {
         file: &SourceFile<'_>,
         package: &PackageContext<'_>,
     ) -> Result<ParsedFile, ParseError> {
-        Ok(self.parse_source(file, package, &package.root())?.parsed)
+        let mut parsed = self.parse_source(file, package, &package.root())?.parsed;
+        let mut sources = HashMap::new();
+        sources.insert(file.path.to_owned(), file.source.to_owned());
+        parsed.edges.extend(structural_edges(
+            &parsed.nodes,
+            &HashMap::new(),
+            &sources,
+            &package.root(),
+        ));
+        Ok(parsed)
     }
 
     /// Parses a crate root and every `mod x;` file the loader can supply.
@@ -96,6 +105,8 @@ impl RustAdapter {
     {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
+        let mut sources: HashMap<String, String> = HashMap::new();
+        let mut file_parents: HashMap<String, String> = HashMap::new();
         let mut seen = HashSet::new();
         let mut queue = vec![(root.path.to_owned(), root.source.to_owned(), package.root())];
 
@@ -110,15 +121,24 @@ impl RustAdapter {
             let parsed = self.parse_source(&file, package, &scope)?;
             nodes.extend(parsed.parsed.nodes);
             edges.extend(parsed.parsed.edges);
+            sources.insert(path, source);
             for module in parsed.modules {
                 for candidate in module.candidates {
                     if let Some(child) = load(&candidate) {
+                        file_parents.insert(candidate.clone(), module.scope.clone());
                         queue.push((candidate, child, module.scope.clone()));
                         break;
                     }
                 }
             }
         }
+
+        edges.extend(structural_edges(
+            &nodes,
+            &file_parents,
+            &sources,
+            &package.root(),
+        ));
 
         Ok(ParsedFile { nodes, edges })
     }
@@ -665,6 +685,74 @@ impl<'a> Walker<'a> {
 }
 
 // ---------------------------------------------------------------- edges
+
+/// `contains` for every non-root node, plus `declares` from files and modules.
+/// Both are structural: the adapter's own tree, `resolved`, not inferred.
+fn structural_edges(
+    nodes: &[CodeNode],
+    file_parents: &HashMap<String, String>,
+    sources: &HashMap<String, String>,
+    package_root: &str,
+) -> Vec<CodeEdge> {
+    let mut files_by_path: HashMap<&str, &CodeNode> = HashMap::new();
+    let mut by_qname: HashMap<&str, &CodeNode> = HashMap::new();
+    for node in nodes {
+        if node.kind == NodeKind::File {
+            files_by_path.insert(node.qualified_name.as_str(), node);
+        } else {
+            by_qname.entry(node.qualified_name.as_str()).or_insert(node);
+        }
+    }
+
+    let mut out = Vec::new();
+    for node in nodes {
+        let parent = if node.kind == NodeKind::File {
+            file_parents
+                .get(&node.qualified_name)
+                .and_then(|module| by_qname.get(module.as_str()).copied())
+        } else {
+            let Some((prefix, _)) = node.qualified_name.rsplit_once("::") else {
+                continue;
+            };
+            if prefix == package_root {
+                files_by_path.get(node.file.as_str()).copied()
+            } else {
+                by_qname.get(prefix).copied()
+            }
+        };
+        let Some(parent) = parent else {
+            continue;
+        };
+        let Some(source) = sources.get(&node.file) else {
+            continue;
+        };
+        let snippet = &source[node.range.start..node.range.end];
+        let hash = snippet_hash(snippet.as_bytes());
+
+        out.push(CodeEdge {
+            id: EdgeId::derive(&parent.id, &node.id, EdgeKind::Contains, &hash),
+            kind: EdgeKind::Contains,
+            from: parent.id.clone(),
+            to: node.id.clone(),
+            confidence: Confidence::Resolved,
+            evidence: node.range,
+            count: 1,
+        });
+
+        if matches!(parent.kind, NodeKind::File | NodeKind::Module) && node.kind != NodeKind::File {
+            out.push(CodeEdge {
+                id: EdgeId::derive(&parent.id, &node.id, EdgeKind::Declares, &hash),
+                kind: EdgeKind::Declares,
+                from: parent.id.clone(),
+                to: node.id.clone(),
+                confidence: Confidence::Resolved,
+                evidence: node.range,
+                count: 1,
+            });
+        }
+    }
+    out
+}
 
 /// Name → node lookups for one file. Everything here resolves locally; a name
 /// that matches nothing, or several things, yields no edge.
