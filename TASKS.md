@@ -57,14 +57,17 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: implement features; add dependencies the scaffold does not need; create a crate or package that 02 §7 does not list.
 
 ### TASK-004 — Protocol framing + handshake · TODO
-- Scope: `crates/tess-protocol/**`, `crates/tess-daemon/**`, `packages/extension/src/engine/**`
-- Spec: 06 §8, §9, §10
-- Do: LSP-style `Content-Length` framing; `initialize`, `initialized`, `health`, `shutdown`; extension spawns the engine and shows status.
-- Tests: round-trip parse; unknown method → `-32601`; request before init → `-32002`; integration test spawns the engine.
-- Done when: the integration test initializes, calls `health`, and shuts down cleanly.
-- Do not: add graph methods yet.
+- Scope: `crates/tess-protocol/**`, `crates/tess-daemon/**`, `packages/extension/**`
+- Spec: 06 §8, §9, §10; 03 §9.4 (`InitializeParams` / `InitializeResult`)
+- Do: LSP-style `Content-Length` framing over stdio; `stderr` carries logs, never protocol data. `initialize` → `initialized` → `health` → `shutdown` → `exit`, with the state machine refusing any request before `initialize`. The extension spawns `target/debug/tessera-engine`, wires stdin/stdout, and shows engine status (status bar item or output channel).
+  Toolchain: this task is where `packages/extension` gets one. Add `typescript`, `@types/node`, `@types/vscode` as devDependencies, a `tsconfig.json` emitting to `dist/`, `build` = `tsc`, `test` = `node --test` over the compiled tests. No bundler, no test framework, and never a `vscode` dependency — it is provided at runtime.
+  Seams: `tess-protocol`'s public framing API; `tess-daemon`'s dispatcher over a reader/writer pair; `EngineClient` over an injected transport.
+- Tests: framing round-trip including a body with `\r\n` and a multi-byte character; unknown method → `-32601`; request before `initialize` → `-32002`; `shutdown` then `exit`; a Rust integration test spawns the binary via `CARGO_BIN_EXE_tessera-engine` and completes the handshake; a TS unit test drives `EngineClient` against a fake duplex, no child process.
+- Done when: the integration test initializes, calls `health`, shuts down; the TS client test passes; the extension shows engine status; CI is green.
+- Do not: add graph methods; build codegen; hand-write more than the envelope plus the four handshake types on the TS side. `protocolVersion` is the literal `1` on both sides and the engine refuses a mismatch — `TASK-024` replaces the hand-written TS types before `TASK-005`.
 
 ### TASK-005 — Rust fixture + node extraction · TODO
+- Blocked by: `TASK-024` (generated protocol types before graph methods)
 - Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`
 - Spec: 03 §2, §4, §5.1
 - Do: parse a small Rust crate into `file`, `module`, `struct`, `trait`, `enum`, `function`, `method`, `field` nodes with ranges and stable UIDs.
@@ -235,6 +238,15 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Tests: a fixture token added to one output only fails; a missing `NodeKind` entry fails to compile; a `--ep-` token fails the lint.
 - Done when: CI runs the parity test and the prefix grep.
 - Do not: rename tokens by hand; the generator owns both files.
+
+### TASK-024 — Protocol codegen: Rust → TypeScript · TODO
+- Blocked by: `TASK-004`
+- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `scripts/**`, `.github/workflows/ci.yml`
+- Spec: 02 §7.1; 03 §9.4
+- Do: derive `schemars` on the `tess-protocol` types; generate TypeScript types (and zod validators) into `packages/protocol`; add a `--check` mode that fails CI when the committed output is stale, the same pattern as `gen-index.mjs`.
+- Tests: a changed Rust field with unregenerated output fails the check; the generated types compile under `pnpm -r build`.
+- Done when: `packages/extension` imports the generated types instead of its hand-written four, and the stale check runs in CI.
+- Do not: hand-edit generated files; introduce a second schema source. `zod` is the one dependency this task may add; ask before adding any other.
 
 ---
 
