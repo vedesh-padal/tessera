@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M1 — foundation. The Rust adapter emits nodes and edges; TASK-007 adds layout.**
+**M1 — foundation. The Rust graph lays out deterministically; TASK-008 renders it.**
 
-The workspace builds; the handshake is implemented and the Rust adapter parses `rust-small` into 17 nodes and 11 edges with stable IDs. No layout or renderer yet.
+The workspace builds; the Rust adapter produces a 36-node / 69-edge graph and `tess-layout` places it deterministically. No scene payload or renderer yet.
 
 ## Done
 
@@ -25,6 +25,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses `
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
+- [x] `TASK-007` deterministic layout: containment tree from `contains`, per-kind sizes, 300/120 iterations per level, exact repulsion, edge attraction, gravity, collision and quench, 0.5 snap, 1-unit-quantized hash; pinned previous positions keep ≥95% stable.
 - [x] `TASK-025` Rust rows: `union`, `type_alias`, `constant`, `static`, `macro`; `Visibility` + `NodeFlags` on `CodeNode`; `#[path]` module parsed from `src/other.rs`; 37-node golden with visibility/isTest columns. CI green at `a4de91d` (run 49135302039).
 - [x] `TASK-006` Rust edges: `calls`, `references`, `imports`, `re_exports`, `implements` with evidence ranges and edge IDs per 03 §4.2; 11-row golden plus macro, external-import, ambiguity and no-exact tests. CI green at `021960e` (run 49134523049).
 - [x] `TASK-005` Rust nodes: `tess-lang-rust` parses `fixtures/rust-small` into `file`, `module`, `struct`, `trait`, `enum`, `function`, `method`, `field` with byte ranges and IDs from `03 §4.1`; 15-row golden (including enum variants and two `Self`-returning constructors) plus re-parse, line-shift, duplicate-method and malformed-input tests. CI green at `4f6730c` (run 49130155438).
@@ -34,7 +35,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses `
 
 ## In progress
 
-- [ ] `TASK-007` — deterministic layout. Blocked-by cleared.
+- [ ] `TASK-007` CI green on push (local: 33 Rust tests, clippy, fmt, codegen and doc checks pass).
 
 ## Blocked
 
@@ -66,9 +67,9 @@ The workspace builds; the handshake is implemented and the Rust adapter parses `
 
 ## Next 3 tasks
 
-- `TASK-007` — Deterministic layout.
 - `TASK-008` — Scene payload + webview render.
 - `TASK-009` — Hover + selection.
+- `TASK-010` — Java adapter: Maven/Gradle modules.
 
 ## How to run
 
