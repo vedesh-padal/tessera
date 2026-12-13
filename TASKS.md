@@ -86,7 +86,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: expand macros, resolve across crates, or touch layout/renderer.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49134523049>
 
-### TASK-007 — Deterministic layout · TODO
+### TASK-007 — Deterministic layout · DONE
 - Blocked by: `TASK-027` (the layout tree comes from `contains` edges, 04 §3.1)
 - Scope: `crates/tess-layout/**`, `Cargo.toml`
 - Spec: 04 §3, §4.2–§4.5, §5
@@ -95,6 +95,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: two runs produce the identical hash; editing one node keeps ≥ 95% of positions; the result does not depend on input order.
 - Done when: the hash and stability tests pass, and a repeat run is byte-identical.
 - Do not: animation, camera, scene payloads, persistence, or parallelism.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49141136146>
 
 ### TASK-008 — Scene payload + webview render · TODO
 - Scope: `packages/protocol/**`, `packages/webview/**`, `packages/design/**`
