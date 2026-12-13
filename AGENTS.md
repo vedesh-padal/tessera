@@ -79,6 +79,7 @@ Toolchain: Node 26 (`.nvmrc`, root `engines.node`), pnpm 12.29.0 (root `packageM
 | Payloads, settings, commands, glossary | `docs/spec/08-appendix.md` |
 | Design language and QA | `docs/spec/09-design-system.md` |
 | Agent workflow | `docs/spec/10-agent-build-playbook.md` |
+| Rust conventions (errors, modules, dependencies) | `docs/rust-conventions.md` |
 
 Use `docs/spec/INDEX.md` to load only the sections a task needs.
 

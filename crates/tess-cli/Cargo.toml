@@ -13,3 +13,6 @@ repository.workspace = true
 [[bin]]
 name = "tessera"
 path = "src/main.rs"
+
+[lints]
+workspace = true

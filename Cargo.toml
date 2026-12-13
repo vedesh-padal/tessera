@@ -28,3 +28,8 @@ rust-version = "1.100"
 license = "MIT"
 authors = ["Vedesh Padal"]
 repository = "https://github.com/vedesh-padal/tessera"
+
+# Applied by every member through `[lints] workspace = true` in its manifest.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
