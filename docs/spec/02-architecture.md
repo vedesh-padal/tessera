@@ -101,7 +101,7 @@ The split gives:
 | `git` | Git extension API wrapper; fallbacks to `git` CLI for missing capabilities |
 | `github` | Auth session, PR metadata, rate-limit handling, caching |
 | `storage` | Workspace storage paths, secrets, global state |
-| `diagnostics` | Local logs and a user-copied bundle; no analytics channel (`06 §17`) |
+| `diagnostics` | Local logs and a user-copied bundle; no analytics channel (`06 §18`) |
 | `logging` | Output channel + rolling log file; redaction |
 | `i18n` | String bundles (`l10n/`, `strings.ts`); see `06 §2.10` |
 
@@ -516,7 +516,7 @@ Decision IDs (`D1`–`D10`) are local to this table and stable. Canonical, longe
 | D7 | AI overlays as files + validated anchors | Accepted | 05 §16–§17 | [ADR-0003](../../docs/adr/0003-derived-graph-is-ground-truth.md) |
 | D8 | MCP + CLI as the agent contract | Accepted | 05 §22–§23 | |
 | D9 | Platform-specific VSIX + signed binaries | Accepted | §4.1, 06 §20 | |
-| D10 | No telemetry in v1; code never leaves the machine | Accepted | 06 §17 | |
+| D10 | No telemetry in v1; code never leaves the machine | Accepted | 06 §18 | |
 
 ### 10.1 Decisions ledger
 

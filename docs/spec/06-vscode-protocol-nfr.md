@@ -710,14 +710,6 @@ Composition: activation < 100 ms + warm start < 2 s + first scene < 1.5 s ≈ 3.
 - A broken grammar/adapter cannot take down other languages.
 - Errors are actionable: what failed, what still works, what to do next (§12.1).
 
-## 17. Privacy
-
-- **v1 ships no telemetry.** There is no endpoint, no collector, no queue and no opt-in toggle. Nothing about a user's code, workspace, machine or usage leaves the machine.
-- The performance counters in §15 and `04 §12.3` are **local**: a dev HUD behind `tessera.debug.stats`, a diagnostics bundle the user copies explicitly, and the CI benchmark dashboard that runs on synthetic repos. None of them is a product telemetry channel.
-- `Copy Diagnostics` is the only export path. It is user-initiated, redacted (§7.3), and shows its contents before writing.
-- If telemetry is ever added, it requires a new ADR, a settings row, a documented event schema and a privacy statement — not a quiet counter. `docs/adr/0003` and decision D10 in `02 §10` are the current record.
-- The privacy statement in the Marketplace listing must match this section word for word on the question of data leaving the machine.
-
 ## 17. Security threat model
 
 | Threat | Mitigation |
@@ -742,6 +734,13 @@ Additional rules:
 - The webview cannot navigate, open external URLs, or load remote resources.
 
 ## 18. Privacy and data flows
+
+**v1 ships no telemetry.** There is no endpoint, no collector, no queue and no opt-in toggle. Nothing about a user's code, workspace, machine or usage leaves the machine.
+
+- The performance counters in §15 and `04 §12.3` are **local**: a dev HUD behind `tessera.debug.stats`, a diagnostics bundle the user copies explicitly, and the CI benchmark dashboard that runs on synthetic repos. None of them is a product telemetry channel.
+- `Copy Diagnostics` is the only export path. It is user-initiated, redacted (§7.3), and shows its contents before writing.
+- If telemetry is ever added, it requires a new ADR, a settings row, a documented event schema and a privacy statement — not a quiet counter. `docs/adr/0003` and decision D10 in `02 §10` are the current record.
+- The privacy statement in the Marketplace listing must match this section, and the table below, word for word on the question of data leaving the machine.
 
 | Action | Data leaving the machine | Control |
 |---|---|---|

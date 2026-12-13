@@ -347,7 +347,6 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | §14 | Protocol security |
 | §15 | Performance |
 | §16 | Reliability |
-| §17 | Privacy |
 | §17 | Security threat model |
 | §18 | Privacy and data flows |
 | §19 | Accessibility |

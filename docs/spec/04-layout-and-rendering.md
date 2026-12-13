@@ -643,7 +643,7 @@ The user sees a small “performance mode” badge; the setting can force a leve
 - Frame time histogram (p50/p95/p99) in a dev HUD (`tessera.debug.stats`).
 - Scene build time, node/edge counts, draw calls, GPU memory estimate.
 - Long-task observer for > 50 ms tasks.
-- Local counters only (node count, level, frame p95, crash type) for the dev HUD and a user-copied diagnostics bundle; never sent anywhere (`06 §17`).
+- Local counters only (node count, level, frame p95, crash type) for the dev HUD and a user-copied diagnostics bundle; never sent anywhere (`06 §18`).
 
 ---
 

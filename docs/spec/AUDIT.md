@@ -41,7 +41,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | G5 | applied | 02 §4.4 | Coordination file deleted; the second window is read-only and re-indexes in memory |
 | G6 | applied | 06 §7.4 (new) | Three persistence owners with `apiVersion` on the two committed files; positions stay in redb |
 | G7 | applied | 06 §12.1 (new), 01 §16, 09 §5.10 | One code→copy→action table for every surfaced error; webview and CLI reuse it |
-| G8 | applied | 06 §17, §7.1, §18; 02 §3.1; 04 §12.3; 08 §E; 01 §1.3 | Zero telemetry in v1: the setting, the queue row and the counters are gone; local diagnostics only |
+| G8 | applied | 06 §18 (opening), §7.1, §18 table; 02 §3.1; 04 §12.3; 08 §E; 01 §1.3 | Zero telemetry in v1: the setting, the queue row and the counters are gone; local diagnostics only |
 | G9 | applied | 06 §2.10 (new), 09 §2.3, 02 §3.1/§7 | English-only UI, all strings externalised from day one; engine emits codes, not prose |
 | G10 | applied | 03 §2.1, 01 §4.4, 08 §E, 09 §4.1/§10 | `test` removed from `NodeKind`; it is a flag on a callable, and the design map no longer carries a fake kind |
 | R1 | converted | `TASKS.md` TASK-018 | Renderer scale spike (was a risk, not a spec edit) |
@@ -623,7 +623,7 @@ envelope; every error names one recovery action and what remains usable.
 
 ### G8 — Telemetry events are "opt-in" but undefined · **P2**
 
-**Missing decision:** `02:104`, `06 §17` and `08:319` agree telemetry is off by default and never
+**Missing decision:** `02:104`, `06 §18` and `08:319` agree telemetry is off by default and never
 contains code, and `06:628` lists counters ("index duration by stage, node/edge counts, cache hit
 rate…"). There is no event schema, no property list, no retention, and no way to review what is sent.
 
@@ -633,7 +633,7 @@ marketplace review, and it invites ad-hoc counters that violate `02:104`.
 **Proposed default:** three events (`index`, `render`, `failure`) with a frozen property allowlist,
 a "show what would be sent" command, and a 30-day retention note.
 
-**Edit:** new `06 §17.1`.
+**Edit:** `06 §18` opening (the policy lives with the data-flow table, not in its own section).
 
 ---
 
