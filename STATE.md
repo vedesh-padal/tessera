@@ -10,6 +10,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses `
 
 ## Done
 
+- [x] `TASK-027` structural edges: `contains` (one per non-root node) and `declares` (file/module → declaration), both `resolved`; 36-node / 69-edge golden. CI green at `179c2bf` (run 49139910324).
 - [x] Product name chosen: **Tessera**.
 - [x] Build spec migrated to `docs/spec/` (10 documents + index + templates).
 - [x] Java and Go added as first-class v1 adapters.
@@ -33,7 +34,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses `
 
 ## In progress
 
-- [ ] Nothing in flight. `TASK-007` is next.
+- [ ] `TASK-007` — deterministic layout. Blocked-by cleared.
 
 ## Blocked
 

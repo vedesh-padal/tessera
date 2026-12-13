@@ -272,7 +272,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Done when: the adapter reports every unbound reference it saw, and no wire is emitted for them.
 - Do not: build the Index UI or the "show unresolved" filter.
 
-### TASK-027 — Structural edges: contains and declares · TODO
+### TASK-027 — Structural edges: contains and declares · DONE
 - Blocked by: `TASK-006`
 - Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `fixtures/rust-small/**`
 - Spec: 03 §3.1, §2.2; 04 §3.1
