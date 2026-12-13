@@ -6,7 +6,7 @@ Operating contract for AI agents working in the Tessera repository. Read this fi
 
 Tessera is a VS Code extension plus a local Rust sidecar plus a WebGL webview that renders a repository as a live, deterministic map of real code constructs and references, with semantic zoom, semantic diff, AI overlays (explain/walkthrough), and agent access via CLI/MCP. **The map is derived from source; AI is layered on top.** Derivation is ground truth; inference never writes into the graph.
 
-Current status: **specification (pre-code)**. The repo contains the spec, design system, agent operating files, and backlog. Do not assume `crates/` or `packages/` exist yet.
+Current status: **M1 — foundation.** The workspace builds: 18 crates, 5 packages, CI, and the stdio handshake (framing, dispatcher, `EngineClient`). There is no graph, layout or renderer yet; `TASK-005` is the first task that produces nodes.
 
 ## Repo map
 

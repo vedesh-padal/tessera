@@ -241,7 +241,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 
 ### TASK-024 — Protocol codegen: Rust → TypeScript · TODO
 - Blocked by: `TASK-004`
-- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/extension/package.json`, `scripts/**`, `.github/workflows/ci.yml`
+- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/extension/package.json`, `packages/extension/src/engine/client.ts`, `packages/extension/src/engine/client.test.ts`, `scripts/**`, `.github/workflows/ci.yml`
 - Spec: 02 §7.1; 03 §9.4
 - Do: derive `schemars` on the `tess-protocol` types; emit the JSON Schema from a named command; generate TypeScript types into `packages/protocol`; commit the generated output; add a `--check` mode that fails CI when it is stale, the same pattern as `gen-index.mjs`. `packages/extension` takes `@tessera/protocol` as a `workspace:*` dependency and imports the generated types instead of its hand-written four.
 - Tests: a changed Rust field with unregenerated output fails the check; `pnpm -r build` builds `protocol` before `extension` and the generated types compile.

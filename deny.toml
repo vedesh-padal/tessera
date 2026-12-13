@@ -1,5 +1,5 @@
-# cargo-deny config (schema for cargo-deny 0.16+). Not wired into CI yet;
-# it runs when the first dependency lands.
+# cargo-deny config (schema for cargo-deny 0.16+).
+# shortcut: not wired into CI, wire it when the first dependency ships in a release
 
 [graph]
 all-features = true
