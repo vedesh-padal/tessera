@@ -1,23 +1,41 @@
 ---
 name: Run Build Loop
-description: Run a builder thread for N cycles without relaying — send one task, wait, verify the commit, review it with a plain-language summary, log it, repeat. Use when asked to run or babysit the build loop on a thread id.
+description: Run a builder thread until a task's Done-when is verified, or for N cycles — send one task, wait, verify the commit, review it with a plain-language summary, log it, repeat. Use when asked to run or babysit the build loop on a thread id.
 ---
 
 # Run the build loop
 
-Use when the human hands you a builder thread id and a cycle count and wants the reviews without relaying each one.
+Use when the human hands you a builder thread id and wants the reviews without relaying each one.
 
 ## Inputs
 
 - **Thread id** — ask once if absent.
-- **Cycles** — default 3. Stop at N; a further cycle is a new decision.
+- **Mode** — `until-done` (default) or `cycles: N`.
 - **Task source** — `STATE.md` next-three, `TASKS.md`, or the human.
+
+## When the loop stops
+
+`until-done` ends when every line of the task's `Done when` is verified by a command **and** the review has no must-fix. Nits never extend it.
+
+Stop immediately and report on any of:
+
+| Condition | Why |
+|---|---|
+| Six cycles reached | The task is mis-scoped, not one cycle short |
+| The same must-fix appears twice | The brief is not working; a human looks |
+| A cycle produces no commit | It is spinning |
+| A pending question | Only the human answers it |
+| A decision only the human can make | Dependency, spec change, architecture |
+| Red CI the next brief cannot fix | Report, do not retry |
+
+`cycles: N` stops at N regardless. Use it for a time-boxed experiment, not for finishing a task.
 
 ## Before the first send
 
 1. Read the builder thread. Running → stop and say so; never steer a running turn. Asking a question → surface it and stop.
-2. Read `STATE.md` and the task. If it is not self-contained (scope, dependencies, or `Done when` unclear), make **one** planner commit batching every task/doc edit for the cycle, before the send.
-3. Open `docs/notes/loop/task-<id>.md`.
+2. Read `STATE.md` and the task. If the `Done when` is not checkable by a command, stop and fix the task first: a loop that converges on a weak bar converges on weak work.
+3. If the task is not self-contained (scope, dependencies), make **one** planner commit batching every task/doc edit for the cycle, before the send.
+4. Open `docs/notes/loop/task-<id>.md`.
 
 ## The cycle
 
@@ -25,7 +43,7 @@ Use when the human hands you a builder thread id and a cycle count and wants the
 2. Send `mode: auto`; capture the run id.
 3. Wait with `t3_thread_wait` at 45 s; re-wait on timeout. Do not poll.
 4. On completion: read the reply, then verify independently — `git log`, `git show --stat`, the task's `Done when` list, tests, CI, task status.
-5. Append the review to the log, then start the next cycle.
+5. Append the review to the log, then check the stop table before the next send.
 
 ## Review contract
 
@@ -62,14 +80,15 @@ The rest is evidence. A finding without a command or a `file:line` is an opinion
 - Red CI makes the next brief "fix", not "next task".
 - Never send into a running turn.
 - A dead turn resumes from the last log entry.
-- Stop at N.
+- The loop ends on the task's `Done when`, not on the reviewer's mood.
+- Nits never extend the loop.
 
 ## Failure handling
 
 - **Pending question** — surface and stop. Never answer for the human.
 - **Timeout** — re-wait; report after three consecutive timeouts.
 - **Provider failure** — report the run id and stop; no blind retry.
-- **Red CI** — the next brief is the failure.
+- **Context long** — stop at the cap and resume in a fresh session from the log.
 
 ## Output
 

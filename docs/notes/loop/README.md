@@ -24,4 +24,6 @@ Verdict: fix before cycle 2. Next brief: add evidence ranges to import edges.
 
 Why task-first rather than date-first: the task is what you look up, and the date is metadata. A date in the filename would create a second file for a rerun of the same task and would encode how much you worked into the tree.
 
+A loop ends when every line of the task's `Done when` is verified and no must-fix remains. Nits do not extend it. Six cycles is the hard cap; hitting it means the task was mis-scoped.
+
 The log is committed once, at the end of the loop.

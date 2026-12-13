@@ -81,7 +81,9 @@ Rules that prevent the usual failures:
 
 The procedure lives in `.opencode/skills/run-build-loop/SKILL.md`; this section is the why.
 
-Use when asked to run the builder for N cycles without relaying.
+Use when asked to run the builder until a task is verified, or for N cycles, without relaying.
+
+**Stop.** `until-done` ends when every line of the task's `Done when` is verified by a command and the review has no must-fix. Nits do not extend it. Also stop on: six cycles, the same must-fix twice, a cycle with no commit, a pending question, a decision only the human can make, or red CI the next brief cannot fix. `cycles: N` stops at N regardless.
 
 **Log.** One file per task: `docs/notes/loop/task-<id>.md`. Append a `## <date> — run <n>` section per loop, and a `### Cycle <n>` block per cycle. The task is the unit of retrieval; the date is metadata, so a rerun appends instead of creating a second file. If the turn dies mid-loop, the log already on disk is the record.
 
@@ -112,7 +114,7 @@ Use when asked to run the builder for N cycles without relaying.
 - The review is a deliverable, not a step: posted blocks must equal completed cycles.
 - One task per cycle. A finding does not become the next task unless it is a must-fix.
 - Red CI makes the next brief "fix", not "next task".
-- Stop at N. A further cycle is a new decision, not a default.
+- Stop on the mode's condition: the task's `Done when` verified with no must-fix, or N cycles; six is the hard cap either way.
 
 ## Audit kickoff prompt (M0 — used)
 
