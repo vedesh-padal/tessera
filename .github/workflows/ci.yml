@@ -40,6 +40,9 @@ jobs:
       - name: Build (pnpm)
         run: pnpm -r --if-present build
 
+      - name: Test (pnpm)
+        run: pnpm -r --if-present test
+
       - name: Cross-references resolve
         run: node scripts/check-refs.mjs
 
