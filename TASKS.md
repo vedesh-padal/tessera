@@ -204,6 +204,33 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the state-restore test passes.
 - Do not: change the base layout on isolate.
 
+### TASK-032 — TypeScript/JavaScript adapter · TODO
+- Blocked by: `TASK-031`
+- Scope: `fixtures/ts-small/**`, `crates/tess-lang-typescript/**`
+- Spec: 03 §5.2
+- Do: package discovery from `package.json`, files, modules, classes, interfaces, type aliases, functions, methods, properties, enums and JSX components; imports and re-exports; `implements` and `extends`; `isTest` from `*.test.*` and `*.spec.*`.
+- Tests: a golden node/edge set for the fixture, plus one JSX component and one `.d.ts` case.
+- Done when: the golden graph passes and unresolved imports are reported, not guessed.
+- Do not: run `npm install`, `tsc`, or a language server.
+
+### TASK-033 — Python adapter · TODO
+- Blocked by: `TASK-031`
+- Scope: `fixtures/python-small/**`, `crates/tess-lang-python/**`
+- Spec: 03 §5.3
+- Do: modules and packages (`__init__.py`), classes, functions, methods, attributes, decorators, `isTest` from `test_*` and pytest markers, imports and relative imports.
+- Tests: a golden node/edge set with a package, a decorator, a relative import and a test module.
+- Done when: the golden graph passes and relative imports resolve within the fixture.
+- Do not: run `pip`, `pytest`, or a language server.
+
+### TASK-034 — LOD switching · TODO
+- Blocked by: `TASK-029`
+- Scope: `packages/webview/**`, `crates/tess-layout/**`, `packages/protocol/**`
+- Spec: 04 §6; 09 §5.3
+- Do: Architecture, Package and Code levels, using the band thresholds in 04 §6.2, a level control in the top bar, and level-appropriate content (package frames, file chips, code lines).
+- Tests: a screenshot at each level; the band switches by zoom and by the control; no node is drawn at two levels.
+- Done when: four levels render from the same scene request and the screenshots exist.
+- Do not: animation or camera history (`TASK-016`).
+
 ---
 
 ## Risk spikes — 07 §3, S1–S6
