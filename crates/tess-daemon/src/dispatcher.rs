@@ -1,0 +1,278 @@
+//! The JSON-RPC dispatcher. It is generic over a reader/writer pair so the
+//! handshake can be tested without spawning a process; the binary wires it to
+//! stdio.
+
+use std::io::{self, BufRead, Write};
+use std::time::Instant;
+
+use serde_json::json;
+use tess_protocol::{
+    code, decode, read_frame, write_frame, CacheState, FrameError, HealthResult, Id, Incoming,
+    InitializeParams, InitializeResult, RpcError, ShutdownResult, PROTOCOL_VERSION,
+};
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum State {
+    New,
+    Initialized,
+    ShuttingDown,
+}
+
+struct Engine {
+    state: State,
+    exit_requested: bool,
+    started: Instant,
+}
+
+impl Engine {
+    fn new() -> Self {
+        Self {
+            state: State::New,
+            exit_requested: false,
+            started: Instant::now(),
+        }
+    }
+
+    fn handle(&mut self, body: &[u8]) -> Option<tess_protocol::Response> {
+        match decode(body) {
+            Err(error) => Some(tess_protocol::Response::error(Id::Null, error)),
+            Ok(Incoming::Notification(notification)) => {
+                self.notification(&notification.method);
+                None
+            }
+            Ok(Incoming::Request(request)) => Some(self.request(request)),
+        }
+    }
+
+    fn notification(&mut self, method: &str) {
+        // `initialized` acknowledges the handshake; the state is already set.
+        if method == "exit" {
+            self.exit_requested = true;
+        }
+    }
+
+    fn request(&mut self, request: tess_protocol::Request) -> tess_protocol::Response {
+        // LSP models this lifecycle: a request after `shutdown` is InvalidRequest.
+        // -32002 would be wrong here, because the handshake did succeed.
+        if self.state == State::ShuttingDown {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::INVALID_REQUEST, "engine is shutting down"),
+            );
+        }
+
+        if request.method == "initialize" {
+            if self.state != State::New {
+                return tess_protocol::Response::error(
+                    request.id,
+                    RpcError::new(code::INVALID_REQUEST, "already initialized"),
+                );
+            }
+            return self.initialize(request);
+        }
+
+        if self.state == State::New {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::NOT_INITIALIZED, "initialize before any other request"),
+            );
+        }
+
+        match request.method.as_str() {
+            "health" => tess_protocol::Response::result(
+                request.id,
+                json!(HealthResult {
+                    status: "ok".to_owned(),
+                    revision: None,
+                    memory: 0,
+                    uptime: self.started.elapsed().as_millis() as u64,
+                }),
+            ),
+            "shutdown" => {
+                self.state = State::ShuttingDown;
+                tess_protocol::Response::result(request.id, json!(ShutdownResult {}))
+            }
+            _ => tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::METHOD_NOT_FOUND, "unknown method"),
+            ),
+        }
+    }
+
+    fn initialize(&mut self, request: tess_protocol::Request) -> tess_protocol::Response {
+        let params: InitializeParams = match serde_json::from_value(request.params) {
+            Ok(params) => params,
+            Err(error) => {
+                return tess_protocol::Response::error(
+                    request.id,
+                    RpcError::new(code::INVALID_PARAMS, error.to_string()),
+                )
+            }
+        };
+
+        if params.protocol_version != PROTOCOL_VERSION {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(
+                    code::VERSION_MISMATCH,
+                    format!(
+                        "engine speaks protocol {PROTOCOL_VERSION}, client sent {}",
+                        params.protocol_version
+                    ),
+                ),
+            );
+        }
+
+        self.state = State::Initialized;
+        tess_protocol::Response::result(
+            request.id,
+            json!(InitializeResult {
+                protocol_version: PROTOCOL_VERSION,
+                engine_version: env!("CARGO_PKG_VERSION").to_owned(),
+                capabilities: Vec::new(),
+                languages: Vec::new(),
+                cache: CacheState {
+                    state: "cold".to_owned(),
+                    revision: None,
+                },
+            }),
+        )
+    }
+}
+
+/// Serves the handshake until `exit`, EOF, or a framing error.
+pub fn serve<R: BufRead, W: Write>(mut input: R, mut output: W) -> io::Result<()> {
+    let mut engine = Engine::new();
+    loop {
+        let body = match read_frame(&mut input) {
+            Ok(Some(body)) => body,
+            Ok(None) => return Ok(()),
+            Err(error) => return Err(frame_error(error)),
+        };
+
+        if let Some(response) = engine.handle(&body) {
+            let encoded = serde_json::to_vec(&response)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+            write_frame(&mut output, &encoded)?;
+        }
+
+        if engine.exit_requested {
+            return Ok(());
+        }
+    }
+}
+
+fn frame_error(error: FrameError) -> io::Error {
+    io::Error::new(io::ErrorKind::InvalidData, error)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::Value;
+    use std::io::Cursor;
+
+    fn initialize(id: i64, version: u32) -> String {
+        format!(
+            r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocolVersion":{version},"clientInfo":{{"name":"test","version":"0.0.0"}},"workspaceFolders":[],"capabilities":{{"webview":true,"lm":false,"git":true}},"settings":{{}}}}}}"#
+        )
+    }
+
+    fn request(id: i64, method: &str) -> String {
+        format!(r#"{{"jsonrpc":"2.0","id":{id},"method":"{method}"}}"#)
+    }
+
+    fn notification(method: &str) -> String {
+        format!(r#"{{"jsonrpc":"2.0","method":"{method}"}}"#)
+    }
+
+    /// Feeds raw message bodies through `serve` and returns the reply bodies.
+    fn run(messages: &[String]) -> Vec<Value> {
+        let mut input = Vec::new();
+        for message in messages {
+            tess_protocol::write_frame(&mut input, message.as_bytes()).unwrap();
+        }
+
+        let mut output = Vec::new();
+        serve(Cursor::new(input), &mut output).unwrap();
+
+        let mut reader = Cursor::new(output);
+        let mut replies = Vec::new();
+        while let Some(body) = tess_protocol::read_frame(&mut reader).unwrap() {
+            replies.push(serde_json::from_slice(&body).unwrap());
+        }
+        replies
+    }
+
+    fn error_code(reply: &Value) -> i64 {
+        reply["error"]["code"].as_i64().unwrap()
+    }
+
+    #[test]
+    fn initialize_replies_with_protocol_one() {
+        let replies = run(&[initialize(1, PROTOCOL_VERSION)]);
+
+        assert_eq!(replies.len(), 1);
+        assert_eq!(replies[0]["result"]["protocolVersion"], PROTOCOL_VERSION);
+        assert_eq!(
+            replies[0]["result"]["engineVersion"],
+            env!("CARGO_PKG_VERSION")
+        );
+        assert_eq!(replies[0]["result"]["cache"]["state"], "cold");
+        assert!(replies[0]["result"]["cache"]["revision"].is_null());
+    }
+
+    #[test]
+    fn a_request_before_initialize_is_not_initialized() {
+        let replies = run(&[request(1, "health")]);
+
+        assert_eq!(error_code(&replies[0]), i64::from(code::NOT_INITIALIZED));
+    }
+
+    #[test]
+    fn an_unknown_method_after_initialize_is_method_not_found() {
+        let replies = run(&[initialize(1, PROTOCOL_VERSION), request(2, "graph/nope")]);
+
+        assert_eq!(error_code(&replies[1]), i64::from(code::METHOD_NOT_FOUND));
+    }
+
+    #[test]
+    fn a_version_mismatch_is_refused_and_does_not_initialize() {
+        let replies = run(&[initialize(1, 2), request(2, "health")]);
+
+        assert_eq!(error_code(&replies[0]), i64::from(code::VERSION_MISMATCH));
+        assert_eq!(error_code(&replies[1]), i64::from(code::NOT_INITIALIZED));
+    }
+
+    #[test]
+    fn a_request_after_shutdown_is_invalid_request() {
+        let replies = run(&[
+            initialize(1, PROTOCOL_VERSION),
+            request(2, "shutdown"),
+            request(3, "health"),
+        ]);
+
+        assert!(replies[1]["result"].is_object());
+        assert_eq!(error_code(&replies[2]), i64::from(code::INVALID_REQUEST));
+    }
+
+    #[test]
+    fn exit_stops_serving_without_replying() {
+        let replies = run(&[
+            initialize(1, PROTOCOL_VERSION),
+            request(2, "shutdown"),
+            notification("exit"),
+            request(3, "health"),
+        ]);
+
+        assert_eq!(replies.len(), 2, "exit produces no reply and ends the loop");
+    }
+
+    #[test]
+    fn initialized_notification_before_initialize_is_ignored() {
+        let replies = run(&[notification("initialized"), request(1, "health")]);
+
+        assert_eq!(replies.len(), 1);
+        assert_eq!(error_code(&replies[0]), i64::from(code::NOT_INITIALIZED));
+    }
+}

@@ -29,6 +29,10 @@ license = "MIT"
 authors = ["Vedesh Padal"]
 repository = "https://github.com/vedesh-padal/tessera"
 
+[workspace.dependencies]
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+
 # Applied by every member through `[lints] workspace = true` in its manifest.
 [workspace.lints.rust]
 unsafe_code = "forbid"

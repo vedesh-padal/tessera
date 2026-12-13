@@ -13,6 +13,10 @@
     "vscode": "^1.96.0"
   },
   "main": "./dist/extension.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist"
+  },
   "extensionKind": ["workspace"],
   "capabilities": {
     "virtualWorkspaces": false,
@@ -58,5 +62,10 @@
     "terminal": { "profiles": [] },
     "walkthroughs": [],
     "customEditors": []
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/vscode": "1.96.0",
+    "typescript": "5.9.3"
   }
 }

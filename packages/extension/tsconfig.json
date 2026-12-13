@@ -1,0 +1,15 @@
+{
+  // shortcut: tests ship in dist until .vscodeignore lands, before packaging
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "types": ["node", "vscode"],
+    "skipLibCheck": true,
+    "sourceMap": false
+  },
+  "include": ["src"]
+}

@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M1 — foundation. The monorepo is scaffolded; TASK-004 starts the engine.**
+**M1 — foundation. The engine speaks the handshake; TASK-005 starts parsing.**
 
-The workspace builds and tests are green locally. There is no feature code yet: every crate and package is an empty seam.
+The workspace builds; the handshake is implemented on both sides. No graph methods and no parsing yet.
 
 ## Done
 
@@ -24,10 +24,11 @@ The workspace builds and tests are green locally. There is no feature code yet: 
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
+- [x] `TASK-004` handshake: `Content-Length` framing + JSON-RPC envelope in `tess-protocol`; dispatcher in `tess-daemon`; `tessera-engine` binary; `EngineClient` + stdio spawn + status bar in `packages/extension`. 12 Rust tests, 3 TS tests.
 
 ## In progress
 
-- [ ] Nothing. Rust conventions land before `TASK-004` starts.
+- [ ] `TASK-004` CI green on push (local: 12 Rust tests, 3 TS tests, build, clippy, fmt, both doc checks pass).
 
 ## Blocked
 
@@ -39,6 +40,9 @@ The workspace builds and tests are green locally. There is no feature code yet: 
 - `edition = "2021"` is pinned by `02 §6.2`. Revisit it via an ADR **before `TASK-005`**, once the first adapter exercises real Rust; changing it is a spec change, not a scaffold edit.
 - `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
 - `tess-mcp` is a library today; the binary that exposes it is `tessera mcp` in `tess-cli` (`02 §7.1`, `05 §23.1`). Nothing links it yet.
+- TypeScript is pinned to 5.9.3, not 7.x. Evaluate TS 7 before `TASK-008`, when `packages/webview` gives a second consumer to test the compiler change against.
+- The TS types for the handshake are hand-written (`client.ts`) and drift from `03 §9.4` by hand until `TASK-024` generates them. `protocolVersion` is the literal `1` on both sides; the engine refuses anything else with `-32006`.
+- Tests compile into `packages/extension/dist` (`shortcut:` marker in `tsconfig.json`); `.vscodeignore` must exclude them before packaging.
 
 ## Decisions
 
@@ -53,9 +57,9 @@ The workspace builds and tests are green locally. There is no feature code yet: 
 
 ## Next 3 tasks
 
-- `TASK-004` — Protocol framing + handshake.
 - `TASK-005` — Rust fixture + node extraction.
 - `TASK-006` — TypeScript/JavaScript fixture + node extraction.
+- `TASK-007` — Python fixture + node extraction.
 
 ## How to run
 
