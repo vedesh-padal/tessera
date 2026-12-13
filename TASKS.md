@@ -80,7 +80,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 ### TASK-006 — Rust edges · TODO
 - Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`, `fixtures/rust-small/**`
 - Spec: 03 §3.3, §4.2, §5.1
-- Do: emit `calls`, `references`, `imports` and `implements` edges with an evidence range and a confidence tier. Edge ID per 03 §4.2. Bind only local declarations: an unresolved target is not emitted, and a name that matches several targets is `syntactic`, never `exact`.
+- Do: emit `calls`, `references`, `imports`, `re_exports` and `implements` edges with an evidence range and a confidence tier. Edge ID per 03 §4.2. The adapter's ceiling is `resolved`; `exact` is reserved for LSP/SCIP (03 §3.3). An unresolved or ambiguous target is not emitted.
 - Tests: five cases (method call, assoc fn, call inside a macro, `use`, re-export); golden edges TSV sorted by from, kind, to, with confidence and evidence range, no IDs.
 - Done when: golden edges pass; no syntactic or heuristic edge is marked `exact`.
 - Do not: expand macros, resolve across crates, or touch layout/renderer.
@@ -258,6 +258,15 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Tests: extend the fixture and the golden with one of each; a `#[path]` module; a `#[test]` function flagged.
 - Done when: the golden covers every row of 03 §5.1's declaration table.
 - Do not: emit edges or calls; `TASK-006` owns those.
+
+### TASK-026 — Unresolved reference diagnostics · TODO
+- Blocked by: `TASK-006`
+- Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`
+- Spec: 03 §3.4
+- Do: return the references the adapter could not bind, with range, kind and reason (`no-import`, `dynamic`, `macro`, `parse-error`), and keep them on the graph's per-file record. Rendering and the Index view come later.
+- Tests: an ambiguous method, an external crate path and a macro-only call each produce one unresolved entry with the right reason.
+- Done when: the adapter reports every unbound reference it saw, and no wire is emitted for them.
+- Do not: build the Index UI or the "show unresolved" filter.
 
 ---
 
