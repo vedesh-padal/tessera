@@ -3,5 +3,5 @@
 pub mod adapter;
 pub mod error;
 
-pub use adapter::{PackageContext, RustAdapter, SourceFile};
+pub use adapter::{PackageContext, ParsedFile, RustAdapter, SourceFile};
 pub use error::ParseError;

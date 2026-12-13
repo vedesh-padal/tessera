@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M1 — foundation. The Rust adapter emits nodes; TASK-006 adds edges.**
+**M1 — foundation. The Rust adapter emits nodes and edges; TASK-007 adds layout.**
 
-The workspace builds; the handshake is implemented and the Rust adapter parses the `rust-small` fixture into 15 nodes with stable IDs. No edges, layout or renderer yet.
+The workspace builds; the handshake is implemented and the Rust adapter parses `rust-small` into 17 nodes and 11 edges with stable IDs. No layout or renderer yet.
 
 ## Done
 
@@ -24,6 +24,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses t
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
+- [x] `TASK-006` Rust edges: `calls`, `references`, `imports`, `re_exports`, `implements` with evidence ranges and edge IDs per 03 §4.2; 11-row golden plus macro, external-import, ambiguity and no-exact tests.
 - [x] `TASK-005` Rust nodes: `tess-lang-rust` parses `fixtures/rust-small` into `file`, `module`, `struct`, `trait`, `enum`, `function`, `method`, `field` with byte ranges and IDs from `03 §4.1`; 15-row golden (including enum variants and two `Self`-returning constructors) plus re-parse, line-shift, duplicate-method and malformed-input tests. CI green at `4f6730c` (run 49130155438).
 - [x] Rust edition 2024 (ADR-0006): `02 §6.2`, `[workspace.package]`, `resolver = "3"` and `rustfmt.toml` all on 2024; no `cargo fix --edition` changes were needed.
 - [x] `TASK-024` codegen: `schemars` behind the `schema` feature emits `packages/protocol/schema.json`; `packages/protocol/tools/render.mjs` renders `src/index.ts`; both committed and checked in CI; the extension imports `@tessera/protocol` and no hand-written handshake type remains. CI green at `8dc1596` (run 49127396418).
@@ -31,7 +32,7 @@ The workspace builds; the handshake is implemented and the Rust adapter parses t
 
 ## In progress
 
-- [ ] Nothing in flight. `TASK-006` is next.
+- [ ] `TASK-006` CI green on push (local: 24 Rust tests, clippy, fmt, codegen and doc checks pass).
 
 ## Blocked
 
@@ -63,9 +64,9 @@ The workspace builds; the handshake is implemented and the Rust adapter parses t
 
 ## Next 3 tasks
 
-- `TASK-006` — Rust edges.
 - `TASK-007` — Deterministic layout.
 - `TASK-008` — Scene payload + webview render.
+- `TASK-009` — Hover + selection.
 
 ## How to run
 

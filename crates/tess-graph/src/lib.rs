@@ -1,20 +1,33 @@
-//! The graph node store. Edges, layout and metrics arrive with their own tasks.
+//! The graph: nodes plus edges. Layout, metrics and queries arrive later.
 
-use tess_core::CodeNode;
+use tess_core::{CodeEdge, CodeNode};
 
-/// All nodes for one revision. Order is the order the adapters produced them.
+/// All nodes and edges for one revision.
 #[derive(Debug, Default, Clone)]
 pub struct Graph {
     nodes: Vec<CodeNode>,
+    edges: Vec<CodeEdge>,
 }
 
 impl Graph {
+    /// A graph with nodes only; edges arrive with their own task.
     pub fn new(nodes: Vec<CodeNode>) -> Self {
-        Self { nodes }
+        Self {
+            nodes,
+            edges: Vec::new(),
+        }
+    }
+
+    pub fn with_edges(nodes: Vec<CodeNode>, edges: Vec<CodeEdge>) -> Self {
+        Self { nodes, edges }
     }
 
     pub fn nodes(&self) -> &[CodeNode] {
         &self.nodes
+    }
+
+    pub fn edges(&self) -> &[CodeEdge] {
+        &self.edges
     }
 
     pub fn len(&self) -> usize {

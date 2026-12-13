@@ -2,6 +2,10 @@
 //!
 //! It is not compiled by Tessera; it exists so parsing has a stable, real input.
 
+use crate::inner::Mode;
+
+pub use crate::inner::Mode as PublicMode;
+
 pub mod inner {
     pub enum Mode {
         Fast,
@@ -43,6 +47,22 @@ pub trait Shape {
     fn area(&self) -> i32;
 }
 
+impl Shape for Point {
+    fn area(&self) -> i32 {
+        self.x.abs() + self.y.abs()
+    }
+}
+
 pub fn distance(a: &Point, b: &Point) -> i32 {
     (a.x - b.x).abs() + (a.y - b.y).abs()
+}
+
+pub fn sample(p: &Point, mode: &Mode) -> i32 {
+    let q = Point::new(1, 2);
+    let d = p.manhattan();
+    let label = inner::describe(mode);
+    // The call inside the macro is a token tree, never a call expression.
+    debug_assert!(p.manhattan() > 0);
+    let _ = label;
+    distance(p, &q) + d
 }

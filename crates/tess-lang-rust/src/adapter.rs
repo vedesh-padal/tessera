@@ -1,17 +1,29 @@
-//! Parses one Rust file into declarations (`03 §5.1`).
+//! Parses one Rust file into declarations and the edges between them (`03 §5.1`).
 //!
-//! Scope of this adapter today: `file`, `module`, `struct`, `trait`, `enum`,
-//! `function`, `method`, `field`, with byte ranges and stable IDs. No edges, no
-//! resolution, no watcher.
+//! Emitted: `file`, `module`, `struct`, `trait`, `enum`, `variant`, `function`,
+//! `method`, `constructor`, `field`; edges `calls`, `references`, `imports`,
+//! `re_exports`, `implements`. No macro expansion, no cross-crate resolution,
+//! no layout.
 
 use std::collections::{BTreeMap, HashMap};
 
-use tess_core::{ByteRange, CodeNode, NodeId, NodeKind, short_hash};
+use tess_core::{
+    ByteRange, CodeEdge, CodeNode, Confidence, EdgeId, EdgeKind, NodeId, NodeKind, short_hash,
+    snippet_hash,
+};
 use tree_sitter::{Node, Parser};
 
 use crate::ParseError;
 
 const LANGUAGE: &str = "rust";
+
+const TYPE_KINDS: &[NodeKind] = &[
+    NodeKind::Struct,
+    NodeKind::Enum,
+    NodeKind::Trait,
+    NodeKind::Union,
+    NodeKind::TypeAlias,
+];
 
 /// One source file to parse.
 pub struct SourceFile<'a> {
@@ -39,6 +51,13 @@ impl PackageContext<'_> {
     }
 }
 
+/// Nodes and edges from one parse.
+#[derive(Debug)]
+pub struct ParsedFile {
+    pub nodes: Vec<CodeNode>,
+    pub edges: Vec<CodeEdge>,
+}
+
 pub struct RustAdapter {
     parser: Parser,
 }
@@ -57,7 +76,7 @@ impl RustAdapter {
         &mut self,
         file: &SourceFile<'_>,
         package: &PackageContext<'_>,
-    ) -> Result<Vec<CodeNode>, ParseError> {
+    ) -> Result<ParsedFile, ParseError> {
         let tree = self
             .parser
             .parse(file.source, None)
@@ -72,41 +91,54 @@ impl RustAdapter {
             });
         }
 
-        let mut walker = Walker {
-            source: file.source,
-            candidates: Vec::new(),
-        };
-        walker.candidates.push(Candidate {
-            kind: NodeKind::File,
-            name: file_stem(file.path).to_owned(),
-            qualified_name: file.path.to_owned(),
-            range: ByteRange::new(root.start_byte(), root.end_byte()),
-            signature: String::new(),
-        });
-        walker.walk_children(root, &package.root());
+        let nodes = collect_nodes(root, file, package);
+        let edges = collect_edges(root, file.source, &nodes);
 
-        let package_key = package.key();
-        let disambiguators = disambiguators(&walker.candidates);
-        Ok(walker
-            .candidates
-            .into_iter()
-            .zip(disambiguators)
-            .map(|(candidate, disambiguator)| CodeNode {
-                id: NodeId::derive(
-                    LANGUAGE,
-                    &package_key,
-                    &candidate.qualified_name,
-                    candidate.kind,
-                    &disambiguator,
-                ),
-                kind: candidate.kind,
-                name: candidate.name,
-                qualified_name: candidate.qualified_name,
-                file: file.path.to_owned(),
-                range: candidate.range,
-            })
-            .collect())
+        Ok(ParsedFile { nodes, edges })
     }
+}
+
+// ---------------------------------------------------------------- nodes
+
+fn collect_nodes(
+    root: Node<'_>,
+    file: &SourceFile<'_>,
+    package: &PackageContext<'_>,
+) -> Vec<CodeNode> {
+    let mut walker = Walker {
+        source: file.source,
+        candidates: Vec::new(),
+    };
+    walker.candidates.push(Candidate {
+        kind: NodeKind::File,
+        name: file_stem(file.path).to_owned(),
+        qualified_name: file.path.to_owned(),
+        range: ByteRange::new(root.start_byte(), root.end_byte()),
+        signature: String::new(),
+    });
+    walker.walk_children(root, &package.root());
+
+    let package_key = package.key();
+    let disambiguators = disambiguators(&walker.candidates);
+    walker
+        .candidates
+        .into_iter()
+        .zip(disambiguators)
+        .map(|(candidate, disambiguator)| CodeNode {
+            id: NodeId::derive(
+                LANGUAGE,
+                &package_key,
+                &candidate.qualified_name,
+                candidate.kind,
+                &disambiguator,
+            ),
+            kind: candidate.kind,
+            name: candidate.name,
+            qualified_name: candidate.qualified_name,
+            file: file.path.to_owned(),
+            range: candidate.range,
+        })
+        .collect()
 }
 
 struct Candidate {
@@ -346,4 +378,357 @@ impl<'a> Walker<'a> {
         let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
         children.iter().find_map(|child| self.base_type(*child))
     }
+}
+
+// ---------------------------------------------------------------- edges
+
+/// Name → node lookups for one file. Everything here resolves locally; a name
+/// that matches nothing, or several things, yields no edge.
+struct Symbols<'a> {
+    nodes: &'a [CodeNode],
+}
+
+impl Symbols<'_> {
+    fn unique(&self, name: &str, kinds: &[NodeKind]) -> Option<&CodeNode> {
+        let mut matches = self
+            .nodes
+            .iter()
+            .filter(|node| node.name == name && kinds.contains(&node.kind));
+        let first = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(first)
+    }
+
+    fn unique_type(&self, name: &str) -> Option<&CodeNode> {
+        self.unique(name, TYPE_KINDS)
+    }
+
+    /// `Prefix::member`, where `Prefix` is one local type or module.
+    fn member(&self, prefix_name: &str, member: &str) -> Option<&CodeNode> {
+        let mut kinds = TYPE_KINDS.to_vec();
+        kinds.push(NodeKind::Module);
+        let prefix = self.unique(prefix_name, &kinds)?;
+        let qualified = format!("{}::{member}", prefix.qualified_name);
+        self.nodes.iter().find(|node| {
+            node.qualified_name == qualified
+                && matches!(
+                    node.kind,
+                    NodeKind::Method | NodeKind::Constructor | NodeKind::Function
+                )
+        })
+    }
+
+    /// A method resolved only by name; used when the receiver type is unknown.
+    fn method_by_name(&self, name: &str) -> Option<&CodeNode> {
+        self.unique(name, &[NodeKind::Method, NodeKind::Constructor])
+    }
+
+    fn any_unique(&self, name: &str) -> Option<&CodeNode> {
+        let mut matches = self.nodes.iter().filter(|node| {
+            node.name == name
+                && !matches!(
+                    node.kind,
+                    NodeKind::File | NodeKind::Directory | NodeKind::Workspace
+                )
+        });
+        let first = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(first)
+    }
+}
+
+struct RawEdge {
+    from: NodeId,
+    kind: EdgeKind,
+    to: NodeId,
+    confidence: Confidence,
+    evidence: ByteRange,
+}
+
+struct EdgeWalker<'a> {
+    source: &'a str,
+    ids: &'a HashMap<usize, NodeId>,
+    symbols: Symbols<'a>,
+    file_id: NodeId,
+    raw: Vec<RawEdge>,
+}
+
+impl<'a> EdgeWalker<'a> {
+    fn text(&self, node: Node<'_>) -> &'a str {
+        &self.source[node.byte_range()]
+    }
+
+    fn range(&self, node: Node<'_>) -> ByteRange {
+        ByteRange::new(node.start_byte(), node.end_byte())
+    }
+
+    fn walk_children(&mut self, node: Node<'_>, current: Option<&NodeId>) {
+        let mut cursor = node.walk();
+        let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
+        for child in children {
+            self.walk(child, current);
+        }
+    }
+
+    fn walk(&mut self, node: Node<'_>, current: Option<&NodeId>) {
+        match node.kind() {
+            // Macro arguments are a token tree, not expressions: never descend.
+            "macro_invocation" => return,
+            "use_declaration" => {
+                self.use_edge(node);
+                return;
+            }
+            "impl_item" => {
+                self.implements_edge(node);
+                self.walk_children(node, None);
+                return;
+            }
+            "function_item" | "function_signature_item" => {
+                let id = self.ids.get(&node.start_byte()).cloned();
+                if let Some(id) = &id {
+                    self.type_refs(node, id);
+                    self.walk_children(node, Some(id));
+                } else {
+                    self.walk_children(node, current);
+                }
+                return;
+            }
+            "field_declaration" => {
+                if let Some(id) = self.ids.get(&node.start_byte()).cloned() {
+                    self.type_refs(node, &id);
+                }
+            }
+            "call_expression" => {
+                if let Some(from) = current {
+                    self.call_edge(node, from);
+                }
+            }
+            _ => {}
+        }
+        self.walk_children(node, current);
+    }
+
+    fn call_edge(&mut self, node: Node<'_>, from: &NodeId) {
+        let Some(function) = node.child_by_field_name("function") else {
+            return;
+        };
+        let target = match function.kind() {
+            "identifier" => self
+                .symbols
+                .unique(self.text(function), &[NodeKind::Function]),
+            "scoped_identifier" => {
+                let path = self.text(function);
+                path.rsplit_once("::").and_then(|(prefix, member)| {
+                    let type_name = prefix.rsplit("::").next()?;
+                    self.symbols.member(type_name, member)
+                })
+            }
+            "field_expression" => function
+                .child_by_field_name("field")
+                .and_then(|field| self.symbols.method_by_name(self.text(field))),
+            _ => None,
+        };
+
+        let Some(target) = target else {
+            return;
+        };
+        self.raw.push(RawEdge {
+            from: from.clone(),
+            kind: EdgeKind::Calls,
+            to: target.id.clone(),
+            confidence: Confidence::Syntactic,
+            evidence: self.range(node),
+        });
+    }
+
+    fn implements_edge(&mut self, node: Node<'_>) {
+        let (Some(trait_node), Some(type_node)) = (
+            node.child_by_field_name("trait"),
+            node.child_by_field_name("type"),
+        ) else {
+            return;
+        };
+        let trait_name = last_segment(self.text(trait_node));
+        let Some(type_name) = first_type_identifier(type_node, self.source) else {
+            return;
+        };
+        let (Some(target_trait), Some(source_type)) = (
+            self.symbols.unique(trait_name, &[NodeKind::Trait]),
+            self.symbols.unique_type(type_name),
+        ) else {
+            return;
+        };
+        let end = node
+            .child_by_field_name("body")
+            .map_or(node.end_byte(), |body| body.start_byte());
+        self.raw.push(RawEdge {
+            from: source_type.id.clone(),
+            kind: EdgeKind::Implements,
+            to: target_trait.id.clone(),
+            confidence: Confidence::Syntactic,
+            evidence: ByteRange::new(node.start_byte(), end),
+        });
+    }
+
+    fn use_edge(&mut self, node: Node<'_>) {
+        let text = self.text(node);
+        let Some(name) = imported_name(text) else {
+            return;
+        };
+        let Some(target) = self.symbols.any_unique(name) else {
+            return;
+        };
+        let kind = if text.trim_start().starts_with("pub ") {
+            EdgeKind::ReExports
+        } else {
+            EdgeKind::Imports
+        };
+        self.raw.push(RawEdge {
+            from: self.file_id.clone(),
+            kind,
+            to: target.id.clone(),
+            confidence: Confidence::Resolved,
+            evidence: self.range(node),
+        });
+    }
+
+    fn type_refs(&mut self, declaration: Node<'_>, from: &NodeId) {
+        let mut names = Vec::new();
+        if let Some(parameters) = declaration.child_by_field_name("parameters") {
+            let mut cursor = parameters.walk();
+            let children: Vec<Node<'_>> = parameters.children(&mut cursor).collect();
+            for parameter in children {
+                if let Some(ty) = parameter.child_by_field_name("type") {
+                    collect_type_names(ty, self.source, &mut names);
+                }
+            }
+        }
+        if let Some(return_type) = declaration.child_by_field_name("return_type") {
+            collect_type_names(return_type, self.source, &mut names);
+        }
+        if declaration.kind() == "field_declaration"
+            && let Some(ty) = declaration.child_by_field_name("type")
+        {
+            collect_type_names(ty, self.source, &mut names);
+        }
+
+        for (name, range) in names {
+            if name == "Self" {
+                continue;
+            }
+            if let Some(target) = self.symbols.unique_type(&name) {
+                self.raw.push(RawEdge {
+                    from: from.clone(),
+                    kind: EdgeKind::References,
+                    to: target.id.clone(),
+                    confidence: Confidence::Syntactic,
+                    evidence: range,
+                });
+            }
+        }
+    }
+}
+
+fn collect_edges(root: Node<'_>, source: &str, nodes: &[CodeNode]) -> Vec<CodeEdge> {
+    let mut ids = HashMap::new();
+    for node in nodes {
+        ids.insert(node.range.start, node.id.clone());
+    }
+    let Some(file_id) = ids.get(&root.start_byte()).cloned() else {
+        return Vec::new();
+    };
+
+    let mut walker = EdgeWalker {
+        source,
+        ids: &ids,
+        symbols: Symbols { nodes },
+        file_id,
+        raw: Vec::new(),
+    };
+    walker.walk(root, None);
+
+    aggregate(walker.raw, source)
+}
+
+/// One `(from, kind, to)` edge may represent several sites; keep the first and
+/// the weakest confidence.
+fn aggregate(raw: Vec<RawEdge>, source: &str) -> Vec<CodeEdge> {
+    let mut merged: BTreeMap<(NodeId, EdgeKind, NodeId), (Confidence, ByteRange, usize)> =
+        BTreeMap::new();
+    for edge in raw {
+        let key = (edge.from, edge.kind, edge.to);
+        match merged.get_mut(&key) {
+            Some((confidence, _evidence, count)) => {
+                *confidence = confidence.weaker(edge.confidence);
+                *count += 1;
+            }
+            None => {
+                merged.insert(key, (edge.confidence, edge.evidence, 1));
+            }
+        }
+    }
+
+    merged
+        .into_iter()
+        .map(|((from, kind, to), (confidence, evidence, count))| {
+            let snippet = &source[evidence.start..evidence.end];
+            CodeEdge {
+                id: EdgeId::derive(&from, &to, kind, &snippet_hash(snippet.as_bytes())),
+                kind,
+                from,
+                to,
+                confidence,
+                evidence,
+                count,
+            }
+        })
+        .collect()
+}
+
+fn collect_type_names(node: Node<'_>, source: &str, out: &mut Vec<(String, ByteRange)>) {
+    if node.kind() == "type_identifier" {
+        out.push((
+            source[node.byte_range()].to_owned(),
+            ByteRange::new(node.start_byte(), node.end_byte()),
+        ));
+        return;
+    }
+    let mut cursor = node.walk();
+    let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
+    for child in children {
+        collect_type_names(child, source, out);
+    }
+}
+
+fn first_type_identifier<'a>(node: Node<'_>, source: &'a str) -> Option<&'a str> {
+    if node.kind() == "type_identifier" {
+        return Some(&source[node.byte_range()]);
+    }
+    let mut cursor = node.walk();
+    let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
+    children
+        .iter()
+        .find_map(|child| first_type_identifier(*child, source))
+}
+
+fn last_segment(path: &str) -> &str {
+    path.rsplit("::").next().unwrap_or(path)
+}
+
+/// `use crate::inner::Mode;` and `pub use crate::inner::Mode as Alias;` both
+/// name `Mode`. Globs and brace groups are not resolved here.
+fn imported_name(statement: &str) -> Option<&str> {
+    let body = statement.trim().trim_end_matches(';').trim();
+    let body = body.strip_prefix("pub ").unwrap_or(body);
+    let body = body.strip_prefix("use ").unwrap_or(body);
+    let body = body.split(" as ").next()?;
+    let name = body.rsplit("::").next()?.trim();
+    if name.is_empty() || name.contains('{') || name.contains('*') {
+        return None;
+    }
+    Some(name)
 }

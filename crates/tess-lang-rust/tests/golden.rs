@@ -1,17 +1,18 @@
 //! The Rust adapter's contract, observed through its public API and a real fixture.
 
+use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use tess_core::{CodeNode, NodeKind};
+use tess_core::{CodeEdge, CodeNode, Confidence, EdgeKind, NodeKind};
 use tess_graph::Graph;
-use tess_lang_rust::{PackageContext, ParseError, RustAdapter, SourceFile};
+use tess_lang_rust::{PackageContext, ParseError, ParsedFile, RustAdapter, SourceFile};
 
 fn fixture_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rust-small")
 }
 
-fn parse(source: &str) -> Result<Vec<CodeNode>, ParseError> {
+fn parse(source: &str) -> Result<ParsedFile, ParseError> {
     let mut adapter = RustAdapter::new().expect("the Rust grammar loads");
     let package = PackageContext {
         manifest: "fixtures/rust-small/Cargo.toml",
@@ -26,7 +27,7 @@ fn parse(source: &str) -> Result<Vec<CodeNode>, ParseError> {
     )
 }
 
-fn render(nodes: &[CodeNode]) -> String {
+fn render_nodes(nodes: &[CodeNode]) -> String {
     let mut rows: Vec<(&str, &str, usize, usize)> = nodes
         .iter()
         .map(|node| {
@@ -52,6 +53,40 @@ fn render(nodes: &[CodeNode]) -> String {
     out
 }
 
+fn render_edges(nodes: &[CodeNode], edges: &[CodeEdge]) -> String {
+    let names: HashMap<_, _> = nodes
+        .iter()
+        .map(|node| (node.id.clone(), node.qualified_name.as_str()))
+        .collect();
+    let mut rows: Vec<(&str, &str, &str, &str, usize, usize)> = edges
+        .iter()
+        .map(|edge| {
+            (
+                names[&edge.from],
+                edge.kind.as_str(),
+                names[&edge.to],
+                edge.confidence.as_str(),
+                edge.evidence.start,
+                edge.evidence.end,
+            )
+        })
+        .collect();
+    rows.sort_by(|left, right| {
+        left.0
+            .cmp(right.0)
+            .then(left.1.cmp(right.1))
+            .then(left.2.cmp(right.2))
+    });
+
+    let mut out = String::from("# from\tkind\tto\tconfidence\tevidenceStart\tevidenceEnd\n");
+    for (from, kind, to, confidence, start, end) in rows {
+        out.push_str(&format!(
+            "{from}\t{kind}\t{to}\t{confidence}\t{start}\t{end}\n"
+        ));
+    }
+    out
+}
+
 fn first_difference(expected: &str, actual: &str) -> String {
     for (index, (left, right)) in expected.lines().zip(actual.lines()).enumerate() {
         if left != right {
@@ -65,23 +100,58 @@ fn first_difference(expected: &str, actual: &str) -> String {
     )
 }
 
+fn fixture() -> ParsedFile {
+    let source = fs::read_to_string(fixture_root().join("src/lib.rs")).expect("fixture source");
+    parse(&source).expect("the fixture parses")
+}
+
 #[test]
 fn the_fixture_produces_the_golden_node_set() {
-    let source = fs::read_to_string(fixture_root().join("src/lib.rs")).expect("fixture source");
-    let nodes = parse(&source).expect("the fixture parses");
-    let graph = Graph::new(nodes);
+    let parsed = fixture();
+    let graph = Graph::with_edges(parsed.nodes, parsed.edges);
     assert!(!graph.is_empty(), "the fixture has declarations");
 
     let expected =
-        fs::read_to_string(fixture_root().join("golden/nodes.tsv")).expect("golden file");
-    let actual = render(graph.nodes());
+        fs::read_to_string(fixture_root().join("golden/nodes.tsv")).expect("golden nodes");
+    let actual = render_nodes(graph.nodes());
 
     assert_eq!(
         expected,
         actual,
-        "golden drift at {}",
+        "node golden drift at {}",
         first_difference(&expected, &actual)
     );
+}
+
+#[test]
+fn the_fixture_produces_the_golden_edge_set() {
+    let parsed = fixture();
+
+    let expected =
+        fs::read_to_string(fixture_root().join("golden/edges.tsv")).expect("golden edges");
+    let actual = render_edges(&parsed.nodes, &parsed.edges);
+
+    assert_eq!(
+        expected,
+        actual,
+        "edge golden drift at {}",
+        first_difference(&expected, &actual)
+    );
+}
+
+#[test]
+fn no_edge_is_exact_without_a_language_server() {
+    let parsed = fixture();
+    assert!(!parsed.edges.is_empty(), "the fixture has edges");
+    for edge in &parsed.edges {
+        assert_ne!(
+            edge.confidence,
+            Confidence::Exact,
+            "{} -> {} must not be exact",
+            edge.kind.as_str(),
+            edge.to.as_str()
+        );
+    }
 }
 
 #[test]
@@ -90,8 +160,9 @@ fn ids_survive_a_reparse() {
     let first = parse(&source).expect("first parse");
     let second = parse(&source).expect("second parse");
 
-    let ids = |nodes: &[CodeNode]| {
-        nodes
+    let ids = |parsed: &ParsedFile| {
+        parsed
+            .nodes
             .iter()
             .map(|node| (node.kind, node.qualified_name.clone(), node.id.clone()))
             .collect::<Vec<_>>()
@@ -108,15 +179,16 @@ fn ids_survive_a_line_shift_that_preserves_the_constructs() {
     let shifted_source = format!("{prefix}{source}");
     let after = parse(&shifted_source).expect("parse after the shift");
 
-    let ids = |nodes: &[CodeNode]| {
-        nodes
+    let ids = |parsed: &ParsedFile| {
+        parsed
+            .nodes
             .iter()
             .map(|node| (node.kind, node.qualified_name.clone(), node.id.clone()))
             .collect::<Vec<_>>()
     };
     assert_eq!(ids(&before), ids(&after), "identity is not positional");
 
-    for (before_node, after_node) in before.iter().zip(after.iter()) {
+    for (before_node, after_node) in before.nodes.iter().zip(after.nodes.iter()) {
         if before_node.kind == NodeKind::File {
             // The file node spans the whole file, so its start stays at byte 0.
             assert_eq!(after_node.range.start, 0);
@@ -151,14 +223,78 @@ struct S;
 impl A for S { fn area(&self) -> i32 { 1 } }
 impl B for S { fn area(&self) -> i32 { 2 } }
 "#;
-    let nodes = parse(source).expect("synthetic source parses");
-    let areas: Vec<_> = nodes
+    let parsed = parse(source).expect("synthetic source parses");
+    let areas: Vec<_> = parsed
+        .nodes
         .iter()
         .filter(|node| node.qualified_name == "rust_small::S::area")
         .collect();
 
     assert_eq!(areas.len(), 2, "both impls contribute a method");
     assert_ne!(areas[0].id, areas[1].id, "the disambiguator separates them");
+}
+
+#[test]
+fn a_call_inside_a_macro_is_not_parsed_and_never_exact() {
+    let source = r#"
+fn only_in_a_macro() {
+    debug_assert!(target() > 0);
+}
+
+fn target() -> i32 { 1 }
+"#;
+    let parsed = parse(source).expect("synthetic source parses");
+    let calls: Vec<_> = parsed
+        .edges
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Calls)
+        .collect();
+
+    assert!(
+        calls.is_empty(),
+        "macro arguments are a token tree; got {calls:?}"
+    );
+}
+
+#[test]
+fn an_external_use_produces_no_edge() {
+    let source = "use serde::Serialize;\nfn f() {}\n";
+    let parsed = parse(source).expect("synthetic source parses");
+    assert!(
+        parsed
+            .edges
+            .iter()
+            .all(|edge| edge.kind != EdgeKind::Imports),
+        "there is no external_package node yet, so no import edge"
+    );
+}
+
+#[test]
+fn an_ambiguous_method_name_produces_no_edge() {
+    let source = r#"
+trait A { fn area(&self) -> i32; }
+trait B { fn area(&self) -> i32; }
+struct S;
+impl A for S { fn area(&self) -> i32 { 1 } }
+impl B for S { fn area(&self) -> i32 { 2 } }
+fn caller(s: &S) -> i32 { s.area() }
+"#;
+    let parsed = parse(source).expect("synthetic source parses");
+    let caller = parsed
+        .nodes
+        .iter()
+        .find(|node| node.name == "caller")
+        .expect("caller node");
+    let calls: Vec<_> = parsed
+        .edges
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Calls && edge.from == caller.id)
+        .collect();
+
+    assert!(
+        calls.is_empty(),
+        "two local candidates is not a wire; got {calls:?}"
+    );
 }
 
 #[test]

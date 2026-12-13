@@ -47,8 +47,19 @@ pub fn short_hash(text: &str) -> String {
     out
 }
 
+/// The evidence snippet hash an edge id is built from (`03 §4.2`).
+pub fn snippet_hash(bytes: &[u8]) -> String {
+    let digest = blake3::hash(bytes);
+    let mut out = String::with_capacity(67);
+    out.push_str("b3:");
+    for byte in digest.as_bytes() {
+        out.push_str(&format!("{byte:02x}"));
+    }
+    out
+}
+
 /// Crockford base32: no padding, alphabet without I, L, O and U.
-fn encode_base32(bytes: &[u8]) -> String {
+pub(crate) fn encode_base32(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(26);
     let mut buffer: u32 = 0;
     let mut bits: u32 = 0;
