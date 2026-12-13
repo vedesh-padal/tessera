@@ -117,7 +117,26 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: hover, trace, diff, AI, or a CI gate on frame rate.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49148498642>
 
+### TASK-030 — Embed the map in VS Code · TODO
+- Blocked by: `TASK-029`
+- Scope: `packages/extension/**`, `packages/webview/**`, `packages/protocol/**`
+- Spec: 06 §1, §2, §10.2; 04 §11
+- Do: register a webview view (`tessera.map`) and a `Tessera: Open Map` command; serve the built webview with a CSP nonce and a strict `localResourceRoots`; wire the `tessera/webview` channel (`ready`, `scene`, `theme/changed`, `camera/changed`); request `layout/scene` from the engine and send it; take the theme from the VS Code API.
+- Tests: the view opens, the scene message arrives, a theme change re-renders, and the CSP rejects a remote script.
+- Done when: `Tessera: Open Map` shows the fixture scene inside VS Code.
+- Do not: indexing, hover, trace, diff, AI.
+
+### TASK-031 — Index a real workspace · TODO
+- Blocked by: `TASK-030`
+- Scope: `crates/tess-daemon/**`, `crates/tess-workspace/**`, `crates/tess-lang-rust/**`, `packages/extension/**`
+- Spec: 03 §6; 06 §5; 02 §5.1
+- Do: `index/start` walks the workspace, parses Rust files with the adapter, builds the graph, runs layout, and emits `index/progress` and `index/ready`; the extension requests it on open. Remove the `TESSERA_FIXTURE` shortcut.
+- Tests: the fixture workspace indexes to the golden node and edge counts; a second start is a no-op; progress notifications are emitted.
+- Done when: opening a small Rust repo shows its real map.
+- Do not: watchers, incremental re-index, other languages.
+
 ### TASK-009 — Hover + selection · TODO
+- Blocked by: `TASK-030` (test the interaction in the real host, not the harness)
 - Scope: `packages/webview/**`
 - Spec: 01 §6; 09 §5.6, §6.3
 - Do: hover card; selection ring; focus mode; open source on double-click; keyboard equivalents.

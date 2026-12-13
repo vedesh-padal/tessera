@@ -80,6 +80,8 @@ The workspace builds; the engine parses the fixture, lays it out and serves a 35
 
 ## Next 3 tasks
 
+- `TASK-030` — Embed the map in VS Code.
+- `TASK-031` — Index a real workspace.
 - `TASK-009` — Hover + selection.
 - `TASK-010` — Java adapter: Maven/Gradle modules.
 - `TASK-011` — Java declarations.
