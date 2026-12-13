@@ -78,12 +78,12 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49130155438>
 
 ### TASK-006 — Rust edges · TODO
-- Scope: `crates/tess-lang-rust/**`, `crates/tess-graph/src/edge.rs`
-- Spec: 03 §3.3, §5.1
-- Do: emit `calls`, `references`, `imports`, `implements` with evidence ranges; bind local fns/methods; unresolved stays unbound.
-- Tests: five cases (method call, assoc fn, macro, use, re-export).
-- Done when: golden edges pass; no heuristic edge is marked `exact`.
-- Do not: touch layout or renderer.
+- Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`, `fixtures/rust-small/**`
+- Spec: 03 §3.3, §4.2, §5.1
+- Do: emit `calls`, `references`, `imports` and `implements` edges with an evidence range and a confidence tier. Edge ID per 03 §4.2. Bind only local declarations: an unresolved target is not emitted, and a name that matches several targets is `syntactic`, never `exact`.
+- Tests: five cases (method call, assoc fn, call inside a macro, `use`, re-export); golden edges TSV sorted by from, kind, to, with confidence and evidence range, no IDs.
+- Done when: golden edges pass; no syntactic or heuristic edge is marked `exact`.
+- Do not: expand macros, resolve across crates, or touch layout/renderer.
 
 ### TASK-007 — Deterministic layout · TODO
 - Scope: `crates/tess-layout/**`
