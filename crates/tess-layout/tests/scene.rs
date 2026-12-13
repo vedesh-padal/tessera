@@ -130,6 +130,50 @@ fn module_scene_has_every_visible_node_and_every_reference_edge() {
 }
 
 #[test]
+fn scene_siblings_do_not_overlap() {
+    let graph = fixture();
+    let positions = positions(&graph);
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request(
+            "canvas_root",
+            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(200.0),
+        ),
+    )
+    .expect("module scene");
+
+    let mut siblings: BTreeMap<&str, Vec<&tess_protocol::SceneNode>> = BTreeMap::new();
+    for node in &scene.nodes {
+        if let Some(parent) = node.parent_id.as_deref() {
+            siblings.entry(parent).or_default().push(node);
+        }
+    }
+    for (parent, nodes) in siblings {
+        for i in 0..nodes.len() {
+            for j in (i + 1)..nodes.len() {
+                let left = nodes[i];
+                let right = nodes[j];
+                let (left_x, left_y) = (left.x + left.w / 2.0, left.y + left.h / 2.0);
+                let (right_x, right_y) = (right.x + right.w / 2.0, right.y + right.h / 2.0);
+                let overlap_x = (left.w + right.w) / 2.0 - (left_x - right_x).abs();
+                let overlap_y = (left.h + right.h) / 2.0 - (left_y - right_y).abs();
+                assert!(
+                    overlap_x <= 0.5 || overlap_y <= 0.5,
+                    "{} and {} overlap under {}",
+                    left.name,
+                    right.name,
+                    parent
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn a_childless_file_is_hidden_but_its_siblings_remain() {
     let graph = fixture();
     let positions = positions(&graph);

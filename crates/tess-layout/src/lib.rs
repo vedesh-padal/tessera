@@ -26,7 +26,11 @@ const K_GRAV: f64 = 0.02;
 const STEP: f64 = 1.0;
 const MAX_STEP: f64 = 10.0;
 const COLLISION_PADDING: f64 = 8.0;
-const QUENCH_PASSES: usize = 3;
+/// 04 §4.6: one pass plus up to three additional passes.
+const QUENCH_PASSES: usize = 4;
+/// One more round after enlarging a parent whose children still overlap.
+const QUENCH_GROW_PASSES: usize = 4;
+const QUENCH_GROW: f64 = 0.1;
 
 /// A rectangle in world units; `x`/`y` are the top-left corner.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -139,17 +143,9 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
         resolve_collisions(&tree, &mut positions, &pinned);
     }
 
-    // shortcut: quench is collision-only; the area-sorted displacement and edge
-    // alignment passes are still missing. Container bounds are recomputed below
-    // (04 §4.6 step 5).
-    for _ in 0..QUENCH_PASSES {
-        resolve_collisions(&tree, &mut positions, &pinned);
-    }
-    recompute_bounds(&tree, &mut positions);
-    for rect in positions.values_mut() {
-        rect.x = snap(rect.x);
-        rect.y = snap(rect.y);
-    }
+    // shortcut: the optional edge-alignment pass is still missing; the quench
+    // below follows 04 §4.6 steps 1–6.
+    quench(&tree, &mut positions, &pinned);
 
     let hash = hash_positions(&positions);
     Layout { positions, hash }
@@ -389,6 +385,261 @@ fn union_rect(left: Rect, right: Rect) -> Rect {
 
 fn snap_size(value: f64) -> f64 {
     (value * 2.0).round() / 2.0
+}
+
+/// 04 §4.6: area-sorted displacement, snap, bounds, then one enlarged repeat.
+/// A dense parent that still oscillates is spread and, if needed, grid-packed.
+fn quench(tree: &LayoutTree, positions: &mut Positions, pinned: &BTreeSet<NodeId>) {
+    for _ in 0..QUENCH_PASSES {
+        quench_pass(tree, positions, pinned);
+        snap_positions(positions);
+        recompute_bounds(tree, positions);
+    }
+
+    if has_overlaps(tree, positions) {
+        spread_overlapping_parents(tree, positions, pinned);
+        for _ in 0..QUENCH_GROW_PASSES {
+            quench_pass(tree, positions, pinned);
+            snap_positions(positions);
+            recompute_bounds(tree, positions);
+        }
+    }
+
+    // A dense parent can still oscillate between two obstacles; packing its
+    // movable children into a grid is the deterministic last resort.
+    for _ in 0..2 {
+        if !has_overlaps(tree, positions) {
+            break;
+        }
+        pack_overlapping_parents(tree, positions, pinned);
+        recompute_bounds(tree, positions);
+        for _ in 0..QUENCH_GROW_PASSES {
+            quench_pass(tree, positions, pinned);
+            snap_positions(positions);
+            recompute_bounds(tree, positions);
+        }
+    }
+    snap_positions(positions);
+}
+
+fn quench_pass(tree: &LayoutTree, positions: &mut Positions, pinned: &BTreeSet<NodeId>) {
+    for kids in tree.children.values() {
+        let mut order: Vec<&NodeId> = kids.iter().collect();
+        order.sort_by(|left, right| {
+            let left_area = positions.get(left).map_or(0.0, Rect::area);
+            let right_area = positions.get(right).map_or(0.0, Rect::area);
+            right_area
+                .total_cmp(&left_area)
+                .then(left.as_str().cmp(right.as_str()))
+        });
+
+        // Place one node at a time: the current (smaller) node is pushed out of
+        // every larger sibling and never moves the already-placed ones.
+        for index in 0..order.len() {
+            let current = order[index];
+            if pinned.contains(current) {
+                continue;
+            }
+            for _ in 0..order.len() {
+                let mut moved = false;
+                for obstacle in &order[..index] {
+                    if push_out(tree, positions, obstacle, current) {
+                        moved = true;
+                    }
+                }
+                if !moved {
+                    break;
+                }
+            }
+        }
+    }
+}
+
+/// Moves `mover` away from `obstacle` by the smallest AABB separation.
+fn push_out(
+    tree: &LayoutTree,
+    positions: &mut Positions,
+    obstacle: &NodeId,
+    mover: &NodeId,
+) -> bool {
+    let (Some(obstacle_rect), Some(mover_rect)) = (
+        positions.get(obstacle).copied(),
+        positions.get(mover).copied(),
+    ) else {
+        return false;
+    };
+    let Some((overlap_x, overlap_y)) = overlap(obstacle_rect, mover_rect) else {
+        return false;
+    };
+    let (obstacle_x, obstacle_y) = obstacle_rect.center();
+    let (mover_x, mover_y) = mover_rect.center();
+    let (dx, dy) = if overlap_x <= overlap_y {
+        (
+            sign_or_tie(mover_x - obstacle_x, mover, obstacle) * overlap_x,
+            0.0,
+        )
+    } else {
+        (
+            0.0,
+            sign_or_tie(mover_y - obstacle_y, mover, obstacle) * overlap_y,
+        )
+    };
+    translate_subtree(tree, positions, mover, dx, dy);
+    true
+}
+
+fn sign_or_tie(delta: f64, mover: &NodeId, other: &NodeId) -> f64 {
+    if delta > 0.0 {
+        1.0
+    } else if delta < 0.0 {
+        -1.0
+    } else if mover.as_str() > other.as_str() {
+        1.0
+    } else {
+        -1.0
+    }
+}
+
+fn translate_subtree(tree: &LayoutTree, positions: &mut Positions, id: &NodeId, dx: f64, dy: f64) {
+    if let Some(rect) = positions.get_mut(id) {
+        rect.x += dx;
+        rect.y += dy;
+    }
+    if let Some(kids) = tree.children.get(id) {
+        for kid in kids {
+            translate_subtree(tree, positions, kid, dx, dy);
+        }
+    }
+}
+
+fn overlap(left: Rect, right: Rect) -> Option<(f64, f64)> {
+    let (left_x, left_y) = left.center();
+    let (right_x, right_y) = right.center();
+    let overlap_x = (left.w + right.w) / 2.0 + COLLISION_PADDING - (left_x - right_x).abs();
+    let overlap_y = (left.h + right.h) / 2.0 + COLLISION_PADDING - (left_y - right_y).abs();
+    (overlap_x > 0.0 && overlap_y > 0.0).then_some((overlap_x, overlap_y))
+}
+
+fn has_overlaps(tree: &LayoutTree, positions: &Positions) -> bool {
+    tree.children
+        .values()
+        .any(|kids| kids_overlap(kids, positions))
+}
+
+fn kids_overlap(kids: &[NodeId], positions: &Positions) -> bool {
+    for i in 0..kids.len() {
+        for j in (i + 1)..kids.len() {
+            let (Some(left), Some(right)) = (positions.get(&kids[i]), positions.get(&kids[j]))
+            else {
+                continue;
+            };
+            if overlap(*left, *right).is_some() {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+/// 04 §4.6 step 6: a parent that still has overlapping children is enlarged by
+/// spreading its children away from its center, then the quench repeats.
+fn spread_overlapping_parents(
+    tree: &LayoutTree,
+    positions: &mut Positions,
+    pinned: &BTreeSet<NodeId>,
+) {
+    for (parent, kids) in &tree.children {
+        if !kids_overlap(kids, positions) {
+            continue;
+        }
+        let Some(parent_rect) = positions.get(parent).copied() else {
+            continue;
+        };
+        let (parent_x, parent_y) = parent_rect.center();
+        for _ in 0..QUENCH_GROW_PASSES {
+            if !kids_overlap(kids, positions) {
+                break;
+            }
+            for kid in kids {
+                if pinned.contains(kid) {
+                    continue;
+                }
+                let Some(rect) = positions.get(kid).copied() else {
+                    continue;
+                };
+                let (kid_x, kid_y) = rect.center();
+                let mut dx = (kid_x - parent_x) * QUENCH_GROW;
+                let mut dy = (kid_y - parent_y) * QUENCH_GROW;
+                if dx.abs() < 0.5 && dy.abs() < 0.5 {
+                    let digest = blake3::hash(kid.as_str().as_bytes());
+                    dx = if digest.as_bytes()[0] & 1 == 0 {
+                        2.0
+                    } else {
+                        -2.0
+                    };
+                    dy = if digest.as_bytes()[1] & 1 == 0 {
+                        2.0
+                    } else {
+                        -2.0
+                    };
+                }
+                translate_subtree(tree, positions, kid, dx, dy);
+            }
+        }
+    }
+}
+
+/// Packs a parent's movable children into a grid. This is the deterministic
+/// last resort for a dense cluster that oscillates between two obstacles.
+fn pack_overlapping_parents(
+    tree: &LayoutTree,
+    positions: &mut Positions,
+    pinned: &BTreeSet<NodeId>,
+) {
+    for (parent, kids) in &tree.children {
+        if !kids_overlap(kids, positions) {
+            continue;
+        }
+        let Some(parent_rect) = positions.get(parent).copied() else {
+            continue;
+        };
+        let movable: Vec<&NodeId> = kids.iter().filter(|kid| !pinned.contains(kid)).collect();
+        if movable.len() < 2 {
+            continue;
+        }
+
+        let mut max_w: f64 = 0.0;
+        let mut max_h: f64 = 0.0;
+        for kid in &movable {
+            if let Some(rect) = positions.get(kid) {
+                max_w = max_w.max(rect.w);
+                max_h = max_h.max(rect.h);
+            }
+        }
+        let columns = (movable.len() as f64).sqrt().ceil().max(1.0) as usize;
+        let cell_w = max_w + COLLISION_PADDING;
+        let cell_h = max_h + COLLISION_PADDING;
+        let start_x = parent_rect.x + PADDING;
+        let start_y = parent_rect.y + HEADER;
+
+        for (index, kid) in movable.iter().enumerate() {
+            let Some(rect) = positions.get(kid).copied() else {
+                continue;
+            };
+            let column = index % columns;
+            let row = index / columns;
+            let target_x = start_x + column as f64 * cell_w + (max_w - rect.w) / 2.0;
+            let target_y = start_y + row as f64 * cell_h + (max_h - rect.h) / 2.0;
+            translate_subtree(tree, positions, kid, target_x - rect.x, target_y - rect.y);
+        }
+    }
+}
+
+fn snap_positions(positions: &mut Positions) {
+    for rect in positions.values_mut() {
+        rect.x = snap(rect.x);
+        rect.y = snap(rect.y);
+    }
 }
 
 fn resolve_collisions(tree: &LayoutTree, positions: &mut Positions, pinned: &BTreeSet<NodeId>) {

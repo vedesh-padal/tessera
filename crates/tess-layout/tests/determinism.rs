@@ -255,6 +255,33 @@ fn removing_and_adding_one_node_keeps_at_least_95_percent_of_leaf_positions() {
 }
 
 #[test]
+fn siblings_do_not_overlap_after_quench() {
+    let graph = graph(false, false, false);
+    let children = children(&graph);
+    let result = layout(&graph, &BTreeMap::new(), &options());
+
+    for (parent, kids) in &children {
+        for i in 0..kids.len() {
+            for j in (i + 1)..kids.len() {
+                let left = result.positions[&kids[i]];
+                let right = result.positions[&kids[j]];
+                let (left_x, left_y) = (left.x + left.w / 2.0, left.y + left.h / 2.0);
+                let (right_x, right_y) = (right.x + right.w / 2.0, right.y + right.h / 2.0);
+                let overlap_x = (left.w + right.w) / 2.0 - (left_x - right_x).abs();
+                let overlap_y = (left.h + right.h) / 2.0 - (left_y - right_y).abs();
+                assert!(
+                    overlap_x <= 0.5 || overlap_y <= 0.5,
+                    "{} and {} overlap under {}",
+                    kids[i].as_str(),
+                    kids[j].as_str(),
+                    parent.as_str()
+                );
+            }
+        }
+    }
+}
+
+#[test]
 fn leaf_sizes_follow_the_label_content() {
     let file = node("src/lib.rs", NodeKind::File);
     let short = node("rust_small::f", NodeKind::Function);
