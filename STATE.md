@@ -24,12 +24,12 @@ The workspace builds; the handshake is implemented on both sides and the protoco
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
-- [x] `TASK-024` codegen: `schemars` behind the `schema` feature emits `packages/protocol/schema.json`; `packages/protocol/tools/render.mjs` renders `src/index.ts`; both committed and checked in CI; the extension imports `@tessera/protocol` and no hand-written handshake type remains.
+- [x] `TASK-024` codegen: `schemars` behind the `schema` feature emits `packages/protocol/schema.json`; `packages/protocol/tools/render.mjs` renders `src/index.ts`; both committed and checked in CI; the extension imports `@tessera/protocol` and no hand-written handshake type remains. CI green at `8dc1596` (run 49127396418).
 - [x] `TASK-004` handshake: `Content-Length` framing + JSON-RPC envelope in `tess-protocol`; dispatcher in `tess-daemon`; `tessera-engine` binary; `EngineClient` + stdio spawn + status bar in `packages/extension`. 12 Rust tests, 5 TS tests. CI green at `7fd857a` (run 49122013238); hardened with a 30 s request timeout, a spawn-error path, a 64 MB reply cap and a 10 s integration deadline.
 
 ## In progress
 
-- [ ] `TASK-024` CI green on push. The edition-2021 ADR is due before `TASK-005` starts.
+- [ ] Nothing in flight. The edition-2021 ADR is the next piece of work, before `TASK-005`.
 
 ## Blocked
 
@@ -61,9 +61,9 @@ The workspace builds; the handshake is implemented on both sides and the protoco
 
 ## Next 3 tasks
 
+- **Edition-2021 ADR** — decide whether `02 §6.2`'s pin still holds now that an adapter is about to exercise real Rust; a change is a spec change, not a task edit.
 - `TASK-005` — Rust fixture + node extraction.
 - `TASK-006` — TypeScript/JavaScript fixture + node extraction.
-- `TASK-007` — Python fixture + node extraction.
 
 ## How to run
 

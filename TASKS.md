@@ -239,7 +239,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Done when: CI runs the parity test and the prefix grep.
 - Do not: rename tokens by hand; the generator owns both files.
 
-### TASK-024 — Protocol codegen: Rust → TypeScript · TODO
+### TASK-024 — Protocol codegen: Rust → TypeScript · DONE
 - Blocked by: `TASK-004`
 - Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/extension/package.json`, `packages/extension/src/engine/client.ts`, `packages/extension/src/engine/client.test.ts`, `scripts/**`, `.github/workflows/ci.yml`
 - Spec: 02 §7.1; 03 §9.4
