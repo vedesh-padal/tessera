@@ -184,6 +184,17 @@ Each step has a Markdown body and a completion event (command executed or view o
 - `tessera.layout` custom editor for `.tessera/layout.json` (read/write positions) if the user wants to commit a layout.
 - No custom editor for normal source files; the real editor remains the editing surface.
 
+### 2.10 Localization
+
+v1 ships English only, but every user-visible string is externalized from the first commit. Retrofitting is a mechanical diff across hundreds of call sites and every sentence that was built by concatenation.
+
+- **Extension**: `package.nls.json` for manifest strings (command titles, view names, setting descriptions) and `l10n/bundle.l10n.json` with `vscode.l10n.t()` for runtime strings. Never concatenate sentence fragments; use named placeholders.
+- **Webview**: one typed `strings.ts` per package (`packages/webview/src/i18n/strings.ts`). Components import keys, not literals. A lint rule rejects JSX text nodes and `aria-label` literals outside the bundle.
+- **Engine**: emits codes and structured `data`, never user-facing prose. The copy table in §12.1 is localized by the extension, so the engine ships no sentences.
+- **Formatting**: numbers, dates and durations use `Intl` with the VS Code locale; the hand-written formats in `09 §2.3` are the English rendering of those rules, not a second implementation.
+- **Agent-facing text** (prompts, context packs) is English-only and explicitly labelled as such; it is machine input, not UI copy.
+- The locale arrives in `initialize` (`03 §9.4`) so the engine can format diagnostics consistently, but it does not translate them.
+
 ---
 
 ## 3. Activation and lifecycle
@@ -358,7 +369,6 @@ For supported files, provide a CodeLens above each top-level function/method/typ
 | Secrets (API keys, tokens) | `context.secrets` | Global |
 | Overlays/docs | Workspace `.tessera/` (optional) | Repo |
 | Agent session packs | `workspaceStorage/tessera/agent/<id>` | 7 days |
-| Telemetry queue | global storage | Until sent/dropped |
 
 - If `storageUri` is undefined (virtual workspaces), the extension disables indexing and explains why.
 - Storage is per workspace folder set; moving a repo keeps its cache only if the path hash matches (documented).
@@ -481,6 +491,8 @@ extension → exit
 - Capabilities are feature flags: `layout.incremental`, `diff.semantic`, `scip`, `lsp`, `mcp`, `export.svg`, `overlays`.
 
 ## 10. Methods
+
+Method names are `namespace/verb`, slash-separated, with lower camelCase after the slash when multi-word (`graph/node`, `graph/blastRadius`, `layout/scene`). Notifications use the same namespace. No dots, no per-document aliases.
 
 | Method | Params | Result | Notes |
 |---|---|---|---|
@@ -614,17 +626,40 @@ These are the only identifiers named `nodesAdded` / `edgesAdded` in the protocol
 
 Errors include `data: {retryable, details, revision}`. The extension maps them to user-facing messages; it never shows a raw stack trace by default.
 
+### 12.1 User-facing copy
+
+Every error the user can see gets one row. The copy names what still works and one recovery action (`09 §2.3`). The webview `error` message and the CLI reuse this table; no surface invents its own sentence.
+
+| Code | Title | Body | Action |
+|---|---|---|---|
+| `-32000` | Index not ready | The map is still building. Your code is unchanged. | Retry, or watch progress |
+| `-32001` | Not found | That construct is no longer in the graph — the revision changed. | Refresh the map |
+| `-32002` | Not connected | Tessera's engine did not finish starting. | Show logs · Restart engine |
+| `-32003` | Cancelled | The request was cancelled. Nothing was changed. | — |
+| `-32004` | Not supported | This build cannot do that (missing capability). | Show diagnostics |
+| `-32005` | Workspace not trusted | Tessera does not read source until the workspace is trusted. | Trust workspace |
+| `-32006` | Version mismatch | The engine and extension versions do not match. | Update / repair |
+| `-32007` | Too much at once | The request was larger than the engine accepts. | Narrow the scope |
+| `-32008` | Diff not available | That revision is not indexed yet. | Index that revision |
+| `-32009` | Not authorised | The local engine rejected this client. | Restart engine |
+| `-32010` | Read-only | Another window owns the index, so this one is read-only. | Close the other window |
+| `-32602` | Invalid request | Tessera sent something the engine did not understand. This is a bug. | Copy diagnostics |
+| `-32603` | Internal error | Something failed inside the engine. The map may be incomplete. | Copy diagnostics · Restart engine |
+
+Rules: no error blames the user; no error shows a stack trace by default; every row has exactly one primary action.
+
 ## 13. Cancellation, backpressure and pagination
 
 - `$/cancelRequest {id}` cancels a request; the engine returns `-32003` if it has not completed.
 - Scene requests are coalesced: the extension keeps only the latest pending `layout/scene` per panel.
 - Graph snapshots are paged (default 5,000 nodes / 10,000 edges); the extension requests pages only when needed (export, full-graph analysis).
 - `graph/delta` bursts are batched by the extension (50 ms) before forwarding to the webview.
+- `files/changed` batches are capped at 2,000 changes, sorted by path and deduplicated by path (last change wins for the same path). A larger batch is rejected with `-32007`; the extension then switches to `index/start` with mode `changed`, which walks the watcher queue instead of sending individual paths.
 - The engine applies backpressure by rejecting `files/changed` with `-32007` if more than 10k paths are pending; the extension then triggers a full index.
 
 ## 14. Protocol security
 
-- stdio only; no TCP listener for the extension-engine link.
+- The extension↔engine link is stdio only. CLI/MCP reach a running engine through the per-user local socket in §8.1 (token required); there is no TCP listener for either link.
 - The engine validates every path against the workspace roots (canonicalized) and rejects `..`, symlink escapes, and absolute paths outside roots.
 - The engine never executes repository code. `cargo metadata` may execute a build script? It does not; `--no-deps` and manifest parsing only. Language servers, if enabled, run separately with their own trust model.
 - JSON depth/size limits prevent memory bombs; regexes are linear-time (Rust `regex`, no backtracking).
@@ -656,6 +691,15 @@ Errors include `data: {retryable, details, revision}`. The extension maps them t
 
 Measurement: reference repos (ripgrep, a TypeScript monorepo, a Python service, a multi-module Maven/Gradle repo, a Go module with interfaces/tests), 8-core/16 GB laptop, integrated GPU. CI publishes a benchmark dashboard.
 
+**End-to-end first run.** The rows above are per-stage; this is the composed budget a user actually feels. It is the only end-to-end timing number in the spec.
+
+| From folder open to… | Warm cache | Cold, 1M LOC |
+|---|---|---|
+| Activity-bar status shows "Tessera: indexing" | 500 ms after the map opens (`06 §3.1`) | 500 ms after the map opens |
+| First interactive scene | ≤ 4 s | ≤ 95 s |
+
+Composition: activation < 100 ms + warm start < 2 s + first scene < 1.5 s ≈ 3.6 s warm; activation + cold index < 90 s + first scene < 1.5 s ≈ 91.6 s cold. A skeleton, not a blank panel, is shown for the whole cold window.
+
 ## 16. Reliability
 
 - No single point of failure: engine crash keeps the UI; webview crash recreates it; AI failure keeps the map.
@@ -664,7 +708,15 @@ Measurement: reference repos (ripgrep, a TypeScript monorepo, a Python service, 
 - Indexing is idempotent and resumable; a crash mid-index leaves the previous revision intact.
 - Watchers handle rename storms, editor temp files, and lock files without re-indexing the world.
 - A broken grammar/adapter cannot take down other languages.
-- Errors are actionable: what failed, what still works, what to do next.
+- Errors are actionable: what failed, what still works, what to do next (§12.1).
+
+## 17. Privacy
+
+- **v1 ships no telemetry.** There is no endpoint, no collector, no queue and no opt-in toggle. Nothing about a user's code, workspace, machine or usage leaves the machine.
+- The performance counters in §15 and `04 §12.3` are **local**: a dev HUD behind `tessera.debug.stats`, a diagnostics bundle the user copies explicitly, and the CI benchmark dashboard that runs on synthetic repos. None of them is a product telemetry channel.
+- `Copy Diagnostics` is the only export path. It is user-initiated, redacted (§7.3), and shows its contents before writing.
+- If telemetry is ever added, it requires a new ADR, a settings row, a documented event schema and a privacy statement — not a quiet counter. `docs/adr/0003` and decision D10 in `02 §10` are the current record.
+- The privacy statement in the Marketplace listing must match this section word for word on the question of data leaving the machine.
 
 ## 17. Security threat model
 
@@ -680,7 +732,6 @@ Measurement: reference repos (ripgrep, a TypeScript monorepo, a Python service, 
 | Secrets leakage | `context.secrets`, redaction in logs, no tokens in prompts, consent UI |
 | AI data exfiltration | Explicit consent, bounded context, local Ollama option, “show what will be sent” |
 | Denial of service via huge files/graphs | Size caps, streaming, pagination, resource limits, cancellation |
-| Telemetry privacy | Off by default; no source, names, paths, or IDs; opt-in only |
 
 Additional rules:
 
@@ -701,12 +752,11 @@ Additional rules:
 | AI via Anthropic/OpenAI | Prompt/context to provider | Consent + user key |
 | AI via Ollama | None (localhost) | Default local |
 | Agent terminal | Whatever the agent sends | User-initiated; agent’s own policy |
-| Telemetry | Anonymous counters | Opt-in, off by default |
-| Marketplace | Standard install telemetry | Microsoft policy |
+| Marketplace | Standard install telemetry | Microsoft policy, not Tessera |
 
 - Logs are local; a diagnostics bundle is created only on user action.
 - Source code is never used to train models by the extension; provider terms govern.
-- The extension posts no analytics by default; if enabled, events are enumerated (feature used, counts, duration bucket), never content.
+- The extension collects **no** analytics, counters or usage data. There is no queue to inspect because there is nothing to queue (§17).
 
 ## 19. Accessibility
 
@@ -815,4 +865,4 @@ Additional rules:
 7. PR diff works with a mocked GitHub API and missing local refs (offers fetch).
 8. Protocol version mismatch produces a repair prompt, not a crash.
 9. Engine kill → UI banner → restart → state restored.
-10. No secrets, source or absolute paths in logs/telemetry.
+10. No secrets, source or absolute paths in logs or diagnostics bundles.

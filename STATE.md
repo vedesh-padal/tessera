@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M0 — spec audit complete; ready to apply it.**
+**M0 complete — spec audited and applied. M1 (foundation) is unblocked.**
 
-No product code exists yet. The repository is docs-only.
+No product code exists yet. The repository is docs-only; the next task creates `crates/` and `packages/`.
 
 ## Done
 
@@ -19,12 +19,14 @@ No product code exists yet. The repository is docs-only.
 - [x] Project skills under `.opencode/skills/`.
 - [x] Attribution policy in `CREDITS.md`.
 - [x] First commit: spec, design system, agent workflow.
-- [x] Spec audit (`TASK-001`): 48 items in `docs/spec/AUDIT.md` — 3 P0, 26 P1, 19 P2.
-- [x] Skills upgraded: `implement-task` (test-first slices), `review-diff` (three axes), `research` (new).
+- [x] Spec audit (`TASK-001`): 48 items in `docs/spec/AUDIT.md`.
+- [x] Audit applied (`TASK-002`): 9 batch commits, 43 applied, 5 risks converted to `TASK-017…022`, 0 rejected.
+- [x] `INDEX.md` is generated (`scripts/gen-index.mjs`, `--check` in CI); link check passes.
+- [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 
 ## In progress
 
-- [ ] Apply the audit (`TASK-002`), in batches, all 48 items.
+- [ ] Nothing. `TASK-003` is next.
 
 ## Blocked
 
@@ -33,7 +35,8 @@ No product code exists yet. The repository is docs-only.
 ## Known issues
 
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
-- No CI for code yet; only a docs link check.
+- No CI for code yet; `docs.yml` runs the INDEX check and a link check.
+- `02 §10` decision IDs were relabelled `D1–D10` during the audit apply (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping. Historical references to "ADR-005" in the audit mean `D5`.
 
 ## Decisions
 
@@ -41,35 +44,29 @@ No product code exists yet. The repository is docs-only.
 - **Scope:** VS Code extension + Rust sidecar + WebGL webview, as specified.
 - **Languages v1:** Rust, TypeScript, JavaScript, Python, Java, Go.
 - **License:** MIT, copyright © 2026 Vedesh Padal.
-- **Initial commit:** docs/structure only. Code scaffolding is a separate milestone.
 - **Attribution:** etchpad is credited as the concept inspiration; no assets or code are copied. See `CREDITS.md`.
-- **Audit scope:** apply all 48 items, not a priority subset. P2s are spec-text edits now and migrations later.
-- **Subagents:** only for independent work that returns an artifact — review axes, risk spikes, research. Never for the audit apply.
+- **Step 0 of the audit (all approved):** no `onStartupFinished` (C13); virtual documents in the built-in diff editor (C4); no coordination file, read-only second window (G5); **zero telemetry in v1** (G8); strings externalized from day one (G9); `none` provider added, `custom` removed (C16); Phase 0 is 4 weeks, total stays 42 (C18); local socket with a short hashed path (G3).
 
 ## Next 3 tasks
 
-- `TASK-002` — Apply the audit. Answer the eight Step 0 decisions first, then batch 0 (contracts), one commit per batch.
-- `TASK-017…022` — The six Phase 0 spikes (`07 §3` S1–S6), each blocked by the task that creates what it measures. These retire audit risks R1–R5.
 - `TASK-003` — Scaffold the monorepo (Rust workspace, pnpm workspace, CI).
+- `TASK-004` — Protocol framing + handshake.
+- `TASK-005` — Rust fixture + node extraction.
 
 ## How to run
 
-There is no build yet.
+Docs only. The two checks that exist:
 
 ```bash
-git status
-find docs -maxdepth 2 -type f | sort
+node scripts/gen-index.mjs           # regenerate docs/spec/INDEX.md
+node scripts/gen-index.mjs --check   # CI mode
 ```
 
-After scaffolding:
-
-```bash
-cargo test --workspace
-pnpm -r build
-```
+After scaffolding: `cargo test --workspace`, `pnpm -r build`.
 
 ## Notes for the next session
 
-- Read `AGENTS.md` first.
-- The spec is the contract; do not edit `docs/spec/` without a spec-change task.
-- Start with the audit; do not write code before the audit is reviewed.
+- Read `AGENTS.md` first, then `docs/spec/INDEX.md` (generated — never hand-edit it).
+- `docs/spec/AUDIT.md` now opens with the TASK-002 changelog; the findings below it are the historical record, so their line numbers describe the *old* text.
+- Unlisted fixes made during the apply, worth knowing: `tess-lang-ts` → `tess-lang-typescript`; the stray `55 fps` acceptance bar deleted in favour of `06 §15`; motion numbers consolidated into `09 §3.5`; error codes `-32009` (auth) and `-32010` (read-only) added.
+- `TASK-003` must use `crates/tess-daemon` (binary `tessera-engine`) and `packages/design`.

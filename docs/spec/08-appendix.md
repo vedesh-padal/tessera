@@ -280,7 +280,6 @@ Claim IDs are stored in the JSON overlay; the Markdown uses human-readable links
 | `tessera.java.buildTool` | enum | `"auto"` | resource | `auto`/`maven`/`gradle`; manifests only, no build |
 | `tessera.go.indexVendor` | boolean | `false` | resource | Index `vendor/` internals instead of a boundary |
 | `tessera.go.useGoList` | boolean | `false` | resource | Offline `go list` refinement; never downloads |
-| `tessera.indexDependencies` | boolean | `false` | resource | Index node_modules/vendor internals (not v1) |
 | `tessera.semantic.enrichment` | enum | `"on-demand"` | resource | `off` / `on-demand` / `background` |
 | `tessera.semantic.provider` | enum | `"auto"` | resource | `auto` / `lsp` / `scip` |
 | `tessera.semantic.budgetMs` | number | `30000` | resource | Per-revision enrichment budget |
@@ -318,7 +317,6 @@ Claim IDs are stored in the JSON overlay; the Markdown uses human-readable links
 | `tessera.mcp.enabled` | boolean | `true` | window | Expose MCP/LM tools |
 | `tessera.mcp.allowWrite` | boolean | `false` | window | Allow overlay writes via MCP |
 | `tessera.mcp.port` | number | `0` | window | 0 = stdio only; >0 = localhost HTTP |
-| `tessera.telemetry.enabled` | boolean | `false` | window | Opt-in anonymous events |
 | `tessera.debug.stats` | boolean | `false` | window | Performance HUD |
 | `tessera.debug.protocolTrace` | boolean | `false` | window | Log protocol frames (redacted) |
 

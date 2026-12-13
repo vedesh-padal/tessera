@@ -277,6 +277,23 @@ Critical path: adapters → graph → layout → renderer → diff → AI. Paral
 
 Each item is a test that must pass before release. IDs map to the parity contract in the README.
 
+### 12.0 Where each item is verified
+
+A criterion without an automated home is **manual** and must be demonstrated at the milestone demo; it is never silently skipped.
+
+| Group | Home | Kind |
+|---|---|---|
+| A1–A7, A11 | `fixtures/<lang>/**` golden node/edge sets, `scripts/golden.ts` | automated |
+| A8–A10, A12 | golden evidence assertions + `packages/webview` e2e | automated |
+| B1–B4, B6, B8, B9 | `crates/tess-layout` + `scripts/bench.ts`; `fixtures/` layout hashes | automated |
+| B5, B7, B10 | `packages/webview` Playwright specs on the reference laptop | automated (B10 needs the benchmark machine) |
+| C1–C10 | `packages/webview` Playwright specs with fixtures | automated |
+| D1–D10 | `packages/extension` + `crates/tess-diff` integration tests | automated |
+| E1–E10 | schema + citation fuzz tests, mocked providers | automated |
+| F1–F8, G1–G10 | integration/e2e where a repo fixture exists | mixed; list the manual ones in the milestone demo notes |
+
+Adding a criterion without a row here is a review finding.
+
 ### 12.1 Map and model
 
 - [ ] A1. Open a Rust repo: crates, modules, files, structs, traits, enums, functions, methods, fields and variants appear with correct kinds.
@@ -342,7 +359,7 @@ Each item is a test that must pass before release. IDs map to the parity contrac
 - [ ] E7. AI disabled: all non-AI tests pass unchanged.
 - [ ] E8. Consent is required for cloud; Ollama works offline.
 - [ ] E9. Context pack truncation never exceeds the budget and follows priority.
-- [ ] E10. No source or secrets in logs/telemetry.
+- [ ] E10. No source or secrets in logs or the diagnostics bundle.
 
 ### 12.6 Agents, CLI and MCP
 

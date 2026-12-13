@@ -8,7 +8,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ## M0 — Specification and structure
 
-### TASK-001 — Spec audit · TODO
+### TASK-001 — Spec audit · DONE
 - Scope: `docs/spec/AUDIT.md` only
 - Spec: all of `docs/spec/`
 - Do: load the `spec-audit` skill (or `docs/prompts/audit.md`). Read every spec document in order. Produce a ranked audit: contradictions, gaps, risks, improvements. Cite `file:line`. Propose a default decision for each gap.
@@ -16,7 +16,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: `docs/spec/AUDIT.md` exists, every item is ranked P0/P1/P2, and the human has reviewed it.
 - Do not: edit the spec in this task.
 
-### TASK-002 — Apply the audit · TODO
+### TASK-002 — Apply the audit · DONE
 - Scope: `docs/spec/**`, `docs/adr/**`, `docs/notes/**`, `scripts/gen-index.mjs`, `TASKS.md`, `STATE.md`
 - Spec: `docs/spec/AUDIT.md`
 - Do: load the `spec-change` skill.

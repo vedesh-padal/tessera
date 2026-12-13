@@ -101,8 +101,9 @@ The split gives:
 | `git` | Git extension API wrapper; fallbacks to `git` CLI for missing capabilities |
 | `github` | Auth session, PR metadata, rate-limit handling, caching |
 | `storage` | Workspace storage paths, secrets, global state |
-| `telemetry` | Opt-in events; never code content |
+| `diagnostics` | Local logs and a user-copied bundle; no analytics channel (`06 §17`) |
 | `logging` | Output channel + rolling log file; redaction |
+| `i18n` | String bundles (`l10n/`, `strings.ts`); see `06 §2.10` |
 
 ### 3.2 Engine (Rust)
 
@@ -217,7 +218,7 @@ VS Code workspace
 ```
 onDidSaveTextDocument (or watcher event)
   → debounce 150 ms, batch paths
-  → engine.filesChanged({changes: FileChange[]})   // path, kind, hash — see 06 §10
+  → files/changed {changes: FileChange[]}          // path, kind, hash — see 06 §10
   → parse only changed files
   → update symbol table; invalidate dependents
   → re-resolve edges whose evidence intersects changed files
@@ -235,7 +236,7 @@ onDidSaveTextDocument (or watcher event)
 webview ready
   → extension sends canvas state (id, camera, filters, selection, layers)
   → webview requests scene(viewport, zoom, canvas)
-  → engine.layout.scene({canvasId, camera, filters, margin})   // SceneRequest, 06 §10.1
+  → layout/scene  SceneRequest {canvasId, camera, filters, margin}   // 06 §10.1
   → engine returns nodes/edges for the visible region + aggregate boundaries
   → webview builds GPU buffers and renders
   → subsequent pans request scene tiles (debounced) or use a prefetched margin
@@ -385,7 +386,8 @@ tessera/
 ├── packages/
 │   ├── extension/               # VS Code extension host
 │   │   ├── src/
-│   │   └── package.json         # contributes, activationEvents
+│   │   ├── l10n/                # bundle.l10n.json (runtime strings)
+│   │   └── package.json         # contributes, activationEvents, package.nls.json
 │   ├── webview/                 # React + WebGL canvas
 │   ├── design/                  # shared components, tokens
 │   ├── protocol/                # generated TS bindings + zod schemas
@@ -514,7 +516,7 @@ Decision IDs (`D1`–`D10`) are local to this table and stable. Canonical, longe
 | D7 | AI overlays as files + validated anchors | Accepted | 05 §16–§17 | [ADR-0003](../../docs/adr/0003-derived-graph-is-ground-truth.md) |
 | D8 | MCP + CLI as the agent contract | Accepted | 05 §22–§23 | |
 | D9 | Platform-specific VSIX + signed binaries | Accepted | §4.1, 06 §20 | |
-| D10 | No telemetry by default; code never leaves the machine | Accepted | 06 §17 | |
+| D10 | No telemetry in v1; code never leaves the machine | Accepted | 06 §17 | |
 
 ### 10.1 Decisions ledger
 

@@ -42,7 +42,7 @@ Containment is spatial nesting on the map. References are wires. The same constr
 3. **Containment is not a wire.** `file contains function` is expressed by geometry. A `contains` edge exists internally for queries but is not rendered as a wire by default.
 4. **Every reference has evidence.** An edge that claims `A calls B` must know the call-site range in `A` and the resolved declaration of `B`. If resolution fails, the edge is either omitted or explicitly marked `unresolved` and hidden by default.
 5. **Aggregates are derived, never stored as facts.** Package→package ribbons, file→file import counts and LOD edge bundles are computed from base edges for a revision. They carry `aggregate: true` and are recomputed when the base changes.
-6. **External code is a boundary.** Third-party packages are `external_package` nodes with versions and dependency edges. Their internals are not indexed unless the user opts into “index dependencies” (not v1).
+6. **External code is a boundary.** Third-party packages are `external_package` nodes with versions and dependency edges. Their internals are never indexed in v1; there is no setting to opt in. Vendored source is still a boundary node, not a subtree.
 7. **No AI-authored nodes or edges.** AI output is stored in an overlay store, keyed by IDs that already exist. It cannot extend the vocabulary or the graph.
 
 ---
@@ -75,7 +75,6 @@ Containment is spatial nesting on the map. References are wires. The same constr
 | `static` | Static / module-level mutable | Module/Code | Rust `static` |
 | `macro` | Macro / macro_rules | Module/Code | `macro_rules!` |
 | `decorator` | Decorator definition or applied decorator | Module/Code | Python decorator |
-| `test` | Test function/block (also a `function` with `is_test`) | Module/Code | `#[test]`, `it()` |
 | `external_package` | Third-party dependency boundary | Architecture/Package | `serde`, `react`, `org.springframework`, `github.com/gin-gonic/gin` |
 
 ```ts
@@ -83,9 +82,11 @@ type NodeKind =
   | "workspace" | "package" | "crate" | "directory" | "file" | "module"
   | "class" | "struct" | "interface" | "trait" | "enum" | "union"
   | "variant" | "type_alias" | "function" | "method" | "constructor"
-  | "field" | "constant" | "static" | "macro" | "decorator" | "test"
+  | "field" | "constant" | "static" | "macro" | "decorator"
   | "external_package";
 ```
+
+A test is **not** a kind: it is a `function` or `method` with `flags.isTest = true`, so filters, `tessera.map.showTests` (`08 §E`) and `tests` edges key off the flag rather than a parallel vocabulary.
 
 This union is normative: `packages/protocol` generates it from the Rust enum, and `09 §4.1` / `09 §10` must stay exhaustive over it. Adding a kind is a four-file change (this table, this union, the design row, a golden fixture) — see `10 §4`.
 

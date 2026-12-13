@@ -75,6 +75,7 @@ Alternatives considered: Cairn, Holon, Sextant, Cartogram, Armature. They remain
 - Errors say what still works: "Map unavailable — indexing failed. Your code is unchanged."
 - Numbers: `1,204` with thousands separators; durations `< 1 s`, `2.3 s`, `1 m 12 s`; sizes `482 MB`.
 - Truncate with an ellipsis and always expose the full value in a tooltip/aria-label.
+- Every string is a key in a bundle (`06 §2.10`); the copy above is English, not a second source. Plurals use the bundle's plural form, not `"s"` appended at runtime.
 
 ---
 
@@ -229,13 +230,12 @@ Each kind has a **hue family**, a **glyph**, and a **border treatment**. Fill is
 | Callable | function, method, constructor | teal | `ƒ` / `λ` / `◇` | 1.5 px solid |
 | Data | field, constant, static, variant | amber | dot / hash / diamond | 1 px solid |
 | Meta | macro, decorator | rose | `!` / `@` | 1 px solid |
-| Test | test (flag) | green | check | 1 px dashed |
 | External | external_package | grey | arrow-out | 1 px dotted |
 
 Rules:
 
 - Structure nodes use the most neutral tint; callables are the most saturated, because calls are the primary wire.
-- A `test` is a function tint plus a green left edge and a check glyph; do not give it a separate hue.
+- A **test is a flag, not a kind** (`03 §2.1`): render it as the callable tint plus a green left edge and a check glyph. Do not give it a separate hue, and do not add a `test` entry to `nodeKindStyle`.
 - Deprecated nodes are desaturated by 40% and get a strike-through name.
 - Generated nodes get a diagonal hatch overlay at 8% opacity.
 
@@ -446,6 +446,7 @@ Transitions:
 - **Index error**: a calm error card with the failing stage, a "Retry", "Show logs", and "Copy diagnostics" action; the rest of VS Code keeps working.
 - **No selection**: the inspector shows a short "Select a block to inspect it" with three example shortcuts.
 - **AI unavailable**: the Explain button is disabled with a tooltip explaining why and a "Configure model" link; the map is unaffected.
+- Error card copy and its single primary action come from the table in `06 §12.1`; this section only decides placement and tone.
 - **Offline + cloud model**: a banner explains that the chosen model needs network, with "Use local model" if Ollama is configured.
 
 ---
@@ -647,8 +648,7 @@ export const nodeKindStyle: Record<NodeKind, KindStyle> = {
   // Meta
   macro:            { glyph: "!", hue: "rose", border: 1.0, tint: 0.14 },
   decorator:        { glyph: "@", hue: "rose", border: 1.0, tint: 0.14 },
-  // Flags and boundaries
-  test:             { glyph: "✓", hue: "green", border: 1.0, tint: 0.14 },
+  // Boundary
   external_package: { glyph: "⇥", hue: "grey", border: 1.0, tint: 0.08 },
 };
 ```

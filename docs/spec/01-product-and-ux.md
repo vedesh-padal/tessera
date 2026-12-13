@@ -31,7 +31,7 @@ The map externalizes the mental model. It is a thinking surface, not a documenta
 4. **One visual language, many languages.** A Rust trait, a TypeScript interface, a Python protocol, a Java interface and a Go interface should read as the same kind of thing. Language-specific detail lives in the inspector, not in a different visual grammar.
 5. **Zoom is semantic, not just scale.** Architecture, Package, Module and Code each reveal different constructs and different edge aggregations. Zooming in is a change of altitude, not a magnifying glass.
 6. **The map is secondary to the code.** Double-click opens the real editor at the real range. The map never becomes a second source of truth for editing.
-7. **Local-first.** Parsing, layout and storage are local. Network calls happen only for explicit AI, GitHub or telemetry actions.
+7. **Local-first.** Parsing, layout and storage are local. Network calls happen only for explicit AI or GitHub actions; there is no telemetry.
 8. **Calm by default, dense on demand.** At rest the canvas is dark, low-contrast and quiet. Selection, trace and diff modes add color and motion only where they carry meaning.
 
 ### 1.4 Personas
@@ -102,6 +102,7 @@ The first-run experience must reach the first “aha” (Architecture map of the
 ### 3.3 Indexing UX
 
 - Progress is staged: `Discovering files → Parsing → Resolving references → Building map → Laying out → Ready`.
+- The end-to-end timing budget is `06 §15`: status visible within 500 ms of opening the map, first interactive scene within 4 s on a warm cache and 95 s cold at 1M LOC.
 - The map can open before layout completes at Architecture LOD; remaining levels fill in.
 - Large repos show a “map is still settling” shimmer on unplaced regions, never a blocking spinner.
 - Errors are summarized: “14 files skipped (parse errors).” Clicking opens the **Index** view with per-file diagnostics.
@@ -196,7 +197,7 @@ Every block is a construct. Its visual grammar is stable across languages.
 | Constant / static | Pin | gray-blue | small |
 | Type alias | `=` | teal outline | small |
 | Macro / decorator | `!` / `@` | rose | small |
-| Test | Beaker / check | green outline | small |
+| Test (flag on a callable) | Beaker / check | green outline | small |
 | External dependency | Dashed box | red/muted | medium |
 
 Block anatomy:
@@ -850,7 +851,6 @@ Defaults chosen for calm first-run. Full reference in [08-appendix.md](08-append
 | `tessera.agent.default` | `"claude-code"` | Terminal profile |
 | `tessera.agent.autoRunPrompt` | `false` | Insert vs execute prompt |
 | `tessera.mcp.enabled` | `true` | Expose MCP server |
-| `tessera.telemetry.enabled` | `false` | Opt-in anonymous events |
 
 ---
 
@@ -870,6 +870,8 @@ Defaults chosen for calm first-run. Full reference in [08-appendix.md](08-append
 | Diff base missing | Prompt to fetch/commit; explain that the ref is not local |
 | PR auth denied | Fallback to local commit diff if available; link to auth |
 | Overlay stale | “Generated against an older revision” banner with changed-node count |
+
+Every row's copy, action and "what still works" text comes from the error-copy table in `06 §12.1` (engine and webview) or from `09 §5.10` (canvas states). A new failure state adds a row there, not a string in a component.
 
 ---
 

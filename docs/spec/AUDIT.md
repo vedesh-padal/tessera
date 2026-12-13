@@ -40,10 +40,10 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | G4 | applied | 02 §8.1 (new), 06 §7.1 | `StoreMeta` with `schemaVersion`; forward-only migrations, quarantine on a newer schema, rebuild is always safe |
 | G5 | applied | 02 §4.4 | Coordination file deleted; the second window is read-only and re-indexes in memory |
 | G6 | applied | 06 §7.4 (new) | Three persistence owners with `apiVersion` on the two committed files; positions stay in redb |
-| G7 | pending | — | — |
-| G8 | pending | — | — |
-| G9 | pending | — | — |
-| G10 | pending | — | — |
+| G7 | applied | 06 §12.1 (new), 01 §16, 09 §5.10 | One code→copy→action table for every surfaced error; webview and CLI reuse it |
+| G8 | applied | 06 §17, §7.1, §18; 02 §3.1; 04 §12.3; 08 §E; 01 §1.3 | Zero telemetry in v1: the setting, the queue row and the counters are gone; local diagnostics only |
+| G9 | applied | 06 §2.10 (new), 09 §2.3, 02 §3.1/§7 | English-only UI, all strings externalised from day one; engine emits codes, not prose |
+| G10 | applied | 03 §2.1, 01 §4.4, 08 §E, 09 §4.1/§10 | `test` removed from `NodeKind`; it is a flag on a callable, and the design map no longer carries a fake kind |
 | R1 | converted | `TASKS.md` TASK-018 | Renderer scale spike (was a risk, not a spec edit) |
 | R2 | converted | `TASKS.md` TASK-017, TASK-020 | Precision-at-scale and LSP/SCIP spikes |
 | R3 | converted | `TASKS.md` TASK-019 | Cross-OS layout determinism spike |
@@ -54,14 +54,14 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | I3 | applied | 02 §10, §10.1 | Decisions ledger plus a rule that a settled decision cannot reappear as open |
 | I4 | applied | `scripts/gen-index.mjs`, `.github/workflows/docs.yml`, INDEX.md | Generator + `--check` in CI; the index cannot go stale silently |
 | I5 | applied | 09 §10, `TASKS.md` TASK-023 | Token parity + `nodeKindStyle` exhaustiveness + prefix lint are a task with failing fixtures |
-| I6 | pending | — | — |
-| I7 | pending | — | — |
-| I8 | pending | — | — |
+| I6 | applied | 06 §10, 02 §5.2–§5.3 | `namespace/verb` stated once; `engine.filesChanged` / `layout.scene` replaced by the slash names |
+| I7 | applied | 06 §11 | `GraphDelta` is typed in the protocol document; `08 §H.4` is only a fixture |
+| I8 | applied | 06 §13 | 2,000-change batch cap, sorted, deduped; overflow switches to `index/start` mode `changed` |
 | I9 | applied | 02 §6.3, §10, 07 §14, 04 §8.1 | The package + major appear once; every other mention is a reference |
-| I10 | pending | — | — |
-| I11 | pending | — | — |
-| I12 | pending | — | — |
-| I13 | pending | — | — |
+| I10 | applied | 08 §E, 03 §1.2 | `tessera.indexDependencies` deleted; v1 states that dependency internals are never indexed |
+| I11 | applied | 10 §10.1 (new), 03 §2.1 | Six-step checklist for adding a kind: model, design, visibility, adapter, fixture, index |
+| I12 | applied | 07 §12.0 (new) | Every acceptance group names its test home; anything without one is explicitly manual |
+| I13 | applied | 06 §15, 01 §3.3 | One composed first-run budget: 500 ms status, 4 s warm, 95 s cold at 1M LOC |
 
 ---
 

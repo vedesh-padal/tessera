@@ -918,4 +918,4 @@ The same tool contracts are registered with `vscode.lm.registerTool` so Copilot 
 7. An agent can complete “find the function that parses config, list its callers, and write a 5-step walkthrough” using only MCP tools.
 8. The extension and an external agent produce overlays that validate against the same schema.
 9. Session diff updates within 500 ms of a save and matches a cold diff.
-10. No source appears in logs or telemetry.
+10. No source appears in logs or diagnostics bundles.

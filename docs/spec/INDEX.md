@@ -308,6 +308,7 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§2.7 | Walkthroughs |
 | &nbsp;&nbsp;&nbsp;&nbsp;§2.8 | Chat participant and LM tools |
 | &nbsp;&nbsp;&nbsp;&nbsp;§2.9 | Custom editors |
+| &nbsp;&nbsp;&nbsp;&nbsp;§2.10 | Localization |
 | §3 | Activation and lifecycle |
 | &nbsp;&nbsp;&nbsp;&nbsp;§3.1 | Activation sequence |
 | &nbsp;&nbsp;&nbsp;&nbsp;§3.2 | Deactivation |
@@ -341,10 +342,12 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§10.2 | Webview channel |
 | §11 | Notifications |
 | §12 | Errors |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.1 | User-facing copy |
 | §13 | Cancellation, backpressure and pagination |
 | §14 | Protocol security |
 | §15 | Performance |
 | §16 | Reliability |
+| §17 | Privacy |
 | §17 | Security threat model |
 | §18 | Privacy and data flows |
 | §19 | Accessibility |
@@ -376,6 +379,7 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | §10 | Work breakdown and dependencies |
 | §11 | Risks |
 | §12 | Acceptance criteria |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.0 | Where each item is verified |
 | &nbsp;&nbsp;&nbsp;&nbsp;§12.1 | Map and model |
 | &nbsp;&nbsp;&nbsp;&nbsp;§12.2 | Zoom, layout and spatial memory |
 | &nbsp;&nbsp;&nbsp;&nbsp;§12.3 | Inspection and trace |
@@ -469,6 +473,7 @@ _No level-2 sections._
 | §8 | A realistic one-day plan (solo, one agent) |
 | §9 | Verification harness (build this first) |
 | §10 | Parallel agents and worktrees |
+| &nbsp;&nbsp;&nbsp;&nbsp;§10.1 | Adding a node or edge kind |
 | §11 | Guardrails and failure modes |
 | §12 | What “done” looks like at each horizon |
 | §13 | Copy-paste kickoff sequence |

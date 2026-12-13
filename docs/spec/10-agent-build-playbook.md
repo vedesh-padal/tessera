@@ -395,6 +395,19 @@ Rules:
 
 If you are solo with one subscription, skip parallelism. Context switching costs more than it saves.
 
+### 10.1 Adding a node or edge kind
+
+A new kind is never a one-line change. Do all six, in one commit, or the map and the model disagree:
+
+1. **Model** — add the row to `03 §2.1` (or `§3.1`) and to the `NodeKind` / `EdgeKind` literal union in the same section.
+2. **Design** — add the hue, glyph, border and default visibility to `09 §4.1` and the `nodeKindStyle` map in `09 §10`.
+3. **Default visibility** — say whether the edge is on by default at each LOD (`03 §3.1`, the rendered-kinds list).
+4. **Adapter** — emit it from at least one language adapter, with a range and evidence.
+5. **Golden fixture** — add the smallest repo that produces it and update the expected node/edge set.
+6. **Index** — run `node scripts/gen-index.mjs` if a heading changed; a stale `INDEX.md` fails CI.
+
+A kind with no adapter is dead vocabulary; a kind with no design row is a compile error; a kind with no fixture is untested.
+
 ---
 
 ## 11. Guardrails and failure modes
