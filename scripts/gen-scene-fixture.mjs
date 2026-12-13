@@ -17,11 +17,14 @@ const binary = join(
   "debug",
   process.platform === "win32" ? "tessera-engine.exe" : "tessera-engine",
 );
-const fixture = join(root, "fixtures", "rust-small");
+// The daemon seeds the layout with this value, so keep it checkout-independent:
+// an absolute path would make the committed coordinates differ on CI.
+const fixture = "fixtures/rust-small";
 const target = join(root, "fixtures", "scene-module.json");
 const check = process.argv.includes("--check");
 
 const child = spawn(binary, [], {
+  cwd: root,
   env: { ...process.env, TESSERA_FIXTURE: fixture },
   stdio: ["pipe", "pipe", "inherit"],
 });
