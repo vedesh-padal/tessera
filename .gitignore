@@ -1,0 +1,34 @@
+# Rust
+target/
+**/target/
+
+# Node
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+.vite/
+*.tsbuildinfo
+.pnpm-store/
+
+# VS Code extension packaging
+*.vsix
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local Tessera overlays (opt-in for commit; uncomment to ignore)
+# .tessera/
+
+# Logs and caches
+*.log
+.cache/
+.tmp/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+.idea/

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  // Always-loaded context for every session.
+  "instructions": ["AGENTS.md", "STATE.md"]
+  // Project skills are auto-discovered from .opencode/skills/.
+  // T3 Code and OpenCode both read this file.
+}
