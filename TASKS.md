@@ -48,7 +48,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ## M1 — Foundation (docs → runnable)
 
-### TASK-003 — Monorepo scaffold + CI · TODO
+### TASK-003 — Monorepo scaffold + CI · DONE
 - Scope: root configs, `Cargo.toml`, `rust-toolchain.toml`, `pnpm-workspace.yaml`, `package.json`, `.github/workflows/ci.yml`, `.gitkeep` in the empty dirs
 - Spec: 02 §7, §7.1; 07 §4
 - Do: create the Cargo workspace with the 18 crates in 02 §7 (`tess-core` … `tess-mcp`); every crate is an empty lib except `tess-daemon` and `tess-cli`, which are bins. Create the pnpm workspace with the five packages in 02 §7: `extension`, `webview`, `design`, `protocol`, `test-harness`. Add tracked-empty `grammars/`, `fixtures/`. Pin the toolchain in `rust-toolchain.toml` and set `packageManager` in the root `package.json`. CI runs: `cargo build`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, `pnpm -r build`, `node scripts/check-refs.mjs`, `node scripts/gen-index.mjs --check`. Then update the root status docs: `AGENTS.md` §Commands (the real commands, no longer "there is no build yet"), the README status line, and `STATE.md`.

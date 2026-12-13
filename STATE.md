@@ -23,11 +23,11 @@ The workspace builds and tests are green locally. There is no feature code yet: 
 - [x] Audit applied (`TASK-002`): 9 batch commits, 43 applied, 5 risks converted to `TASK-017…022`, 0 rejected.
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
-- [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only.
+- [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
 
 ## In progress
 
-- [ ] `TASK-003` CI green on the first push (local: build, test, clippy, pnpm build, both doc checks pass).
+- [ ] Nothing. Rust conventions land before `TASK-004` starts.
 
 ## Blocked
 
