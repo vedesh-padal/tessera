@@ -257,7 +257,26 @@ impl<'a> Walker<'a> {
                 let Some(name) = self.field(node, "name") else {
                     return;
                 };
-                self.push(NodeKind::Enum, name, &format!("{scope}::{name}"), node);
+                let qualified_name = format!("{scope}::{name}");
+                self.push(NodeKind::Enum, name, &qualified_name, node);
+                if let Some(body) = node.child_by_field_name("body") {
+                    let mut cursor = body.walk();
+                    let children: Vec<Node<'_>> = body.children(&mut cursor).collect();
+                    for child in children {
+                        if child.kind() != "enum_variant" {
+                            continue;
+                        }
+                        let Some(variant) = self.field(child, "name") else {
+                            continue;
+                        };
+                        self.push(
+                            NodeKind::Variant,
+                            variant,
+                            &format!("{qualified_name}::{variant}"),
+                            child,
+                        );
+                    }
+                }
             }
             "trait_item" => {
                 let Some(name) = self.field(node, "name") else {
@@ -304,7 +323,17 @@ impl<'a> Walker<'a> {
             let Some(name) = self.field(child, "name") else {
                 continue;
             };
-            self.push(NodeKind::Method, name, &format!("{scope}::{name}"), child);
+            // 03 §5.1: a method returning `Self` is a constructor.
+            let kind = if !signatures_allowed
+                && self
+                    .field(child, "return_type")
+                    .is_some_and(|ty| ty.trim() == "Self")
+            {
+                NodeKind::Constructor
+            } else {
+                NodeKind::Method
+            };
+            self.push(kind, name, &format!("{scope}::{name}"), child);
         }
     }
 

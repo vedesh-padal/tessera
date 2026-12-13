@@ -5,3 +5,7 @@ edition = "2024"
 publish = false
 
 [dependencies]
+
+# Standalone: without this, the crate is captured by the repository workspace
+# and `cargo metadata` inside it fails.
+[workspace]
