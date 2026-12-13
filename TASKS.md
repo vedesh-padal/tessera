@@ -108,12 +108,13 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-029 — Webview canvas: render, pan/zoom, screenshots · TODO
 - Blocked by: `TASK-008`
-- Scope: `packages/webview/**`, `packages/design/**`, `scripts/**`, `.github/workflows/ci.yml`
-- Spec: 04 §7, §8; 09 §3, §5
-- Do: Vite + React + PixiJS webview; consume `GraphScene`; render blocks, containers, wires and labels at Module LOD; pan and zoom; theme tokens; a screenshot script and a bench script.
-- Tests: screenshots at 1280×800 in light, dark and high contrast; `scripts/bench.ts` reports a frame time.
+- Scope: `packages/webview/**`, `packages/design/**`, `scripts/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `docs/design/screenshots/**`, `fixtures/scene-module.json`
+- Spec: 04 §7, §8; 09 §3, §5, §9
+- Deps: `vite`, `react`, `react-dom`, `pixi.js`, `@types/react`, `@types/react-dom` (webview); `playwright` (root, scripts only). Nothing else.
+- Do: Vite + React + PixiJS webview with `base: "./"`; consume `GraphScene`; render blocks, containers, wires and labels at Module LOD; pan and zoom; theme tokens with `data-theme` for light, dark and high contrast, and concrete fallbacks for every VS Code variable the webview reads. A committed `fixtures/scene-module.json`, generated from the engine, feeds a standalone harness page. `scripts/screenshot.ts` loads the built harness in Playwright at 1280×800, waits for a readiness signal, and writes `docs/design/screenshots/module-<theme>.png`. `scripts/bench.ts` measures frame time over N frames and prints it.
+- Tests: the three screenshots exist and are not a blank canvas; the bench prints a number; the built bundle has no absolute asset paths.
 - Done when: `scripts/screenshot.ts` produces the three images and `scripts/bench.ts` prints a number.
-- Do not: hover, trace, diff, or AI.
+- Do not: hover, trace, diff, AI, or a CI gate on frame rate.
 
 ### TASK-009 — Hover + selection · TODO
 - Scope: `packages/webview/**`
