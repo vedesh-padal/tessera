@@ -21,3 +21,13 @@ Verified: 25 tests pass; `weaker_keeps_the_lowest_tier` pins Exact/Heuristic and
 Findings: none must-fix. Nit: `fixtures/rust-small/target/` sits on disk from `cargo check`; gitignored, no action.
 Plan delta: TASK-025 rescoped to `tess-core` and the golden columns it needs.
 Verdict: closed. Next brief: TASK-025.
+
+### Cycle 3 — run 23
+Commits: `a4de91d`, `d7b99ed`
+Claimed: `Visibility` and `NodeFlags` on `CodeNode`; the remaining declaration rows; `#[path]` via a loader; golden six columns; the fixture itself passes `cargo test`.
+Verified: 27 tests pass; golden sorted by qualified name (C locale), 37 nodes; `src/other.rs` loaded and tagged; `#[cfg(test)]` propagates `isTest`; CI 49135428767 green; TASK-025 DONE.
+Findings:
+- spec deviation (should-fix): `pub(super)` and `pub(in path)` map to `Visibility::Crate` (`adapter.rs:391-392`, `visibility.rs:8`). That overstates reach. 03 §2.3 says map conservatively and use `unknown` when the vocabulary cannot express the truth. Either map to `unknown` with a `shortcut:`, or add a restricted variant by spec change.
+- nit: `NodeFlags` carries 14 booleans but only `isTest` is populated; acceptable while nothing reads the rest.
+Plan delta: none.
+Verdict: closed with one open deviation. Next: decide `unknown` versus a new `Visibility` variant.
