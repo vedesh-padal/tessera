@@ -136,6 +136,8 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
         resolve_collisions(&tree, &mut positions, &pinned);
     }
 
+    // shortcut: quench is collision-only; add the area-sorted displacement and
+    // bounds pass before visual tuning.
     for _ in 0..QUENCH_PASSES {
         resolve_collisions(&tree, &mut positions, &pinned);
     }

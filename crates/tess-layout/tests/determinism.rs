@@ -41,7 +41,7 @@ fn edge(from: &CodeNode, to: &CodeNode, kind: EdgeKind) -> CodeEdge {
 }
 
 /// A containment tree: one file, three structs, four fields and two methods each.
-fn graph(rename_a_field: bool, reverse: bool) -> Graph {
+fn graph(rename_a_field: bool, extra_field: bool, reverse: bool) -> Graph {
     let file = node("src/lib.rs", NodeKind::File);
     let mut nodes = vec![file.clone()];
     let mut edges = Vec::new();
@@ -53,6 +53,12 @@ fn graph(rename_a_field: bool, reverse: bool) -> Graph {
         nodes.push(struct_node.clone());
         edges.push(edge(&file, &struct_node, EdgeKind::Contains));
         structs.push(struct_node.clone());
+
+        if extra_field && letter == "A" {
+            let extra = node("rust_small::A::extra", NodeKind::Field);
+            nodes.push(extra.clone());
+            edges.push(edge(&struct_node, &extra, EdgeKind::Contains));
+        }
 
         for index in 0..4 {
             let qualified_name = if rename_a_field && letter == "A" && index == 0 {
@@ -110,8 +116,8 @@ fn common_unchanged(before: &Positions, after: &Positions) -> (usize, usize) {
 
 #[test]
 fn two_runs_produce_the_identical_hash() {
-    let first = layout(&graph(false, false), &BTreeMap::new(), &options());
-    let second = layout(&graph(false, false), &BTreeMap::new(), &options());
+    let first = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+    let second = layout(&graph(false, false, false), &BTreeMap::new(), &options());
 
     assert_eq!(first.hash, second.hash);
     assert_eq!(first.positions, second.positions);
@@ -120,17 +126,67 @@ fn two_runs_produce_the_identical_hash() {
 
 #[test]
 fn input_order_does_not_change_the_result() {
-    let ordered = layout(&graph(false, false), &BTreeMap::new(), &options());
-    let reversed = layout(&graph(false, true), &BTreeMap::new(), &options());
+    let ordered = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+    let reversed = layout(&graph(false, false, true), &BTreeMap::new(), &options());
 
     assert_eq!(ordered.hash, reversed.hash);
     assert_eq!(ordered.positions, reversed.positions);
 }
 
 #[test]
-fn editing_one_node_keeps_at_least_95_percent_of_positions() {
-    let before = layout(&graph(false, false), &BTreeMap::new(), &options());
-    let after = layout(&graph(true, false), &before.positions, &options());
+fn adding_a_node_keeps_every_existing_position_and_places_it_inside() {
+    let before = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+    let after = layout(&graph(false, true, false), &before.positions, &options());
+
+    for (id, rect) in &before.positions {
+        let now = after
+            .positions
+            .get(id)
+            .unwrap_or_else(|| panic!("{} disappeared", id.as_str()));
+        // Containers may grow around their content; the position must not move.
+        assert_eq!(
+            (now.x, now.y),
+            (rect.x, rect.y),
+            "a node present before the edit moved: {}",
+            id.as_str()
+        );
+    }
+
+    let new_id = NodeId::derive("rust", PACKAGE, "rust_small::A::extra", NodeKind::Field, "");
+    let placed = after
+        .positions
+        .get(&new_id)
+        .expect("the new field is placed");
+    let parent_id = NodeId::derive("rust", PACKAGE, "rust_small::A", NodeKind::Struct, "");
+    let parent = after
+        .positions
+        .get(&parent_id)
+        .expect("the parent is placed");
+
+    assert!(placed.x >= parent.x && placed.y >= parent.y);
+    assert!(placed.x + placed.w <= parent.x + parent.w);
+    assert!(placed.y + placed.h <= parent.y + parent.h);
+
+    let inner = (
+        parent.x + 14.0,
+        parent.y + 24.0,
+        parent.x + parent.w - 14.0,
+        parent.y + parent.h - 14.0,
+    );
+    assert!(
+        placed.x >= inner.0 && placed.y >= inner.1,
+        "new node is outside the parent's inner rect: {placed:?} vs {inner:?}"
+    );
+    assert!(
+        placed.x + placed.w <= inner.2 && placed.y + placed.h <= inner.3,
+        "new node overflows the parent's inner rect: {placed:?} vs {inner:?}"
+    );
+}
+
+#[test]
+fn removing_and_adding_one_node_keeps_at_least_95_percent_of_positions() {
+    let before = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+    let after = layout(&graph(true, false, false), &before.positions, &options());
 
     let (common, unchanged) = common_unchanged(&before.positions, &after.positions);
     assert_eq!(
@@ -146,7 +202,7 @@ fn editing_one_node_keeps_at_least_95_percent_of_positions() {
 
 #[test]
 fn positions_are_snapped_to_half_units() {
-    let result = layout(&graph(false, false), &BTreeMap::new(), &options());
+    let result = layout(&graph(false, false, false), &BTreeMap::new(), &options());
     for rect in result.positions.values() {
         assert_eq!(rect.x * 2.0, (rect.x * 2.0).round(), "x off grid: {rect:?}");
         assert_eq!(rect.y * 2.0, (rect.y * 2.0).round(), "y off grid: {rect:?}");
