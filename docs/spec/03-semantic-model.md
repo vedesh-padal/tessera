@@ -982,6 +982,275 @@ interface SceneEdge {
 
 ---
 
+### 9.4 Wire-type index
+
+Every type that crosses a process boundary is defined here, once. `packages/protocol` generates its TypeScript from the Rust definitions of these shapes; other documents name them and link here instead of repeating fields. Types already defined inline are listed for lookup, not redefined.
+
+**Defined in this section**
+
+```ts
+// ---- aliases ----
+type Iso8601 = string;                      // UTC, e.g. "2026-12-13T10:00:00Z"
+type LanguageId = "rust" | "typescript" | "javascript" | "python" | "java" | "go";
+interface Rect { x: number; y: number; w: number; h: number; }
+
+// ---- handshake ----
+interface InitializeParams {
+  protocolVersion: number;
+  clientInfo: { name: string; version: string };
+  workspaceFolders: { name: string; uri: string }[];
+  capabilities: { webview: boolean; lm: boolean; git: boolean };
+  settings: Record<string, unknown>;        // resolved tessera.* values, engine-relevant subset
+  limits?: { maxFileSizeKb?: number; maxNodes?: number };
+}
+
+interface InitializeResult {
+  protocolVersion: number;
+  engineVersion: string;
+  capabilities: ("layout.incremental" | "diff.semantic" | "scip" | "lsp"
+    | "mcp" | "export.svg" | "overlays")[];
+  languages: LanguageId[];
+  cache: { state: "cold" | "warm" | "stale"; revision: Revision | null };
+}
+
+// ---- indexing ----
+interface FileChange {
+  path: string;                             // workspace-relative POSIX
+  kind: "created" | "changed" | "deleted" | "renamed";
+  oldPath?: string;                         // present when kind is "renamed"
+  contentHash?: string;                     // absent for "deleted"
+}
+
+interface IndexError {
+  file: string | null;
+  code: string;
+  message: string;
+  range?: SourceRange;
+}
+
+interface IndexStatus {
+  state: "idle" | "indexing" | "ready" | "degraded" | "failed";
+  revision: Revision | null;
+  stage?: "discover" | "parse" | "resolve" | "enrich" | "layout" | "persist";
+  counts: { files: number; nodes: number; edges: number };
+  errors: IndexError[];
+}
+
+// ---- graph reads ----
+interface NodeSummary {
+  id: NodeId;
+  kind: NodeKind;
+  name: string;
+  qualifiedName: string;
+  file: string | null;
+  range: SourceRange | null;
+}
+
+interface NodeDetail extends NodeSummary {
+  signature: string | null;
+  doc: string | null;
+  visibility: Visibility;
+  flags: NodeFlags;
+  metrics: NodeMetrics;
+  counts: { children: number; fanIn: number; fanOut: number };
+}
+
+interface GraphSnapshotPage {
+  apiVersion: 1;
+  revision: Revision;
+  nodes: CodeNode[];
+  edges: CodeEdge[];
+  cursor: string | null;                    // null when done
+  done: boolean;
+}
+
+interface Page {
+  items: (CodeNode | CodeEdge)[];
+  cursor: string | null;
+  done: boolean;
+}
+
+interface NeighborResult {
+  nodes: NodeSummary[];
+  edges: CodeEdge[];
+  truncated: boolean;                       // a bound in §10 was hit
+}
+
+interface SearchResult {
+  results: NodeSummary[];
+  total: number;                            // before limit
+  truncated: boolean;
+}
+
+interface BlastResult {
+  nodes: NodeSummary[];
+  distances: Record<NodeId, number>;        // hops from the origin
+  edges: CodeEdge[];
+  truncated: boolean;
+}
+
+// ---- scenes and canvases ----
+interface CanvasFilters {
+  kinds: NodeKind[] | null;                 // null = all
+  edgeKinds: EdgeKind[];
+  visibility: Visibility | "all";
+  languages: LanguageId[];
+  tests: boolean;
+  external: boolean;
+  diff: DiffStatus | "all";
+  heatmap: "none" | "complexity" | "churn" | "fanIn";
+}
+
+interface SceneRequest {
+  canvasId: string;
+  revision?: Revision;                      // omit for head
+  camera: CameraState;                      // 04 §2, includes dpr
+  level?: "architecture" | "package" | "module" | "code";  // hint; engine derives from camera.zoom
+  filters: CanvasFilters;
+  margin?: number;                          // world units of prefetch
+}
+
+interface CanvasSummary {
+  id: string;
+  title: string;
+  rootIds: NodeId[];
+  camera: CameraState;
+  filters: CanvasFilters;
+  pinned: boolean;
+  createdAt: Iso8601;
+  updatedAt: Iso8601;
+}
+
+interface CanvasContext {
+  canvasId: string;
+  camera: CameraState;
+  selection: NodeId[];
+  filters: CanvasFilters;
+}
+
+// ---- scene layers ----
+interface AggregateEdge {
+  from: NodeId;
+  to: NodeId;
+  kind: EdgeKind;                           // the base kind being rolled up
+  count: number;
+  confidence: Confidence;                   // weakest tier among the contributing edges
+}
+
+interface BoundaryStub {
+  id: NodeId;                               // stable per (canvas, target)
+  targetId: NodeId | null;                  // null when the target is outside the graph
+  label: string;
+  direction: "in" | "out";
+  count: number;
+}
+
+// ---- diff ----
+interface DiffRequest {
+  base: string;                             // ref or sha
+  head: string;                             // ref, sha, or "working"
+  scope?: NodeId;
+  includeWhitespace?: boolean;
+  maxFiles?: number;                        // tessera.diff.maxFiles
+}
+
+type DiffStatus = "added" | "removed" | "modified" | "moved" | "renamed" | "unchanged" | "conflict";
+type ChangeBit = "signature" | "body" | "visibility" | "documentation" | "flags";
+type ChangeKind = ChangeBit | "mixed" | "none";
+
+interface DiffState {
+  status: DiffStatus;
+  bits: ChangeBit[];                        // empty for added/removed/unchanged
+}
+
+interface ChangedScope {
+  rootId: NodeId;
+  kind: NodeKind;
+  counts: { added: number; removed: number; modified: number; moved: number };
+  childIds: NodeId[];
+}
+
+interface FileHunkSummary {
+  file: string;
+  hunks: number;
+  added: number;
+  removed: number;
+  changedNodes: NodeId[];
+}
+
+interface GraphDiffSummary {
+  base: { treeSha: string; label: string };
+  head: { treeSha: string; label: string };
+  stats: GraphDiff["stats"];
+}
+
+// ---- overlays ----
+type OverlayKind = "explain" | "walkthrough" | "diff";
+
+interface OverlayAnchorState {
+  overlayPath: string;
+  claimIds: string[];
+  unanchored: boolean;                      // at least one claim failed validation
+}
+
+interface OverlaySummary {
+  path: string;                             // workspace-relative
+  kind: OverlayKind;
+  title: string;
+  baseRevision: Revision;
+  model: string | null;
+  generatedAt: Iso8601;
+}
+
+interface ValidationError {
+  claimId: string | null;
+  anchorIndex: number | null;
+  code: "unknown-node" | "unknown-edge" | "range-outside-file" | "schema" | "duplicate";
+  message: string;
+}
+
+interface ValidationResult {
+  valid: boolean;
+  errors: ValidationError[];
+  unanchored: string[];                     // claim ids
+}
+
+interface ResolvedAnchor {
+  anchor: { kind: "node" | "edge" | "range"; id?: NodeId; edgeId?: EdgeId; file?: string; range?: SourceRange };
+  valid: boolean;
+  resolved: { nodeId?: NodeId; edgeId?: EdgeId; file?: string; range?: SourceRange } | null;
+  reason?: string;
+}
+```
+
+**Defined elsewhere (lookup)**
+
+| Type | Where |
+|---|---|
+| `NodeId`, `EdgeId`, `Revision` | §4 |
+| `NodeKind` | §2.1 |
+| `EdgeKind` | §3.1 |
+| `Confidence` | §3.3 |
+| `CodeNode`, `CodeEdge`, `Evidence` | §2.2, §3.2 |
+| `NodeFlags`, `Visibility`, `SourceRange`, `Position` | §2.2–§2.3 |
+| `NodeMetrics` | §8 |
+| `GraphScene`, `SceneNode`, `SceneEdge`, `GraphSnapshot` | §9.1–§9.2 |
+| `CameraState` | 04 §2 |
+| `GraphDelta` | 06 §11 |
+| `GraphDiff`, `NodeDiff`, `EdgeDiff` | 05 §6 |
+| `AiContextPack`, `ContextSource` | 05 §12.3 |
+| `ExplainOverlay`, `WalkthroughOverlay` | 05 §13, §14 |
+| `GraphDiffSummary` | above (this section) |
+
+**Rules**
+
+- One definition, one home. A document that needs a field list links here; it does not restate it.
+- Every field crossing a boundary is `readonly` in generated TypeScript and validated by a generated zod schema.
+- Optional fields are optional because a caller may omit them, not because the engine may forget them.
+- Non-normative examples live in `08 §A–§H` and are checked against these definitions by a fixture test.
+
+---
+
 ## 10. Model invariants
 
 These are enforced in code and tested:

@@ -2,6 +2,8 @@
 
 Reference payloads, settings, commands, keybindings, protocol examples, glossary and source notes.
 
+This appendix is non-normative. Wire shapes are defined once in `03 §9.4`; settings and commands here are the normative tables for their own surfaces.
+
 ---
 
 ## A. Example scene payload
@@ -399,6 +401,8 @@ Scoped with `when: "tessera.mapFocus"`:
 ---
 
 ## H. Protocol examples
+
+These payloads are fixtures, not definitions. Every shape is defined once in `03 §9.4`; a test validates each example against the generated schema, so an example that drifts fails CI.
 
 ### H.1 Initialize
 

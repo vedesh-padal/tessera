@@ -463,25 +463,7 @@ extension → exit
 
 ### 10.1 Request types used above
 
-```ts
-interface FileChange {
-  path: string;                                   // workspace-relative POSIX
-  kind: "created" | "changed" | "deleted" | "renamed";
-  oldPath?: string;                               // present when kind is "renamed"
-  contentHash?: string;                           // absent for "deleted"
-}
-
-interface SceneRequest {
-  canvasId: string;
-  revision?: Revision;                            // omit for head
-  camera: CameraState;                            // 04 §2, includes dpr
-  level?: "architecture" | "package" | "module" | "code";  // hint only; engine derives from camera.zoom
-  filters: CanvasFilters;
-  margin?: number;                                // world units of prefetch
-}
-```
-
-`CameraState` is defined once in `04 §2`. `CanvasFilters` is defined in the type index (`03 §9.4`).
+`InitializeParams`, `InitializeResult`, `FileChange`, `SceneRequest`, `IndexStatus`, `GraphSnapshotPage`, `Page`, `NeighborResult`, `SearchResult`, `BlastResult`, `CanvasSummary`, `DiffRequest`, `ResolvedAnchor`, `ValidationResult` and `OverlaySummary` are defined once in `03 §9.4`. This document does not restate them.
 
 ## 11. Notifications
 

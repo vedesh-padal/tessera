@@ -35,7 +35,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C19 | applied | 03 §2.1, §3.1, 09 §4.1, §5.2, §10 | `NodeKind`/`EdgeKind` literal unions; design map exhaustive, `field` not `property`, `union`/`macro`/`decorator` added |
 | C20 | pending | — | — |
 | G1 | pending | — | — |
-| G2 | pending | — | — |
+| G2 | applied | 03 §9.4 (new), 06 §10.1, 08 preface, §H | Every wire type has one definition and a lookup table; 06 and 08 point at it instead of restating |
 | G3 | pending | — | — |
 | G4 | pending | — | — |
 | G5 | pending | — | — |
@@ -49,7 +49,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | R3 | converted | `TASKS.md` TASK-019 | Cross-OS layout determinism spike |
 | R4 | converted | `TASKS.md` TASK-022 | Java/Go without build tools spike |
 | R5 | converted | `TASKS.md` TASK-019 | Incremental-layout stability spike |
-| I1 | pending | — | — |
+| I1 | applied | 03 §9.4, 06 §10.1, 08 §H | Type index is the single artifact; `08 §H` marked as fixture-only |
 | I2 | applied | 04 §12.1, 07 §12.2, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
 | I3 | pending | — | — |
 | I4 | pending | — | — |
