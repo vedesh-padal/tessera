@@ -49,12 +49,12 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 ## M1 — Foundation (docs → runnable)
 
 ### TASK-003 — Monorepo scaffold + CI · TODO
-- Scope: root configs, `Cargo.toml`, `pnpm-workspace.yaml`, `.github/workflows/ci.yml`
-- Spec: 02 §7, 07 §4
-- Do: create the Rust workspace with the crates in 02 §3.2; create the pnpm workspace with `packages/extension`, `packages/webview`, `packages/protocol`, `packages/design`; add CI for build/test/lint on Linux.
-- Tests: `cargo test --workspace`, `pnpm -r build`.
-- Done when: both commands pass locally and in CI on an empty scaffold.
-- Do not: implement features.
+- Scope: root configs, `Cargo.toml`, `rust-toolchain.toml`, `pnpm-workspace.yaml`, `package.json`, `.github/workflows/ci.yml`, `.gitkeep` in the empty dirs
+- Spec: 02 §7, §7.1; 07 §4
+- Do: create the Cargo workspace with the 18 crates in 02 §7 (`tess-core` … `tess-mcp`); every crate is an empty lib except `tess-daemon` and `tess-cli`, which are bins. Create the pnpm workspace with the five packages in 02 §7: `extension`, `webview`, `design`, `protocol`, `test-harness`. Add tracked-empty `grammars/`, `fixtures/`. Pin the toolchain in `rust-toolchain.toml` and set `packageManager` in the root `package.json`. CI runs: `cargo build`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, `pnpm -r build`, `node scripts/check-refs.mjs`, `node scripts/gen-index.mjs --check`.
+- Tests: the four commands pass locally; the workflow is green on the first push.
+- Done when: `cargo test --workspace`, `cargo clippy --workspace -- -D warnings` and `pnpm -r build` all pass, and CI is green.
+- Do not: implement features; add dependencies the scaffold does not need; create a crate or package that 02 §7 does not list.
 
 ### TASK-004 — Protocol framing + handshake · TODO
 - Scope: `crates/tess-protocol/**`, `crates/tess-daemon/**`, `packages/extension/src/engine/**`
