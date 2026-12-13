@@ -78,6 +78,17 @@ Containment is spatial nesting on the map. References are wires. The same constr
 | `test` | Test function/block (also a `function` with `is_test`) | Module/Code | `#[test]`, `it()` |
 | `external_package` | Third-party dependency boundary | Architecture/Package | `serde`, `react`, `org.springframework`, `github.com/gin-gonic/gin` |
 
+```ts
+type NodeKind =
+  | "workspace" | "package" | "crate" | "directory" | "file" | "module"
+  | "class" | "struct" | "interface" | "trait" | "enum" | "union"
+  | "variant" | "type_alias" | "function" | "method" | "constructor"
+  | "field" | "constant" | "static" | "macro" | "decorator" | "test"
+  | "external_package";
+```
+
+This union is normative: `packages/protocol` generates it from the Rust enum, and `09 §4.1` / `09 §10` must stay exhaustive over it. Adding a kind is a four-file change (this table, this union, the design row, a golden fixture) — see `10 §4`.
+
 Additional flags rather than kinds:
 
 ```ts
@@ -185,6 +196,17 @@ Adapters map language semantics conservatively; when unsure, `unknown` rather th
 | `overrides` | method → method | override declaration | Optional |
 | `calls_dynamic` | call site → possible target | type/name inference | Hidden by default, heuristic |
 
+```ts
+type EdgeKind =
+  | "contains" | "declares" | "imports" | "exports" | "re_exports"
+  | "references" | "calls" | "constructs" | "instantiates"
+  | "implements" | "extends" | "composes"
+  | "reads" | "writes" | "returns" | "parameter_type" | "field_type"
+  | "annotates" | "tests" | "depends_on" | "overrides" | "calls_dynamic";
+```
+
+This union is normative and does not include an aggregate kind: rolled-up edges are `AggregateEdge` (`03 §9.4`), a render-layer type, not a base edge kind (`03 §3.3`).
+
 Rendered edge kinds default:
 
 - On at all levels: `imports`, `references`, `calls`, `implements`, `extends`, `depends_on`.
@@ -229,11 +251,16 @@ A single `calls` edge between two functions aggregates multiple call sites (boun
 
 | `confidence` | Meaning | Typical source | UI |
 |---|---|---|---|
-| `exact` | Language server or SCIP resolved the symbol | LSP/SCIP | Solid wire; no badge |
-| `resolved` | Import/module resolution plus syntactic binding | Import resolver | Solid wire; no badge |
-| `syntactic` | Tree-sitter query matched a call/reference shape; target resolved by name/scope | Parser | Solid wire; “syntactic” badge in inspector |
-| `heuristic` | Name/type similarity, dynamic dispatch, macro expansion guess | Heuristic | Dashed wire only if “show heuristic” is on |
-| `aggregate` | Derived roll-up of base edges | Layout/LOD | Ribbon with count |
+| `exact` | Language server or SCIP resolved the symbol | LSP/SCIP | Solid 1.5 px; no badge |
+| `resolved` | Import/module resolution plus syntactic binding | Import resolver | Solid 1.0 px; no badge |
+| `syntactic` | Tree-sitter query matched a call/reference shape; target resolved by name/scope | Parser | Dashed 8/3; “syntactic” badge in inspector |
+| `heuristic` | Name/type similarity, dynamic dispatch, macro expansion guess | Heuristic | Dotted, 60% alpha; shown only if “show heuristic” is on |
+
+```ts
+type Confidence = "exact" | "resolved" | "syntactic" | "heuristic";
+```
+
+Aggregates are not a confidence tier. An aggregate is a derived render-layer edge (`03 §1`, principle 5), carries `aggregate: true` on `CodeEdge`, and is never persisted (`03 §10`, invariant 9). It has the shape `AggregateEdge` in the type index (`03 §9.4`).
 
 The map’s promise — “every wire is a reference that actually exists” — is upheld by hiding `heuristic` edges by default. The inspector can reveal them, labeled “possible,” and the settings can turn them on globally for research.
 

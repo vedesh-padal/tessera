@@ -165,12 +165,12 @@ interface GraphDiff {
   head: { treeSha: string; label: string };
   stats: {
     files: number;
-    nodesAdded: number;
-    nodesRemoved: number;
-    nodesModified: number;
-    nodesMoved: number;
-    edgesAdded: number;
-    edgesRemoved: number;
+    nodesAddedCount: number;
+    nodesRemovedCount: number;
+    nodesModifiedCount: number;
+    nodesMovedCount: number;
+    edgesAddedCount: number;
+    edgesRemovedCount: number;
     byKind: Record<NodeKind, { added: number; removed: number; modified: number }>;
   };
   nodes: NodeDiff[];
@@ -291,7 +291,7 @@ Diff canvas opened
 
 ```ts
 interface AiProvider {
-  id: "vscode-lm" | "anthropic" | "openai" | "ollama" | "custom";
+  id: "vscode-lm" | "anthropic" | "openai" | "ollama" | "none";
   label: string;
   isAvailable(): Promise<boolean>;
   listModels(): Promise<AiModel[]>;
@@ -318,11 +318,12 @@ interface AiRequest {
 | `anthropic` | API key in `context.secrets` | Direct Messages API; user-supplied key |
 | `openai` | API key | OpenAI-compatible base URL (Azure, local gateways); configurable |
 | `ollama` | none/local | Local models; default `http://127.0.0.1:11434`; no code leaves machine |
-| `custom` | user-defined | A command or HTTP endpoint returning the contract; advanced |
+| `none` | — | AI disabled by configuration. `tessera.ai.provider: "none"` is the explicit off switch; no provider is constructed, Explain/Walkthrough/Diff-narrative actions are disabled with a "Configure model" link, and cached overlays stay readable. Mirrors the AI-unavailable state in `09 §5.10`. |
 
 - The provider/model is selected per workspace; a status bar item shows the active model when AI is enabled.
 - `vscode.lm` is called only in the extension host; the engine never sees credentials.
 - If the selected model lacks a large context window, the context pack is truncated by priority and the UI warns.
+- There is no `custom` provider in v1: the OpenAI-compatible row already covers Azure, local gateways and self-hosted endpoints via a configurable base URL, and an arbitrary command provider has no settings surface or consent story.
 - Model capability metadata (context size, JSON mode) is cached and user-overridable.
 
 ### 12.2 Consent
@@ -670,6 +671,7 @@ Model parameters:
   - Rate limit: backoff and a “try a smaller scope” hint.
   - Schema invalid after one repair: no partial overlay; keep the raw response behind “Show raw” for debugging.
   - Citation failure: claim marked unanchored; overlay still usable.
+  - Provider `none`: no request is attempted; generation actions are disabled with the AI-unavailable state, and cached overlays remain readable.
 - Cached overlays remain readable offline; regeneration requires the provider.
 
 ## 20. AI tests

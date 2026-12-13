@@ -461,6 +461,28 @@ extension → exit
 | `export/scene` | `{canvasId, format, scale?}` | `{path}` | PNG/SVG/JSON |
 | `log/setLevel` | `{level}` | `{}` | |
 
+### 10.1 Request types used above
+
+```ts
+interface FileChange {
+  path: string;                                   // workspace-relative POSIX
+  kind: "created" | "changed" | "deleted" | "renamed";
+  oldPath?: string;                               // present when kind is "renamed"
+  contentHash?: string;                           // absent for "deleted"
+}
+
+interface SceneRequest {
+  canvasId: string;
+  revision?: Revision;                            // omit for head
+  camera: CameraState;                            // 04 §2, includes dpr
+  level?: "architecture" | "package" | "module" | "code";  // hint only; engine derives from camera.zoom
+  filters: CanvasFilters;
+  margin?: number;                                // world units of prefetch
+}
+```
+
+`CameraState` is defined once in `04 §2`. `CanvasFilters` is defined in the type index (`03 §9.4`).
+
 ## 11. Notifications
 
 | Notification | Payload | Meaning |
@@ -468,13 +490,28 @@ extension → exit
 | `index/progress` | `{jobId, stage, current, total, message?}` | Progress |
 | `index/ready` | `{revision, stats, cached}` | Index usable |
 | `index/error` | `{jobId, code, message, details}` | Fatal or partial failure |
-| `graph/delta` | `{baseRevision, revision, nodesAdded, nodesRemoved, nodesChanged, edgesAdded, edgesRemoved, changedFiles}` | Incremental update |
+| `graph/delta` | `GraphDelta` (below) | Incremental update |
 | `graph/stale` | `{reason, revision}` | Graph still usable but behind |
 | `layout/progress` | `{jobId, current, total}` | Layout job |
 | `log` | `{level, message, fields}` | Engine log line |
 | `engine/status` | `{state: "starting"|"ready"|"degraded"|"stopping"}` | Health |
 
 `graph/delta` carries IDs and summaries only; the webview requests the affected scene tiles after receiving it. This keeps a single edit cheap.
+
+```ts
+interface GraphDelta {
+  baseRevision: Revision;
+  revision: Revision;
+  nodesAdded: NodeId[];
+  nodesRemoved: NodeId[];
+  nodesChanged: NodeId[];
+  edgesAdded: EdgeId[];
+  edgesRemoved: EdgeId[];
+  changedFiles: string[];      // workspace-relative POSIX paths
+}
+```
+
+These are the only identifiers named `nodesAdded` / `edgesAdded` in the protocol; the diff *counts* are `stats.nodesAddedCount` and `stats.edgesAddedCount` in `GraphDiff` (`05 §6`).
 
 ## 12. Errors
 

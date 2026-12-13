@@ -15,8 +15,8 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | Item | Status | Where | One-line change |
 |---|---|---|---|
 | C1 | applied | 04 §6.2, 01 §5, 09 §5.3 | 04 §6.2 is the only LOD table (thresholds + anchors 0.12/0.40/1.00/1.60); 01 and 09 keep band names only; Module anchor 0.8 → 1.0 |
-| C2 | pending | — | — |
-| C3 | pending | — | — |
+| C2 | applied | 05 §6, 06 §11, 08 §D, H.4 | `graph/delta` keeps ID arrays; diff counts renamed `*Count`; `GraphDelta` typed |
+| C3 | applied | 03 §3.3, 09 §4.2 | `aggregate` removed from `Confidence` and from the edge-kind table; aggregates are a render layer (`AggregateEdge`) |
 | C4 | pending | — | — |
 | C5 | pending | — | — |
 | C6 | pending | — | — |
@@ -27,12 +27,12 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C11 | pending | — | — |
 | C12 | pending | — | — |
 | C13 | pending | — | — |
-| C14 | pending | — | — |
-| C15 | pending | — | — |
-| C16 | pending | — | — |
+| C14 | applied | 02 §5.2, 06 §10.1 | `files/changed` takes `FileChange[]`; the data flow calls the same method |
+| C15 | applied | 06 §10.1, 02 §5.3, 08 §H.2 | `SceneRequest` defined with `CameraState` (incl. `dpr`); callers and example updated |
+| C16 | applied | 05 §12, §12.1, §19, 08 §E | `none` added to the provider union; `custom` removed; no-provider failure row |
 | C17 | pending | — | — |
 | C18 | pending | — | — |
-| C19 | pending | — | — |
+| C19 | applied | 03 §2.1, §3.1, 09 §4.1, §5.2, §10 | `NodeKind`/`EdgeKind` literal unions; design map exhaustive, `field` not `property`, `union`/`macro`/`decorator` added |
 | C20 | pending | — | — |
 | G1 | pending | — | — |
 | G2 | pending | — | — |

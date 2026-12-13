@@ -224,10 +224,11 @@ Each kind has a **hue family**, a **glyph**, and a **border treatment**. Fill is
 
 | Kind group | Kinds | Hue | Glyph | Border |
 |---|---|---|---|---|
-| Structure | package, module, file, directory | slate/blue-grey | bracket / folder / doc | 1 px solid, low emphasis |
-| Type | class, struct, interface, trait, enum, type_alias | indigo | `C S I T E A` letter mark | 1.5 px solid |
-| Callable | function, method, constructor | teal | `ƒ` / `λ` | 1.5 px solid |
-| Data | field, property, constant, static, variant | amber | dot / diamond / hash | 1 px solid |
+| Structure | workspace, package, crate, module, file, directory | slate/blue-grey | stack / bracket / folder / doc | 1 px solid, low emphasis |
+| Type | class, struct, interface, trait, enum, union, type_alias | indigo | `C S I T E ∪ A` letter mark | 1.5 px solid |
+| Callable | function, method, constructor | teal | `ƒ` / `λ` / `◇` | 1.5 px solid |
+| Data | field, constant, static, variant | amber | dot / hash / diamond | 1 px solid |
+| Meta | macro, decorator | rose | `!` / `@` | 1 px solid |
 | Test | test (flag) | green | check | 1 px dashed |
 | External | external_package | grey | arrow-out | 1 px dotted |
 
@@ -251,9 +252,9 @@ Rules:
 | `depends_on` | dotted | 1 px | none | package/module level |
 | `tests` | dashed 2/3 | 1 px | open | test-to-target |
 | `annotates` | dotted | 1 px | none | Java annotations, decorators |
-| `aggregate` | bundled ribbon | 2–6 px | none | Architecture only; width = count |
 
-- **Confidence** modifies the style, not the hue: `exact` solid; `resolved` solid slightly thinner; `syntactic` dashed 8/3; `heuristic` dotted + 60% alpha. Heuristic edges are hidden by default.
+- **Aggregates are a render layer, not an edge kind.** Package ribbons and bundled LOD edges are drawn from `AggregateEdge` (03 §9.4) and are never stored as base edges; they are not a `Confidence` tier either.
+- **Confidence** modifies the style, not the hue: `exact` solid 1.5 px; `resolved` solid 1.0 px; `syntactic` dashed 8/3; `heuristic` dotted + 60% alpha. Heuristic edges are hidden by default.
 - Direction is shown by arrowhead at the target; hover shows a directional chevron at midpoint.
 - Edge hue follows the source kind family at 55% saturation; do not use a rainbow per edge kind. Kind is distinguished by dash/width/arrow, which survives color-blindness and high contrast.
 
@@ -321,7 +322,8 @@ A compact, monochrome glyph set rendered inside the title row at 12×12 px (14 p
 
 | Glyph | Meaning |
 |---|---|
-| `{}` | package / module namespace |
+| `▣` | workspace |
+| `{}` | package / crate / module namespace |
 | `▤` | file |
 | `▸` | directory |
 | `C` | class |
@@ -329,12 +331,15 @@ A compact, monochrome glyph set rendered inside the title row at 12×12 px (14 p
 | `I` | interface |
 | `T` | trait |
 | `E` | enum |
+| `∪` | union |
 | `A` | type alias / annotation |
 | `ƒ` | function |
 | `λ` | method |
 | `◇` | constructor |
-| `•` | field / property |
+| `•` | field |
 | `#` | constant / static |
+| `!` | macro |
+| `@` | decorator |
 | `◆` | variant |
 | `✓` | test |
 | `⇥` | external package |
@@ -615,17 +620,40 @@ Ship tokens in three forms, generated from one source:
 
 ```ts
 export const nodeKindStyle: Record<NodeKind, KindStyle> = {
-  class:      { glyph: "C", hue: "indigo", border: 1.5, tint: 0.16 },
-  struct:     { glyph: "S", hue: "indigo", border: 1.5, tint: 0.16 },
-  interface:  { glyph: "I", hue: "indigo", border: 1.5, tint: 0.16 },
-  trait:      { glyph: "T", hue: "indigo", border: 1.5, tint: 0.16 },
-  enum:       { glyph: "E", hue: "indigo", border: 1.5, tint: 0.16 },
-  function:   { glyph: "ƒ", hue: "teal",   border: 1.5, tint: 0.18 },
-  method:     { glyph: "λ", hue: "teal",   border: 1.5, tint: 0.18 },
-  field:      { glyph: "•", hue: "amber",  border: 1.0, tint: 0.14 },
-  // …
+  // Structure
+  workspace:        { glyph: "▣", hue: "slate", border: 1.0, tint: 0.10 },
+  package:          { glyph: "{}", hue: "slate", border: 1.0, tint: 0.10 },
+  crate:            { glyph: "{}", hue: "slate", border: 1.0, tint: 0.10 },
+  module:           { glyph: "{}", hue: "slate", border: 1.0, tint: 0.10 },
+  file:             { glyph: "▤", hue: "slate", border: 1.0, tint: 0.10 },
+  directory:        { glyph: "▸", hue: "slate", border: 1.0, tint: 0.10 },
+  // Type
+  class:            { glyph: "C", hue: "indigo", border: 1.5, tint: 0.16 },
+  struct:           { glyph: "S", hue: "indigo", border: 1.5, tint: 0.16 },
+  interface:        { glyph: "I", hue: "indigo", border: 1.5, tint: 0.16 },
+  trait:            { glyph: "T", hue: "indigo", border: 1.5, tint: 0.16 },
+  enum:             { glyph: "E", hue: "indigo", border: 1.5, tint: 0.16 },
+  union:            { glyph: "∪", hue: "indigo", border: 1.5, tint: 0.16 },
+  type_alias:       { glyph: "A", hue: "indigo", border: 1.5, tint: 0.16 },
+  // Callable
+  function:         { glyph: "ƒ", hue: "teal", border: 1.5, tint: 0.18 },
+  method:           { glyph: "λ", hue: "teal", border: 1.5, tint: 0.18 },
+  constructor:      { glyph: "◇", hue: "teal", border: 1.5, tint: 0.18 },
+  // Data
+  field:            { glyph: "•", hue: "amber", border: 1.0, tint: 0.14 },
+  constant:         { glyph: "#", hue: "amber", border: 1.0, tint: 0.14 },
+  static:           { glyph: "#", hue: "amber", border: 1.0, tint: 0.14 },
+  variant:          { glyph: "◆", hue: "amber", border: 1.0, tint: 0.14 },
+  // Meta
+  macro:            { glyph: "!", hue: "rose", border: 1.0, tint: 0.14 },
+  decorator:        { glyph: "@", hue: "rose", border: 1.0, tint: 0.14 },
+  // Flags and boundaries
+  test:             { glyph: "✓", hue: "green", border: 1.0, tint: 0.14 },
+  external_package: { glyph: "⇥", hue: "grey", border: 1.0, tint: 0.08 },
 };
 ```
+
+This map must be exhaustive over `NodeKind` (`03 §2.1`); the compiler enforces it, and a test asserts every key resolves to a token pair. Adding a `NodeKind` without a `nodeKindStyle` entry is a compile error.
 
 - The WebGL renderer consumes the same tokens as uniform colors; the DOM consumes CSS variables. A test asserts they match for every kind.
 - Theme change emits a single `theme/changed` event; the canvas re-uploads its palette texture and redraws once.

@@ -195,12 +195,12 @@ Claim IDs are stored in the JSON overlay; the Markdown uses human-readable links
   "head": { "treeSha": "af8c386…", "label": "af8c386" },
   "stats": {
     "files": 4,
-    "nodesAdded": 2,
-    "nodesRemoved": 1,
-    "nodesModified": 9,
-    "nodesMoved": 0,
-    "edgesAdded": 3,
-    "edgesRemoved": 2,
+    "nodesAddedCount": 2,
+    "nodesRemovedCount": 1,
+    "nodesModifiedCount": 9,
+    "nodesMovedCount": 0,
+    "edgesAddedCount": 3,
+    "edgesRemovedCount": 2,
     "byKind": { "function": { "added": 1, "removed": 0, "modified": 6 } }
   },
   "nodes": [
@@ -443,7 +443,7 @@ Scoped with `when: "tessera.mapFocus"`:
   "params": {
     "canvasId": "canvas_root",
     "level": "module",
-    "camera": { "x": 1240, "y": 860, "zoom": 0.82, "viewport": { "width": 1440, "height": 900 } },
+    "camera": { "x": 1240, "y": 860, "zoom": 0.82, "viewport": { "width": 1440, "height": 900 }, "dpr": 2 },
     "filters": { "kinds": null, "edgeKinds": ["calls", "references", "imports"], "visibility": "all" },
     "margin": 200
   }

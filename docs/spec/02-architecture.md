@@ -217,7 +217,7 @@ VS Code workspace
 ```
 onDidSaveTextDocument (or watcher event)
   → debounce 150 ms, batch paths
-  → engine.filesChanged({paths, contentHashes})
+  → engine.filesChanged({changes: FileChange[]})   // path, kind, hash — see 06 §10
   → parse only changed files
   → update symbol table; invalidate dependents
   → re-resolve edges whose evidence intersects changed files
@@ -235,7 +235,7 @@ onDidSaveTextDocument (or watcher event)
 webview ready
   → extension sends canvas state (id, camera, filters, selection, layers)
   → webview requests scene(viewport, zoom, canvas)
-  → engine.layout.scene({canvasId, viewport, zoom, filters})
+  → engine.layout.scene({canvasId, camera, filters, margin})   // SceneRequest, 06 §10.1
   → engine returns nodes/edges for the visible region + aggregate boundaries
   → webview builds GPU buffers and renders
   → subsequent pans request scene tiles (debounced) or use a prefetched margin
