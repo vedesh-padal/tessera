@@ -97,13 +97,23 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: animation, camera, scene payloads, persistence, or parallelism.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49141136146>
 
-### TASK-008 — Scene payload + webview render · TODO
-- Scope: `packages/protocol/**`, `packages/webview/**`, `packages/design/**`
-- Spec: 04 §6, §7; 09 §3, §5
-- Do: generate `layout/scene`; render blocks, containers, wires, labels at Module LOD; pan/zoom; theme tokens.
-- Tests: screenshots at 1280×800 light/dark/HC; 10k-node frame ≥ 30 fps.
-- Done when: `scripts/screenshot.ts` produces images and `scripts/bench.ts` reports a number.
-- Do not: build hover/trace/diff yet.
+### TASK-008 — Scene payload and `layout/scene` · TODO
+- Blocked by: `TASK-007`, `TASK-023`
+- Scope: `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-daemon/**`, `packages/protocol/**`
+- Spec: 04 §6, §7; 03 §9.2
+- Do: add `SceneRequest` and `GraphScene` to the schema and regenerate; build a scene from the graph and the layout at Module LOD (blocks, containers, wires, labels, bounds); expose `layout/scene` in the daemon; return the scene for the fixture.
+- Tests: the fixture produces the expected node and edge counts and levels; a viewport request returns only intersecting blocks; an unknown canvas is an error.
+- Done when: `layout/scene` returns a valid scene for the fixture and the generated TypeScript compiles.
+- Do not: webview, rendering, screenshots, or performance benchmarks.
+
+### TASK-029 — Webview canvas: render, pan/zoom, screenshots · TODO
+- Blocked by: `TASK-008`
+- Scope: `packages/webview/**`, `packages/design/**`, `scripts/**`, `.github/workflows/ci.yml`
+- Spec: 04 §7, §8; 09 §3, §5
+- Do: Vite + React + PixiJS webview; consume `GraphScene`; render blocks, containers, wires and labels at Module LOD; pan and zoom; theme tokens; a screenshot script and a bench script.
+- Tests: screenshots at 1280×800 in light, dark and high contrast; `scripts/bench.ts` reports a frame time.
+- Done when: `scripts/screenshot.ts` produces the three images and `scripts/bench.ts` prints a number.
+- Do not: hover, trace, diff, or AI.
 
 ### TASK-009 — Hover + selection · TODO
 - Scope: `packages/webview/**`
@@ -238,11 +248,11 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Do not: run a build tool.
 
 ### TASK-023 — Design tokens: parity and completeness test · TODO
-- Scope: `packages/design/**`, `scripts/**`
-- Spec: 09 §10, 09 §3.2
-- Do: turn `tokens.json` into `tokens.css` + `tokens.ts`; assert every token pair resolves to the same value in both outputs, that `nodeKindStyle` is exhaustive over `NodeKind`, and that no token uses a prefix other than `--tessera-*`.
+- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/design/**`, `scripts/**`
+- Spec: 09 §10, §3.2, §4.1
+- Do: add `NodeKind` to the generated schema so the design map is typed from one source; turn the 09 §3.2 table into `tokens.json` and generate `tokens.css` + `tokens.ts`; assert every token pair resolves to the same value in both outputs, that `nodeKindStyle` is exhaustive over `NodeKind`, and that no token uses a prefix other than `--tessera-*`.
 - Tests: a fixture token added to one output only fails; a missing `NodeKind` entry fails to compile; a `--ep-` token fails the lint.
-- Done when: CI runs the parity test and the prefix grep.
+- Done when: CI runs the parity test and the prefix grep, and adding a kind without a design row breaks the build.
 - Do not: rename tokens by hand; the generator owns both files.
 
 ### TASK-024 — Protocol codegen: Rust → TypeScript · DONE
