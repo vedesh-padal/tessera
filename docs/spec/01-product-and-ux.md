@@ -116,11 +116,10 @@ The first-run experience must reach the first “aha” (Architecture map of the
 
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
-│ [activity] │ ← →   Architecture  Package  Module  Code   −  +  ⤢   ?        │
+│ [activity] │ [main ×] [Extractor ×] [Diff ×]   Architecture Package Module Code  − + ⤢ ? │
 │            ├──────────────────────────────────────────────────────────────────┤
-│            │ [main canvas ×] [Extractor canvas ×] [Diff: af8c386 ×]          │
+│            │ crates/ ▸ core/ ▸ flags/                                         │
 │            │ ┌──────────────────────────────────────────────────────────────┐ │
-│            │ │ crates/ ▸ core/ ▸ flags/          (floating breadcrumb)      │ │
 │            │ │                                                              │ │
 │            │ │   ┌─ directory ─────────┐   ┌─ file ──────────┐             │ │
 │            │ │   │  ┌─ file ───────┐  │   │  ┌─ struct ───┐  │             │ │
@@ -129,11 +128,13 @@ The first-run experience must reach the first “aha” (Architecture map of the
 │            │ │   └────────────────┘   └─────────────────────┘             │ │
 │            │ │        ╰──────────────▶  (real reference wire)             │ │
 │            │ │                                                              │ │
-│            │ │  [minimap]                                      [zoom 100%]  │ │
+│            │ │ [zoom HUD]                                      [minimap]   │ │
 │            │ └──────────────────────────────────────────────────────────────┘ │
 │            │ [Trace panel: source | dependencies]  (dockable, resizable)     │
 └──────────────────────────────────────────────────────────────────────────────┘
 ```
+
+There is one chrome row above the breadcrumb. Canvas tabs sit at the left of the top bar, the LOD control in the centre, and tools at the right (design: `09 §5.9`).
 
 ### 4.2 Top bar
 
@@ -141,18 +142,16 @@ Left to right:
 
 | Control | Behavior |
 |---|---|
+| Canvas tabs | One tab per open canvas, overflow menu past six, close button per tab. |
 | Back / Forward | Navigate camera + selection history (not editor history). `Alt+←` / `Alt+→`. |
 | Level tabs: **Architecture**, **Package**, **Module**, **Code** | Jump to a semantic altitude. The active tab reflects the current zoom band; clicking animates camera and LOD. `Ctrl+1..4` (`Cmd` on macOS). |
-| Zoom out / in | Continuous zoom; keyboard `-` / `=`. |
-| Fit / reset | Fit selection if any, else fit the root canvas; double-click resets to 100%. |
-| Sidebar toggle | Collapse the map’s left rail (not the VS Code activity bar). |
-| Help `?` | Opens shortcut cheatsheet and “What am I looking at?” |
+| Search, Layers, Fit, Zoom out / in, Help, More | Fit selection if any, else fit the root canvas; double-click resets to 100%. |
 
-The top bar is webview-rendered. It must use VS Code theme variables (see §12) and remain usable at 320 px width.
+The top bar is webview-rendered, 40 px tall. It must use VS Code theme variables (see §12) and remain usable at 320 px width; below 640 px the minimap hides and the zoom HUD compresses to a single chip (`09 §7`).
 
 ### 4.3 Canvas tabs
 
-A **canvas** is a saved view, not a file. Tabs appear under the top bar.
+A **canvas** is a saved view, not a file. Tabs live in the top bar (`§4.2`).
 
 Canvas kinds:
 
@@ -247,15 +246,16 @@ Wire grammar:
 
 At Architecture LOD, individual calls are aggregated into package-to-package ribbons with counts. At Code LOD, individual call sites are shown. Hovering a wire shows `from → to`, kind, count and a “show evidence” action that opens the call-site range.
 
-### 4.6 Floating breadcrumb
+### 4.6 Breadcrumb
 
-Top-left of the canvas, above blocks: `crates / core / flags /`. Clicking a segment focuses that ancestor (camera fit + selection). It updates with selection and camera. It is not a file path picker; it is the spatial containment path.
+A 28 px row directly under the top bar: `crates / core / flags /`. Clicking a segment focuses that ancestor (camera fit + selection). It updates with selection and camera. It is not a file path picker; it is the spatial containment path. Segments truncate from the middle and each is a button (`09 §6.2`).
 
 ### 4.7 Minimap and zoom HUD
 
-- Bottom-right: zoom percentage, `Fit`, and a minimap toggle.
-- Minimap (bottom-left) shows the whole canvas at 1:20, with a viewport rectangle; click/drag to pan. Diff and overlay layers render as color bands.
+- Minimap: bottom-right, 160×110 px, toggleable. Shows the whole canvas at 1:20 with a viewport rectangle; click/drag to pan. Diff and overlay layers render as colour bands.
+- Zoom HUD: bottom-left. Current LOD name, zoom percentage and node/edge counts; clicking opens performance stats. `Fit` lives in the top bar (§4.2).
 - At zoom < 25%, labels are hidden and blocks become solid chips; at > 160%, code lines become readable.
+- Below 640 px width the minimap hides and the HUD compresses to a single chip.
 - The HUD never overlaps the VS Code status bar; it sits inside the webview.
 
 ### 4.8 Background and motion
@@ -263,7 +263,7 @@ Top-left of the canvas, above blocks: `crates / core / flags /`. Clicking a segm
 - Dark theme: near-black warm gray (`#171614`), 24 px dot grid at 4% opacity.
 - Light theme: warm off-white, dot grid at 6%.
 - High contrast: no dot grid; 2 px borders; system colors.
-- Motion: 180–240 ms ease-out for camera, 120 ms for hover, 300 ms for layout settle. `prefers-reduced-motion` disables all non-essential motion and makes camera jumps instant.
+- Motion durations and easings are defined once in `09 §3.5`. Ordinary edits never animate layout positions; only “Arrange map” and camera moves animate, and `prefers-reduced-motion` makes camera jumps instant.
 
 ---
 

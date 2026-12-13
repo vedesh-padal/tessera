@@ -18,10 +18,10 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C2 | applied | 05 §6, 06 §11, 08 §D, H.4 | `graph/delta` keeps ID arrays; diff counts renamed `*Count`; `GraphDelta` typed |
 | C3 | applied | 03 §3.3, 09 §4.2 | `aggregate` removed from `Confidence` and from the edge-kind table; aggregates are a render layer (`AggregateEdge`) |
 | C4 | pending | — | — |
-| C5 | pending | — | — |
-| C6 | pending | — | — |
-| C7 | pending | — | — |
-| C8 | pending | — | — |
+| C5 | applied | 01 §4.1, §4.7, 09 §5.9 | Minimap bottom-right, zoom HUD bottom-left; `Fit` in the top bar; both documents agree |
+| C6 | applied | 09 §3.5, §6.3, 01 §4.8 | 09 §3.5 is the only motion table; camera 200 ms, hover card 250 ms; 01 references it |
+| C7 | applied | 01 §4.1–§4.3, §4.6; 09 §5.9, §6.1 | One 40 px chrome row: tabs left, LOD centre, tools right; breadcrumb is a row under it |
+| C8 | applied | 09 §3.2, §3.5, §10, §3 | Tokens renamed `--tessera-*` / `tessera*`; prefix lint rule; `09:3` now names etchpad |
 | C9 | applied | 02 §7, 10 §4, TASKS.md | `crates/tess-daemon` (binary `tessera-engine`); `packages/design` replaces `packages/ui` |
 | C10 | applied | 02 §6.3, §10, 07 §14 O4, 04 §8.1 | PixiJS major pinned once (v8) in 02 §6.3; ADR-005 and O4 no longer carry a version |
 | C11 | applied | 02 §10, §10.1, 07 §14 | Settled rows (O1–O6, O12) are gone from the open list; the ledger records what settled them and where |
@@ -53,7 +53,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | I2 | applied | 04 §12.1, 07 §12.2, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
 | I3 | applied | 02 §10, §10.1 | Decisions ledger plus a rule that a settled decision cannot reappear as open |
 | I4 | applied | `scripts/gen-index.mjs`, `.github/workflows/docs.yml`, INDEX.md | Generator + `--check` in CI; the index cannot go stale silently |
-| I5 | pending | — | — |
+| I5 | applied | 09 §10, `TASKS.md` TASK-023 | Token parity + `nodeKindStyle` exhaustiveness + prefix lint are a task with failing fixtures |
 | I6 | pending | — | — |
 | I7 | pending | — | — |
 | I8 | pending | — | — |

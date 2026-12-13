@@ -455,7 +455,7 @@ Target: < 100 draw calls for a 50k-node scene.
 
 - Render only when dirty: camera moved, hover changed, scene patched, theme changed, animation active.
 - `requestAnimationFrame` with a dirty flag; no continuous render at idle.
-- Animations use a small tween manager (camera 180–240 ms, layout 600 ms, overlay path 300 ms).
+- Animations use a small tween manager; durations come from `09 §3.5`, layout settle is 600 ms, overlay path 300 ms.
 - During pan/zoom, use a lower-detail pass (no code lines, fewer labels) and settle to full detail after 80 ms of inactivity.
 
 ### 8.7 HiDPI and resizing

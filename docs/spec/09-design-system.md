@@ -1,6 +1,6 @@
 # 09 — Design system and visual language
 
-This is the design source of truth for the extension. It defines the *look and feel* the agent must build, so the product does not ship as a generic graph viewer with default VS Code widgets. It is original work: do not copy tessera's logo, palette, icons, screenshots or copy.
+This is the design source of truth for the extension. It defines the *look and feel* the agent must build, so the product does not ship as a generic graph viewer with default VS Code widgets. It is original work: do not copy etchpad's logo, palette, icons, screenshots or copy.
 
 The design system has four layers:
 
@@ -103,83 +103,83 @@ Tokens are defined once and exported to TS (`tokens.ts`) and CSS (`tokens.css`).
 ```css
 :root {
   /* Surfaces — map to VS Code */
-  --ep-bg:            var(--vscode-editor-background);
-  --ep-bg-elevated:   var(--vscode-sideBar-background);
-  --ep-bg-overlay:    var(--vscode-editorWidget-background);
-  --ep-bg-canvas:     var(--vscode-editor-background);
-  --ep-border:        var(--vscode-panel-border, rgba(128,128,128,.25));
-  --ep-border-strong: var(--vscode-focusBorder);
+  --tessera-bg:            var(--vscode-editor-background);
+  --tessera-bg-elevated:   var(--vscode-sideBar-background);
+  --tessera-bg-overlay:    var(--vscode-editorWidget-background);
+  --tessera-bg-canvas:     var(--vscode-editor-background);
+  --tessera-border:        var(--vscode-panel-border, rgba(128,128,128,.25));
+  --tessera-border-strong: var(--vscode-focusBorder);
 
   /* Text */
-  --ep-fg:            var(--vscode-foreground);
-  --ep-fg-muted:      var(--vscode-descriptionForeground);
-  --ep-fg-disabled:   var(--vscode-disabledForeground);
-  --ep-fg-on-accent:  var(--vscode-button-foreground);
+  --tessera-fg:            var(--vscode-foreground);
+  --tessera-fg-muted:      var(--vscode-descriptionForeground);
+  --tessera-fg-disabled:   var(--vscode-disabledForeground);
+  --tessera-fg-on-accent:  var(--vscode-button-foreground);
 
   /* Accent / interaction */
-  --ep-accent:        var(--vscode-focusBorder);
-  --ep-accent-bg:     var(--vscode-button-background);
-  --ep-selection:     var(--vscode-editor-selectionBackground);
-  --ep-hover:         var(--vscode-list-hoverBackground);
-  --ep-active:        var(--vscode-list-activeSelectionBackground);
+  --tessera-accent:        var(--vscode-focusBorder);
+  --tessera-accent-bg:     var(--vscode-button-background);
+  --tessera-selection:     var(--vscode-editor-selectionBackground);
+  --tessera-hover:         var(--vscode-list-hoverBackground);
+  --tessera-active:        var(--vscode-list-activeSelectionBackground);
 
   /* Status */
-  --ep-ok:            var(--vscode-testing-iconPassed, #3fb950);
-  --ep-warn:          var(--vscode-editorWarning-foreground, #d29922);
-  --ep-error:         var(--vscode-errorForeground, #f85149);
-  --ep-info:          var(--vscode-editorInfo-foreground, #58a6ff);
+  --tessera-ok:            var(--vscode-testing-iconPassed, #3fb950);
+  --tessera-warn:          var(--vscode-editorWarning-foreground, #d29922);
+  --tessera-error:         var(--vscode-errorForeground, #f85149);
+  --tessera-info:          var(--vscode-editorInfo-foreground, #58a6ff);
 
   /* Geometry */
-  --ep-radius-xs: 3px;
-  --ep-radius-sm: 5px;
-  --ep-radius-md: 8px;
-  --ep-radius-lg: 12px;
-  --ep-radius-pill: 999px;
+  --tessera-radius-xs: 3px;
+  --tessera-radius-sm: 5px;
+  --tessera-radius-md: 8px;
+  --tessera-radius-lg: 12px;
+  --tessera-radius-pill: 999px;
 
-  --ep-space-1: 4px;
-  --ep-space-2: 8px;
-  --ep-space-3: 12px;
-  --ep-space-4: 16px;
-  --ep-space-5: 24px;
-  --ep-space-6: 32px;
-  --ep-space-7: 48px;
+  --tessera-space-1: 4px;
+  --tessera-space-2: 8px;
+  --tessera-space-3: 12px;
+  --tessera-space-4: 16px;
+  --tessera-space-5: 24px;
+  --tessera-space-6: 32px;
+  --tessera-space-7: 48px;
 
   /* Type */
-  --ep-font-ui:   var(--vscode-font-family);
-  --ep-font-mono: var(--vscode-editor-font-family);
-  --ep-fs-xs: 10px;
-  --ep-fs-sm: 11px;
-  --ep-fs-md: 12px;
-  --ep-fs-lg: 13px;
-  --ep-fs-xl: 16px;
+  --tessera-font-ui:   var(--vscode-font-family);
+  --tessera-font-mono: var(--vscode-editor-font-family);
+  --tessera-fs-xs: 10px;
+  --tessera-fs-sm: 11px;
+  --tessera-fs-md: 12px;
+  --tessera-fs-lg: 13px;
+  --tessera-fs-xl: 16px;
 
   /* Motion */
-  --ep-dur-fast: 90ms;
-  --ep-dur-base: 160ms;
-  --ep-dur-slow: 260ms;
-  --ep-ease: cubic-bezier(.2,.7,.2,1);
-  --ep-ease-out: cubic-bezier(.16,1,.3,1);
+  --tessera-dur-fast: 90ms;
+  --tessera-dur-base: 160ms;
+  --tessera-dur-slow: 260ms;
+  --tessera-ease: cubic-bezier(.2,.7,.2,1);
+  --tessera-ease-out: cubic-bezier(.16,1,.3,1);
 
   /* Elevation (overlays only; the canvas has none) */
-  --ep-shadow-1: 0 1px 2px rgba(0,0,0,.25);
-  --ep-shadow-2: 0 8px 24px rgba(0,0,0,.35);
+  --tessera-shadow-1: 0 1px 2px rgba(0,0,0,.25);
+  --tessera-shadow-2: 0 8px 24px rgba(0,0,0,.35);
 }
 ```
 
-Spacing scale is 4-based. Component padding uses `--ep-space-2/3/4`. Do not invent arbitrary pixel values; if one is truly needed, add a token.
+Spacing scale is 4-based. Component padding uses `--tessera-space-2/3/4`. Do not invent arbitrary pixel values; if one is truly needed, add a token.
 
 ### 3.3 Typography
 
 | Role | Font | Size | Weight | Line height |
 |---|---|---|---|---|
-| UI default | `--ep-font-ui` | 12 px | 400 | 1.4 |
+| UI default | `--tessera-font-ui` | 12 px | 400 | 1.4 |
 | UI label | same | 11 px | 600 | 1.3 |
 | UI meta | same | 10 px | 500 | 1.3 |
 | Panel title | same | 13 px | 600 | 1.3 |
-| Canvas block title | `--ep-font-mono` | 11–13 px (LOD) | 600 | 1.2 |
-| Canvas signature | `--ep-font-mono` | 10–12 px | 400 | 1.3 |
-| Canvas code line | `--ep-font-mono` | 9–11 px | 400 | 1.35 |
-| Code pane | `--ep-font-mono` | editor setting | 400 | editor setting |
+| Canvas block title | `--tessera-font-mono` | 11–13 px (LOD) | 600 | 1.2 |
+| Canvas signature | `--tessera-font-mono` | 10–12 px | 400 | 1.3 |
+| Canvas code line | `--tessera-font-mono` | 9–11 px | 400 | 1.35 |
+| Code pane | `--tessera-font-mono` | editor setting | 400 | editor setting |
 
 - Use tabular numerals for all counts and metrics (`font-variant-numeric: tabular-nums`).
 - Canvas labels are rendered as **MSDF text** (see 04) so they stay crisp under zoom; UI text is DOM.
@@ -189,21 +189,21 @@ Spacing scale is 4-based. Component padding uses `--ep-space-2/3/4`. Do not inve
 ### 3.4 Elevation and borders
 
 - The canvas is flat. Blocks are surfaces, not floating cards; no drop shadows on nodes.
-- Overlays (hover card, popovers, dialogs) use `--ep-shadow-2` and a 1 px border.
-- Panels docked to the canvas use a 1 px `--ep-border` and no shadow.
+- Overlays (hover card, popovers, dialogs) use `--tessera-shadow-2` and a 1 px border.
+- Panels docked to the canvas use a 1 px `--tessera-border` and no shadow.
 - Selection uses a 2 px accent ring plus a subtle glow; focus uses the VS Code focus ring color and a 1 px dashed inner outline.
 
 ### 3.5 Motion
 
 | Interaction | Duration | Easing |
 |---|---|---|
-| Hover/press feedback | 90 ms | `--ep-ease-out` |
-| Popover in/out | 160 ms | `--ep-ease` |
-| Panel slide | 220 ms | `--ep-ease` |
-| Camera pan/zoom | 260 ms | `--ep-ease-out` |
+| Hover/press feedback | 90 ms | `--tessera-ease-out` |
+| Popover in/out | 160 ms | `--tessera-ease` |
+| Panel slide | 220 ms | `--tessera-ease` |
+| Camera pan/zoom | 200 ms | `--tessera-ease-out` |
 | LOD cross-fade | 180 ms | linear |
-| Walkthrough step | 600–1200 ms camera + 200 ms fade | `--ep-ease-out` |
-| Diff ghost fade-in | 220 ms | `--ep-ease` |
+| Walkthrough step | 600–1200 ms camera + 200 ms fade | `--tessera-ease-out` |
+| Diff ghost fade-in | 220 ms | `--tessera-ease` |
 
 Rules:
 
@@ -276,7 +276,7 @@ Rules:
 
 ### 4.4 Overlay semantics
 
-- **AI content lives above the map, never inside node fills.** Overlays use a distinct surface (`--ep-bg-overlay`), an "AI" chip, and a thin accent stripe in `--ep-info`.
+- **AI content lives above the map, never inside node fills.** Overlays use a distinct surface (`--tessera-bg-overlay`), an "AI" chip, and a thin accent stripe in `--tessera-info`.
 - Citation links use the accent color with a link underline; unanchored claims use a warning icon and italic text.
 - Diff narrative uses the diff palette; walkthrough highlights use a temporary accent glow, not a permanent fill.
 
@@ -432,7 +432,7 @@ Transitions:
 
 ### 5.9 Chrome on the canvas
 
-- **Top bar** (inside the webview): canvas tabs on the left, LOD tabs (Architecture/Package/Module/Code) center, zoom controls + fit + help on the right. Height 40 px. Uses `--ep-bg-elevated` with a 1 px bottom border.
+- **Top bar** (inside the webview): canvas tabs on the left, LOD tabs (Architecture/Package/Module/Code) center, zoom controls + fit + help on the right. Height 40 px. Uses `--tessera-bg-elevated` with a 1 px bottom border.
 - **Breadcrumb** under the top bar: `workspace / package / module / file / type`; truncates from the middle; each segment is a button.
 - **Minimap** bottom-right, 160×110 px, toggleable; shows the viewport rectangle and diff hotspots.
 - **Zoom HUD** bottom-left: current LOD name, zoom %, node/edge counts; click to open performance stats.
@@ -471,7 +471,7 @@ All components are React + CSS modules (or vanilla CSS with tokens) inside the w
 
 ### 6.3 Hover card
 
-- Max width 360 px; appears after 350 ms hover, offset 12 px from the cursor; flips to stay in viewport.
+- Max width 360 px; appears after 250 ms hover, offset 12 px from the cursor; flips to stay in viewport.
 - Contents:
   - title row: glyph, name, kind label, visibility pill, language tag;
   - qualified name in mono, truncated with tooltip;
@@ -655,7 +655,8 @@ export const nodeKindStyle: Record<NodeKind, KindStyle> = {
 
 This map must be exhaustive over `NodeKind` (`03 §2.1`); the compiler enforces it, and a test asserts every key resolves to a token pair. Adding a `NodeKind` without a `nodeKindStyle` entry is a compile error.
 
-- The WebGL renderer consumes the same tokens as uniform colors; the DOM consumes CSS variables. A test asserts they match for every kind.
+- The WebGL renderer consumes the same tokens as uniform colors; the DOM consumes CSS variables. A test asserts they match for every kind, and that `nodeKindStyle` is exhaustive over `NodeKind` (`03 §2.1`).
+- Token names are `--tessera-*` in CSS and `tessera*` in TypeScript. A lint rule rejects any other product prefix; CI greps for a stray `--ep-` or `--vs-` token.
 - Theme change emits a single `theme/changed` event; the canvas re-uploads its palette texture and redraws once.
 
 ---

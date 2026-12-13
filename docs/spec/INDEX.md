@@ -26,7 +26,7 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§4.3 | Canvas tabs |
 | &nbsp;&nbsp;&nbsp;&nbsp;§4.4 | Blocks |
 | &nbsp;&nbsp;&nbsp;&nbsp;§4.5 | Wires |
-| &nbsp;&nbsp;&nbsp;&nbsp;§4.6 | Floating breadcrumb |
+| &nbsp;&nbsp;&nbsp;&nbsp;§4.6 | Breadcrumb |
 | &nbsp;&nbsp;&nbsp;&nbsp;§4.7 | Minimap and zoom HUD |
 | &nbsp;&nbsp;&nbsp;&nbsp;§4.8 | Background and motion |
 | §5 | Semantic zoom and level of detail |
