@@ -402,7 +402,7 @@ At Architecture/Package:
 
 ### 8.1 Stack
 
-- **WebGL2** via PixiJS v8 (`Application`, `Container`, custom shaders where needed).
+- **WebGL2** via PixiJS (major pinned in `02 §6.3`; `Application`, `Container`, custom shaders where needed).
 - Fallback: Canvas2D renderer with the same `SceneRenderer` interface (reduced node caps, no glow, simpler text).
 - React only for the surrounding DOM (top bar, tabs, sidebars, tooltip content, Trace/Diff/AI panels). The canvas itself is not React-rendered per node.
 

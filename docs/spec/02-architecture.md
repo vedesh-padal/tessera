@@ -330,7 +330,7 @@ user dispatches agent
 |---|---|---|
 | UI | React 19 + TypeScript | panels, sidebars, settings |
 | State | Zustand or signals | small, predictable |
-| Renderer | WebGL2 via PixiJS v8 (or a thin custom renderer) | instanced quads/lines; MSDF text |
+| Renderer | WebGL2 via PixiJS v8 (or a thin custom renderer) | instanced quads/lines; MSDF text. This is the only place the major version is pinned |
 | Layout | engine-side | webview only interpolates |
 | Workers | Comlink or raw `postMessage` | hit-test, label placement |
 | Styling | CSS modules + VS Code variables | no Tailwind runtime |
@@ -387,7 +387,7 @@ tessera/
 │   │   ├── src/
 │   │   └── package.json         # contributes, activationEvents
 │   ├── webview/                 # React + WebGL canvas
-│   ├── ui/                      # shared components, tokens
+│   ├── design/                  # shared components, tokens
 │   ├── protocol/                # generated TS bindings + zod schemas
 │   └── test-harness/            # Playwright/Vitest harness
 ├── grammars/                    # pinned tree-sitter grammar sources/queries
@@ -484,7 +484,7 @@ Rules:
 | ADR-002 | Tree-sitter base + LSP/SCIP precision tiers | Accepted |
 | ADR-003 | Sidecar-owned redb, no SQLite in Node | Accepted |
 | ADR-004 | WebGL2 renderer, not SVG/DOM | Accepted |
-| ADR-005 | Deck.gl/PixiJS choice behind `SceneRenderer` | Accepted (PixiJS v1) |
+| ADR-005 | Deck.gl/PixiJS choice behind `SceneRenderer` | Accepted (version pinned in §6.3) |
 | ADR-006 | Layout in Rust, incremental, pinned positions | Accepted |
 | ADR-007 | AI overlays as files + validated anchors | Accepted |
 | ADR-008 | MCP + CLI as the agent contract | Accepted |

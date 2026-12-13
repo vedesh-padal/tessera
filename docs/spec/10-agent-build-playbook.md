@@ -107,13 +107,13 @@ tessera/                           # the product repo
 │   ├── protocol/                 # generated TS types from Rust
 │   └── design/                   # tokens.json → css/ts
 ├── crates/
-│   ├── tess-engine/              # binary: JSON-RPC server
+│   ├── tess-daemon/              # binary: tessera-engine (JSON-RPC server)
 │   ├── tess-workspace/
 │   ├── tess-parse/
 │   ├── tess-lang-rust/
 │   ├── tess-lang-go/
 │   ├── tess-lang-java/
-│   ├── tess-lang-ts/
+│   ├── tess-lang-typescript/
 │   ├── tess-lang-python/
 │   ├── tess-resolve/
 │   ├── tess-graph/
@@ -438,7 +438,7 @@ These assume a strong model, daily review, and no major rework. Add 50–100% fo
 cd tessera
 
 # 2. Scaffold code workspaces (not created in the docs-only initial commit)
-cargo new --bin crates/tess-engine
+cargo new --bin crates/tess-daemon
 cargo new --lib crates/tess-graph
 pnpm init
 # … add packages/extension, packages/webview, etc.

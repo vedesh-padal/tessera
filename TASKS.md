@@ -57,7 +57,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: implement features.
 
 ### TASK-004 — Protocol framing + handshake · TODO
-- Scope: `crates/tess-protocol/**`, `crates/tess-engine/**`, `packages/extension/src/engine/**`
+- Scope: `crates/tess-protocol/**`, `crates/tess-daemon/**`, `packages/extension/src/engine/**`
 - Spec: 06 §8, §9, §10
 - Do: LSP-style `Content-Length` framing; `initialize`, `initialized`, `health`, `shutdown`; extension spawns the engine and shows status.
 - Tests: round-trip parse; unknown method → `-32601`; request before init → `-32002`; integration test spawns the engine.
@@ -181,7 +181,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Do not: add heuristic edges to make the graph look better.
 
 ### TASK-018 — S2: sidecar streams a scene to the webview · TODO
-- Scope: `crates/tess-engine/**`, `packages/webview/**`, `scripts/bench.ts`, `docs/notes/research/**`
+- Scope: `crates/tess-daemon/**`, `packages/webview/**`, `scripts/bench.ts`, `docs/notes/research/**`
 - Blocked by: `TASK-004`, `TASK-008`
 - Spec: 07 §3 S2; 04 §12
 - Audit: R1

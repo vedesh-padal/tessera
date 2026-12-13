@@ -22,8 +22,8 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C6 | pending | — | — |
 | C7 | pending | — | — |
 | C8 | pending | — | — |
-| C9 | pending | — | — |
-| C10 | pending | — | — |
+| C9 | applied | 02 §7, 10 §4, TASKS.md | `crates/tess-daemon` (binary `tessera-engine`); `packages/design` replaces `packages/ui` |
+| C10 | applied | 02 §6.3, §10, 07 §14 O4, 04 §8.1 | PixiJS major pinned once (v8) in 02 §6.3; ADR-005 and O4 no longer carry a version |
 | C11 | pending | — | — |
 | C12 | pending | — | — |
 | C13 | pending | — | — |
@@ -57,7 +57,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | I6 | pending | — | — |
 | I7 | pending | — | — |
 | I8 | pending | — | — |
-| I9 | pending | — | — |
+| I9 | applied | 02 §6.3, §10, 07 §14, 04 §8.1 | The package + major appear once; every other mention is a reference |
 | I10 | pending | — | — |
 | I11 | pending | — | — |
 | I12 | pending | — | — |

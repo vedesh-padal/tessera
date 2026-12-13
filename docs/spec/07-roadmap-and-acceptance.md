@@ -396,7 +396,7 @@ These need an owner and a date before the phase that depends on them.
 | O1 | Layout engine | Custom Rust force layout vs ELK.js vs Cosmograph | Custom Rust (deterministic, controllable) | Phase 0 |
 | O2 | Precision strategy | LSP-first vs SCIP-first vs tree-sitter-only | Tree-sitter + on-demand LSP + optional SCIP | Phase 0 |
 | O3 | Engine distribution | Platform VSIX vs runtime download vs both | Both (bundled preferred, download fallback) | Phase 1 |
-| O4 | Renderer | PixiJS vs custom WebGL vs Canvas2D | PixiJS v1, interface allows swap | Phase 0 |
+| O4 | Renderer | PixiJS vs custom WebGL vs Canvas2D | PixiJS, interface allows swap | Phase 0 |
 | O5 | Overlay storage | Workspace `.tessera` vs global storage | `.tessera` opt-in, global cache | Phase 4 |
 | O6 | AI default | `vscode.lm` vs Anthropic vs Ollama | `vscode.lm`, Ollama as local option | Phase 4 |
 | O7 | Web support | None vs WASM fallback | None in v1, architect for WASM | Phase 6 |
