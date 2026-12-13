@@ -89,7 +89,7 @@ The first-run experience must reach the first “aha” (Architecture map of the
 
 ### 3.2 First-run flow
 
-1. User opens a folder/workspace. If no index exists, the status bar shows `Tessera: Indexing…` with a progress percentage.
+1. User opens a folder/workspace. If a supported manifest (Cargo.toml, package.json, pyproject.toml, pom.xml, build.gradle, go.mod) is present, the extension activates on folder open and, if no index exists, the status bar shows `Tessera: Indexing…` with a progress percentage. Without a matching manifest, activation is deferred: the same status line appears the first time the user opens the map.
 2. A non-blocking notification appears once: “Tessera built a map of this workspace. Open it?” with **Open Map**, **Not now**, **Don’t ask again**.
 3. If the workspace is untrusted, the map shows a trust prompt instead of indexing. No source is parsed until trusted.
 4. If no supported language is detected, the empty state explains supported languages and how to add an adapter, with a **Rescan** button.
