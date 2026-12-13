@@ -5,21 +5,34 @@ on:
     branches: [main]
     paths:
       - "**/*.md"
+      - "scripts/check-refs.mjs"
+      - "scripts/gen-index.mjs"
       - ".github/workflows/docs.yml"
   pull_request:
     paths:
       - "**/*.md"
+      - "scripts/check-refs.mjs"
+      - "scripts/gen-index.mjs"
       - ".github/workflows/docs.yml"
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  links:
-    name: Check links
+  docs:
+    name: Check docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+
       - name: Check markdown links
         uses: lycheeverse/lychee-action@v2
         with:
@@ -30,3 +43,9 @@ jobs:
             --exclude "claim:.*"
             "**/*.md"
           fail: true
+
+      - name: Cross-references resolve
+        run: node scripts/check-refs.mjs
+
+      - name: INDEX.md is generated
+        run: node scripts/gen-index.mjs --check
