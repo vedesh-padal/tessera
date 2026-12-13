@@ -16,7 +16,7 @@ The detailed plan, estimates, risks and acceptance criteria live in [docs/spec/0
 
 ## Near-term
 
-1. Run the spec audit (`TASK-001`) and apply approved items.
+1. ~~Run the spec audit and apply it~~ — done; see [docs/spec/AUDIT.md](docs/spec/AUDIT.md).
 2. Scaffold the monorepo (`TASK-003`).
 3. Prove the sidecar handshake (`TASK-004`).
 4. Parse one language into real nodes and edges (`TASK-005`, `TASK-006`).

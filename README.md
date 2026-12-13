@@ -6,7 +6,7 @@ Tessera turns a repository into a live, deterministic map of its real constructs
 
 > The map is **derived** from source. AI is **layered on top**. Derivation is ground truth; inference never writes into the graph.
 
-**Status: specification (pre-code).** The repository currently contains the build spec, the design system, the agent operating files, and the initial backlog. Code scaffolding starts after the spec audit.
+**Status: M0 complete — spec audited and applied.** The repository contains the build specification, the design system, the audit, the agent operating files, and the backlog. M1 (foundation) starts with the monorepo scaffold; there is no product code yet.
 
 ---
 
@@ -102,7 +102,7 @@ Code directories (`crates/`, `packages/`, `fixtures/`, `scripts/`) are created i
 5. Read [docs/spec/09-design-system.md](docs/spec/09-design-system.md) for the visual language.
 6. Read [docs/spec/10-agent-build-playbook.md](docs/spec/10-agent-build-playbook.md) for how to drive the build with an agent.
 
-The first task is **TASK-001: spec audit** in [TASKS.md](TASKS.md). Run it before writing code.
+The next task is **TASK-003: monorepo scaffold** in [TASKS.md](TASKS.md). The spec audit (`TASK-001`) and its apply (`TASK-002`) are done — see [docs/spec/AUDIT.md](docs/spec/AUDIT.md) for the 48 items and how each was resolved.
 
 ---
 

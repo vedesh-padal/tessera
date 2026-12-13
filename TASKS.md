@@ -51,9 +51,9 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 ### TASK-003 — Monorepo scaffold + CI · TODO
 - Scope: root configs, `Cargo.toml`, `rust-toolchain.toml`, `pnpm-workspace.yaml`, `package.json`, `.github/workflows/ci.yml`, `.gitkeep` in the empty dirs
 - Spec: 02 §7, §7.1; 07 §4
-- Do: create the Cargo workspace with the 18 crates in 02 §7 (`tess-core` … `tess-mcp`); every crate is an empty lib except `tess-daemon` and `tess-cli`, which are bins. Create the pnpm workspace with the five packages in 02 §7: `extension`, `webview`, `design`, `protocol`, `test-harness`. Add tracked-empty `grammars/`, `fixtures/`. Pin the toolchain in `rust-toolchain.toml` and set `packageManager` in the root `package.json`. CI runs: `cargo build`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, `pnpm -r build`, `node scripts/check-refs.mjs`, `node scripts/gen-index.mjs --check`.
+- Do: create the Cargo workspace with the 18 crates in 02 §7 (`tess-core` … `tess-mcp`); every crate is an empty lib except `tess-daemon` and `tess-cli`, which are bins. Create the pnpm workspace with the five packages in 02 §7: `extension`, `webview`, `design`, `protocol`, `test-harness`. Add tracked-empty `grammars/`, `fixtures/`. Pin the toolchain in `rust-toolchain.toml` and set `packageManager` in the root `package.json`. CI runs: `cargo build`, `cargo test --workspace`, `cargo clippy --workspace -- -D warnings`, `pnpm -r build`, `node scripts/check-refs.mjs`, `node scripts/gen-index.mjs --check`. Then update the root status docs: `AGENTS.md` §Commands (the real commands, no longer "there is no build yet"), the README status line, and `STATE.md`.
 - Tests: the four commands pass locally; the workflow is green on the first push.
-- Done when: `cargo test --workspace`, `cargo clippy --workspace -- -D warnings` and `pnpm -r build` all pass, and CI is green.
+- Done when: `cargo test --workspace`, `cargo clippy --workspace -- -D warnings` and `pnpm -r build` all pass, CI is green, and no root doc still describes the repo as pre-code or buildless (`AGENTS.md` §Commands and status line, README status).
 - Do not: implement features; add dependencies the scaffold does not need; create a crate or package that 02 §7 does not list.
 
 ### TASK-004 — Protocol framing + handshake · TODO

@@ -46,6 +46,7 @@ No product code exists yet. The repository is docs-only; the next task creates `
 - **License:** MIT, copyright © 2026 Vedesh Padal.
 - **Attribution:** etchpad is credited as the concept inspiration; no assets or code are copied. See `CREDITS.md`.
 - **Step 0 of the audit (all approved):** no `onStartupFinished` (C13); virtual documents in the built-in diff editor (C4); no coordination file, read-only second window (G5); **zero telemetry in v1** (G8); strings externalized from day one (G9); `none` provider added, `custom` removed (C16); Phase 0 is 4 weeks, total stays 42 (C18); local socket with a short hashed path (G3).
+- **Docs freshness:** `AGENTS.md` and `STATE.md` every loop; `README.md`/`ROADMAP.md` status at milestone boundaries; the spec only via a spec-change task. See `AGENTS.md` §Docs to keep current.
 
 ## Next 3 tasks
 

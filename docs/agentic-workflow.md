@@ -77,9 +77,9 @@ Rules that prevent the usual failures:
 | **Design QA** | 09 + the UX section + screenshots | pass/fail with evidence |
 | **Release** | 07 §12, 06 §15–§23, 09 §9 | gate report |
 
-## T3 Code / Claude Code kickoff prompt
+## Audit kickoff prompt (M0 — used)
 
-After the first commit, open the repository and paste this. It runs the audit only; it does not write product code.
+This was the entry point for M0. It produced `docs/spec/AUDIT.md`, which is now applied. Keep it as the template if the spec is ever re-audited; the current next step is `TASK-003`.
 
 ```text
 You are the lead engineer on Tessera. Work in this repository.

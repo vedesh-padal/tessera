@@ -109,6 +109,17 @@ A task is done only when:
 5. `STATE.md` is updated.
 6. The commit message names the task.
 
+## Docs to keep current
+
+| Class | Files | When |
+|---|---|---|
+| Always loaded | `AGENTS.md`, `STATE.md` | Every loop. A wrong line here misleads the next session before it reads anything else. |
+| Status | `README.md` status line, `ROADMAP.md` near-term | Milestone boundaries only. |
+| Spec | `docs/spec/` | Only through a spec-change task. |
+| Record | `CHANGELOG.md`, `docs/adr/`, `docs/spec/AUDIT.md` | When behaviour or a decision changes. |
+
+A doc that claims a capability the code no longer has is a bug report against the agent, not a stale README.
+
 ## When stuck
 
 - Re-read the task and the named spec sections.
