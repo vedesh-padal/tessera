@@ -75,3 +75,16 @@ Verified: 43 Rust + 6 extension + 5 design + 7 webview tests; clippy; fmt; proto
 Findings: the displacement pass alone oscillated between two obstacles, so the step-6 repeat spreads children and a two-round grid pack is the deterministic last resort. The add-node test still passes because pinned leaves are never moved. The only quench step still missing is the optional edge alignment.
 Plan delta: none; no new dependencies.
 Verdict: done. Next: TASK-009.
+
+### Cycle 3 — review (run 31)
+
+**In short**
+- It was asked to remove the overlapping boxes.
+- It did: the quench now resolves overlaps in four fixed passes, and a test proves no sibling overlaps.
+- The map is readable; the remaining gaps are wire routing around containers and the 60-vs-4 quench conflict, both recorded.
+
+Commits: `2bf6b63`, `7bf208f`
+Verified: 43 tests; no-overlap assertions on the synthetic graph and the fixture; extent 1263.5×820.5; three screenshots regenerated; bench 0.10 ms median / 0.40 ms p95; CI 49148498642 green.
+Findings: none must-fix. Nit: wires cross containers; 04 §7.1's corner detour is deferred. Nit: the 60-iteration vs four-pass quench conflict stays in STATE.
+Plan delta: none.
+Verdict: done. Next: TASK-009.
