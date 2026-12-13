@@ -57,9 +57,13 @@ test("the committed scene fixture is the engine's Module scene", () => {
   const scene = JSON.parse(readFileSync(join(root, "fixtures", "scene-module.json"), "utf8"));
   assert.equal(scene.apiVersion, 1);
   assert.equal(scene.level, "module");
-  assert.equal(scene.nodes.length, 36);
+  assert.equal(scene.nodes.length, 35);
   assert.equal(scene.edges.length, 12);
   assert.ok(scene.extent.w > 0 && scene.extent.h > 0);
+  assert.ok(
+    !scene.nodes.some((node) => node.kind === "file" && node.name === "other.rs"),
+    "the childless file card should be hidden",
+  );
 });
 
 test("the three committed screenshots are 1280×800 and not empty", () => {

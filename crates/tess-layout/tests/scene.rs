@@ -1,10 +1,10 @@
 //! The Module-LOD scene: counts, viewport culling and level refusal.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
-use tess_core::EdgeKind;
+use tess_core::{EdgeKind, NodeKind};
 use tess_graph::Graph;
 use tess_lang_rust::{PackageContext, RustAdapter, SourceFile};
 use tess_layout::{LayoutOptions, SceneError, build_scene, layout};
@@ -90,7 +90,7 @@ fn intersects(x: f64, y: f64, w: f64, h: f64, view: (f64, f64, f64, f64)) -> boo
 }
 
 #[test]
-fn module_scene_has_every_node_and_every_reference_edge() {
+fn module_scene_has_every_visible_node_and_every_reference_edge() {
     let graph = fixture();
     let positions = positions(&graph);
     let scene = build_scene(
@@ -108,8 +108,12 @@ fn module_scene_has_every_node_and_every_reference_edge() {
 
     assert_eq!(scene.api_version, 1);
     assert_eq!(scene.level, SceneLevel::Module);
-    assert_eq!(scene.nodes.len(), graph.nodes().len());
-    assert_eq!(scene.nodes.len(), 36);
+    assert_eq!(
+        scene.nodes.len(),
+        graph.nodes().len() - 1,
+        "only the childless file is hidden"
+    );
+    assert_eq!(scene.nodes.len(), 35);
     assert_eq!(
         scene.edges.len(),
         12,
@@ -123,6 +127,40 @@ fn module_scene_has_every_node_and_every_reference_edge() {
             .all(|edge| !matches!(edge.kind, EdgeKind::Contains | EdgeKind::Declares))
     );
     assert_eq!(scene.nodes.iter().filter(|node| node.depth == 0).count(), 1);
+}
+
+#[test]
+fn a_childless_file_is_hidden_but_its_siblings_remain() {
+    let graph = fixture();
+    let positions = positions(&graph);
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request(
+            "canvas_root",
+            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(200.0),
+        ),
+    )
+    .expect("module scene");
+
+    assert!(
+        scene
+            .nodes
+            .iter()
+            .all(|node| !(node.kind == NodeKind::File && node.name == "other.rs")),
+        "the childless other.rs card should not be in the scene"
+    );
+    assert!(
+        scene.nodes.iter().any(|node| node.name == "Handle"),
+        "the declarations that hang off the module still render"
+    );
+    assert!(
+        scene.nodes.iter().any(|node| node.name == "external"),
+        "the containing module still renders"
+    );
 }
 
 #[test]
@@ -151,7 +189,7 @@ fn a_small_viewport_returns_only_blocks_that_intersect_it() {
     )
     .expect("scene");
 
-    assert!(scene.nodes.len() < graph.nodes().len());
+    assert!(scene.nodes.len() < 35, "the viewport should cull something");
     let view = (center.0 - 60.0, center.1 - 40.0, 120.0, 80.0);
     for node in &scene.nodes {
         assert!(
@@ -161,12 +199,21 @@ fn a_small_viewport_returns_only_blocks_that_intersect_it() {
         );
     }
 
+    let has_children: BTreeSet<&str> = graph
+        .edges()
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Contains)
+        .map(|edge| edge.from.as_str())
+        .collect();
     let included: Vec<&str> = scene.nodes.iter().map(|node| node.id.as_str()).collect();
     let excluded = graph
         .nodes()
         .iter()
-        .find(|node| !included.contains(&node.id.as_str()))
-        .expect("some node is outside");
+        .find(|node| {
+            !included.contains(&node.id.as_str())
+                && !(node.kind == NodeKind::File && !has_children.contains(node.id.as_str()))
+        })
+        .expect("some visible node is outside");
     let rect = positions[&excluded.id];
     assert!(!intersects(rect.x, rect.y, rect.w, rect.h, view));
 }

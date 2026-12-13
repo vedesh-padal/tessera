@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use tess_core::{EdgeKind, NodeId};
+use tess_core::{EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
 use tess_protocol::{
     AggregateEdge, BoundaryStub, CameraState, GraphScene, Rect, SceneEdge, SceneLevel,
@@ -49,6 +49,7 @@ pub fn build_scene(
     }
 
     let parents = parents(graph);
+    let has_children: BTreeSet<NodeId> = parents.values().cloned().collect();
     let depths = depths(graph, &parents);
     let viewport = world_viewport(&request.camera, request.margin.unwrap_or(DEFAULT_MARGIN));
 
@@ -66,6 +67,10 @@ pub fn build_scene(
         let Some(rect) = positions.get(id) else {
             continue;
         };
+        // shortcut: childless file nodes are hidden; TASK-027 should parent module-body declarations to the file
+        if node.kind == NodeKind::File && !has_children.contains(id) {
+            continue;
+        }
         extent = Some(match extent {
             Some(current) => union(current, *rect),
             None => *rect,

@@ -103,8 +103,8 @@ try {
     if (result.rootTheme !== theme) {
       throw new Error(`${theme}: data-theme is ${String(result.rootTheme)}`);
     }
-    if (!result.stats || result.stats.nodes !== 36 || result.stats.edges !== 12) {
-      throw new Error(`${theme}: the scene did not report 36 nodes / 12 wires`);
+    if (!result.stats || result.stats.nodes !== 35 || result.stats.edges !== 12) {
+      throw new Error(`${theme}: the scene did not report 35 nodes / 12 wires`);
     }
     if (result.colors < 20) {
       throw new Error(`${theme}: the canvas looks blank (${result.colors} sampled colors)`);

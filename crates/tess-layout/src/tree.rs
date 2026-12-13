@@ -2,11 +2,23 @@
 
 use std::collections::BTreeMap;
 
-use tess_core::{CodeNode, EdgeKind, NodeId, NodeKind};
+use tess_core::{CodeNode, EdgeKind, NodeId};
 use tess_graph::Graph;
 
-const PADDING: f64 = 14.0;
-const HEADER: f64 = 24.0;
+/// Container padding and header (`04 §3.2`, `09 §5.1`).
+pub(crate) const PADDING: f64 = 10.0;
+pub(crate) const HEADER: f64 = 24.0;
+/// Minimums from `09 §5.1`; a leaf is one title row plus its padding.
+pub(crate) const MIN_CONTAINER_W: f64 = 120.0;
+pub(crate) const MIN_CONTAINER_H: f64 = 36.0;
+const LEAF_MIN_W: f64 = 120.0;
+const LEAF_MAX_W: f64 = 240.0;
+const LEAF_MIN_H: f64 = 36.0;
+const TITLE_ROW: f64 = 22.0;
+const LEAF_PADDING: f64 = 8.0;
+/// Font-free mono estimate: ~7 px per character at 11–13 px, plus the glyph.
+const CHAR_WIDTH: f64 = 7.0;
+const GLYPH_WIDTH: f64 = 14.0;
 
 pub(crate) struct LayoutTree {
     pub root: NodeId,
@@ -99,7 +111,7 @@ impl LayoutTree {
                         HEADER + rows * max_h + (rows + 1.0) * PADDING,
                     )
                 }
-                _ => leaf_size(node.kind),
+                _ => leaf_size(node),
             };
             size.insert(id, (w, h));
         }
@@ -128,19 +140,14 @@ impl LayoutTree {
     }
 }
 
-fn leaf_size(kind: NodeKind) -> (f64, f64) {
-    match kind {
-        NodeKind::File | NodeKind::Module => (240.0, 140.0),
-        NodeKind::Struct
-        | NodeKind::Union
-        | NodeKind::Trait
-        | NodeKind::Enum
-        | NodeKind::Interface
-        | NodeKind::Class => (160.0, 64.0),
-        NodeKind::Function | NodeKind::Method | NodeKind::Constructor => (120.0, 44.0),
-        NodeKind::Field | NodeKind::Variant => (90.0, 28.0),
-        NodeKind::TypeAlias | NodeKind::Constant | NodeKind::Static => (110.0, 32.0),
-        NodeKind::Macro => (120.0, 40.0),
-        _ => (100.0, 36.0),
-    }
+/// A deterministic, font-free estimate of the label's width (`09 §5.1`).
+///
+/// The name is the only text a Module-LOD leaf shows, so the estimate is
+/// `glyph + name + padding`; it never reads fonts or measures text.
+fn leaf_size(node: &CodeNode) -> (f64, f64) {
+    let characters = node.name.chars().count() as f64;
+    let width =
+        (GLYPH_WIDTH + characters * CHAR_WIDTH + 2.0 * LEAF_PADDING).clamp(LEAF_MIN_W, LEAF_MAX_W);
+    let height = LEAF_MIN_H.max(TITLE_ROW + LEAF_PADDING);
+    (width, height)
 }

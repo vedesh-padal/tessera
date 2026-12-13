@@ -7,7 +7,7 @@ use tess_core::{
     Visibility, snippet_hash,
 };
 use tess_graph::Graph;
-use tess_layout::{LayoutOptions, Positions, Rect, layout};
+use tess_layout::{LayoutOptions, Rect, layout};
 
 const PACKAGE: &str = "fixtures/rust-small/Cargo.toml::rust-small";
 
@@ -60,7 +60,7 @@ fn graph(rename_a_field: bool, extra_field: bool, reverse: bool) -> Graph {
             edges.push(edge(&struct_node, &extra, EdgeKind::Contains));
         }
 
-        for index in 0..4 {
+        for index in 0..5 {
             let qualified_name = if rename_a_field && letter == "A" && index == 0 {
                 "rust_small::A::width".to_owned()
             } else {
@@ -100,18 +100,31 @@ fn options() -> LayoutOptions {
     }
 }
 
-fn common_unchanged(before: &Positions, after: &Positions) -> (usize, usize) {
-    let mut common = 0;
-    let mut unchanged = 0;
-    for (id, rect) in after {
-        if let Some(previous) = before.get(id) {
-            common += 1;
-            if previous == rect {
-                unchanged += 1;
-            }
+fn children(graph: &Graph) -> BTreeMap<NodeId, Vec<NodeId>> {
+    let mut children: BTreeMap<NodeId, Vec<NodeId>> = BTreeMap::new();
+    for edge in graph.edges() {
+        if edge.kind == EdgeKind::Contains {
+            children
+                .entry(edge.from.clone())
+                .or_default()
+                .push(edge.to.clone());
         }
     }
-    (common, unchanged)
+    children
+}
+
+fn bbox(rects: impl Iterator<Item = Rect>) -> Rect {
+    let mut left = f64::INFINITY;
+    let mut top = f64::INFINITY;
+    let mut right = f64::NEG_INFINITY;
+    let mut bottom = f64::NEG_INFINITY;
+    for rect in rects {
+        left = left.min(rect.x);
+        top = top.min(rect.y);
+        right = right.max(rect.x + rect.w);
+        bottom = bottom.max(rect.y + rect.h);
+    }
+    Rect::new(left, top, right - left, bottom - top)
 }
 
 #[test]
@@ -134,22 +147,48 @@ fn input_order_does_not_change_the_result() {
 }
 
 #[test]
-fn adding_a_node_keeps_every_existing_position_and_places_it_inside() {
-    let before = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+fn adding_a_node_keeps_every_existing_leaf_position_and_places_it_inside() {
+    let before_graph = graph(false, false, false);
+    let before = layout(&before_graph, &BTreeMap::new(), &options());
     let after = layout(&graph(false, true, false), &before.positions, &options());
+    let children = children(&before_graph);
 
     for (id, rect) in &before.positions {
+        if children.contains_key(id) {
+            continue;
+        }
         let now = after
             .positions
             .get(id)
             .unwrap_or_else(|| panic!("{} disappeared", id.as_str()));
-        // Containers may grow around their content; the position must not move.
         assert_eq!(
             (now.x, now.y),
             (rect.x, rect.y),
-            "a node present before the edit moved: {}",
+            "a leaf present before the edit moved: {}",
             id.as_str()
         );
+    }
+
+    for (parent_id, kids) in &children {
+        let parent = after
+            .positions
+            .get(parent_id)
+            .unwrap_or_else(|| panic!("{} disappeared", parent_id.as_str()));
+        for kid in kids {
+            let child = after
+                .positions
+                .get(kid)
+                .unwrap_or_else(|| panic!("{} disappeared", kid.as_str()));
+            assert!(
+                child.x >= parent.x + 10.0 - 0.5
+                    && child.y >= parent.y + 24.0 - 0.5
+                    && child.x + child.w <= parent.x + parent.w - 10.0 + 0.5
+                    && child.y + child.h <= parent.y + parent.h - 10.0 + 0.5,
+                "{} is outside {}'s inner rect: {child:?} vs {parent:?}",
+                kid.as_str(),
+                parent_id.as_str()
+            );
+        }
     }
 
     let new_id = NodeId::derive("rust", PACKAGE, "rust_small::A::extra", NodeKind::Field, "");
@@ -168,10 +207,10 @@ fn adding_a_node_keeps_every_existing_position_and_places_it_inside() {
     assert!(placed.y + placed.h <= parent.y + parent.h);
 
     let inner = (
-        parent.x + 14.0,
+        parent.x + 10.0,
         parent.y + 24.0,
-        parent.x + parent.w - 14.0,
-        parent.y + parent.h - 14.0,
+        parent.x + parent.w - 10.0,
+        parent.y + parent.h - 10.0,
     );
     assert!(
         placed.x >= inner.0 && placed.y >= inner.1,
@@ -184,20 +223,90 @@ fn adding_a_node_keeps_every_existing_position_and_places_it_inside() {
 }
 
 #[test]
-fn removing_and_adding_one_node_keeps_at_least_95_percent_of_positions() {
-    let before = layout(&graph(false, false, false), &BTreeMap::new(), &options());
+fn removing_and_adding_one_node_keeps_at_least_95_percent_of_leaf_positions() {
+    let before_graph = graph(false, false, false);
+    let before = layout(&before_graph, &BTreeMap::new(), &options());
     let after = layout(&graph(true, false, false), &before.positions, &options());
+    let children = children(&before_graph);
 
-    let (common, unchanged) = common_unchanged(&before.positions, &after.positions);
+    let mut common = 0;
+    let mut unchanged = 0;
+    let mut leaves = 0;
+    for (id, rect) in &after.positions {
+        if children.contains_key(id) {
+            continue;
+        }
+        leaves += 1;
+        if let Some(previous) = before.positions.get(id) {
+            common += 1;
+            if previous == rect {
+                unchanged += 1;
+            }
+        }
+    }
     assert_eq!(
         unchanged, common,
-        "every node present in both layouts must keep its position"
+        "every leaf present in both layouts must keep its position"
     );
     assert!(
-        common * 100 >= after.positions.len() * 95,
-        "{common} of {} nodes survived the edit",
-        after.positions.len()
+        common * 100 >= leaves * 95,
+        "{common} of {leaves} leaves survived the edit"
     );
+}
+
+#[test]
+fn leaf_sizes_follow_the_label_content() {
+    let file = node("src/lib.rs", NodeKind::File);
+    let short = node("rust_small::f", NodeKind::Function);
+    let long = node(
+        "rust_small::a_really_long_function_name_that_exceeds_the_maximum_leaf_width",
+        NodeKind::Function,
+    );
+    let graph = Graph::with_edges(
+        vec![file.clone(), short.clone(), long.clone()],
+        vec![
+            edge(&file, &short, EdgeKind::Contains),
+            edge(&file, &long, EdgeKind::Contains),
+        ],
+    );
+    let result = layout(&graph, &BTreeMap::new(), &options());
+
+    let short_rect = result.positions[&short.id];
+    assert_eq!((short_rect.w, short_rect.h), (120.0, 36.0));
+    let long_rect = result.positions[&long.id];
+    assert_eq!((long_rect.w, long_rect.h), (240.0, 36.0));
+}
+
+#[test]
+fn containers_wrap_their_children_after_quench() {
+    let graph = graph(false, false, false);
+    let children = children(&graph);
+    let result = layout(&graph, &BTreeMap::new(), &options());
+
+    for (parent, kids) in &children {
+        let rect = result.positions[parent];
+        let child_bbox = bbox(kids.iter().map(|kid| result.positions[kid]));
+        assert!(
+            (rect.x - (child_bbox.x - 10.0)).abs() <= 0.5,
+            "{} left edge does not wrap its children",
+            parent.as_str()
+        );
+        assert!(
+            (rect.y - (child_bbox.y - 34.0)).abs() <= 0.5,
+            "{} top edge does not leave the 24 px header and 10 px padding",
+            parent.as_str()
+        );
+        assert!(
+            (rect.w - (child_bbox.w + 20.0).max(120.0)).abs() <= 0.5,
+            "{} width does not wrap its children",
+            parent.as_str()
+        );
+        assert!(
+            (rect.h - (child_bbox.h + 44.0).max(36.0)).abs() <= 0.5,
+            "{} height does not wrap its children",
+            parent.as_str()
+        );
+    }
 }
 
 #[test]

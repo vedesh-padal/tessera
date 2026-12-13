@@ -78,8 +78,14 @@ fn drive(stdin: &mut impl Write, stdout: impl Read) -> Result<(), String> {
     if result["level"] != "module" {
         return Err(format!("level: {scene}"));
     }
-    if result["nodes"].as_array().map(Vec::len) != Some(36) {
+    if result["nodes"].as_array().map(Vec::len) != Some(35) {
         return Err(format!("node count: {scene}"));
+    }
+    let has_childless_file = result["nodes"]
+        .as_array()
+        .is_some_and(|nodes| nodes.iter().any(|node| node["name"] == "other.rs"));
+    if has_childless_file {
+        return Err(format!("childless file was not hidden: {scene}"));
     }
     if result["edges"].as_array().map(Vec::len) != Some(12) {
         return Err(format!("edge count: {scene}"));

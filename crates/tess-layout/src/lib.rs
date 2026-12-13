@@ -15,7 +15,7 @@ use rand_chacha::rand_core::{Rng, SeedableRng};
 use tess_core::{CodeEdge, EdgeKind, NodeId};
 use tess_graph::Graph;
 
-use crate::tree::LayoutTree;
+use crate::tree::{HEADER, LayoutTree, MIN_CONTAINER_H, MIN_CONTAINER_W, PADDING};
 
 pub use scene::{API_VERSION, DEFAULT_MARGIN, SceneError, build_scene};
 
@@ -139,11 +139,13 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
         resolve_collisions(&tree, &mut positions, &pinned);
     }
 
-    // shortcut: quench is collision-only; add the area-sorted displacement and
-    // bounds pass before visual tuning.
+    // shortcut: quench is collision-only; the area-sorted displacement and edge
+    // alignment passes are still missing. Container bounds are recomputed below
+    // (04 §4.6 step 5).
     for _ in 0..QUENCH_PASSES {
         resolve_collisions(&tree, &mut positions, &pinned);
     }
+    recompute_bounds(&tree, &mut positions);
     for rect in positions.values_mut() {
         rect.x = snap(rect.x);
         rect.y = snap(rect.y);
@@ -340,6 +342,53 @@ fn clamp_to_parent(tree: &LayoutTree, positions: &mut Positions, id: &NodeId) {
         rect.x = rect.x.clamp(ix, (ix + iw - rect.w).max(ix));
         rect.y = rect.y.clamp(iy, (iy + ih - rect.h).max(iy));
     }
+}
+
+/// Wraps every container around its laid-out children, deepest first (`04 §4.6` step 5).
+fn recompute_bounds(tree: &LayoutTree, positions: &mut Positions) {
+    let mut order: Vec<(usize, NodeId)> = tree
+        .depth
+        .iter()
+        .map(|(id, depth)| (*depth, id.clone()))
+        .collect();
+    order.sort_by(|left, right| right.0.cmp(&left.0).then(left.1.cmp(&right.1)));
+
+    for (_, id) in order {
+        let Some(kids) = tree.children.get(&id) else {
+            continue;
+        };
+        let mut bbox: Option<Rect> = None;
+        for kid in kids {
+            let Some(rect) = positions.get(kid).copied() else {
+                continue;
+            };
+            bbox = Some(match bbox {
+                Some(current) => union_rect(current, rect),
+                None => rect,
+            });
+        }
+        let Some(bbox) = bbox else {
+            continue;
+        };
+        let width = snap_size((bbox.w + 2.0 * PADDING).max(MIN_CONTAINER_W));
+        let height = snap_size((bbox.h + 2.0 * PADDING + HEADER).max(MIN_CONTAINER_H));
+        positions.insert(
+            id,
+            Rect::new(bbox.x - PADDING, bbox.y - PADDING - HEADER, width, height),
+        );
+    }
+}
+
+fn union_rect(left: Rect, right: Rect) -> Rect {
+    let x = left.x.min(right.x);
+    let y = left.y.min(right.y);
+    let right_edge = (left.x + left.w).max(right.x + right.w);
+    let bottom_edge = (left.y + left.h).max(right.y + right.h);
+    Rect::new(x, y, right_edge - x, bottom_edge - y)
+}
+
+fn snap_size(value: f64) -> f64 {
+    (value * 2.0).round() / 2.0
 }
 
 fn resolve_collisions(tree: &LayoutTree, positions: &mut Positions, pinned: &BTreeSet<NodeId>) {
