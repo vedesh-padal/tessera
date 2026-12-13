@@ -24,16 +24,16 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C8 | pending | — | — |
 | C9 | applied | 02 §7, 10 §4, TASKS.md | `crates/tess-daemon` (binary `tessera-engine`); `packages/design` replaces `packages/ui` |
 | C10 | applied | 02 §6.3, §10, 07 §14 O4, 04 §8.1 | PixiJS major pinned once (v8) in 02 §6.3; ADR-005 and O4 no longer carry a version |
-| C11 | pending | — | — |
+| C11 | applied | 02 §10, §10.1, 07 §14 | Settled rows (O1–O6, O12) are gone from the open list; the ledger records what settled them and where |
 | C12 | pending | — | — |
 | C13 | pending | — | — |
 | C14 | applied | 02 §5.2, 06 §10.1 | `files/changed` takes `FileChange[]`; the data flow calls the same method |
 | C15 | applied | 06 §10.1, 02 §5.3, 08 §H.2 | `SceneRequest` defined with `CameraState` (incl. `dpr`); callers and example updated |
 | C16 | applied | 05 §12, §12.1, §19, 08 §E | `none` added to the provider union; `custom` removed; no-provider failure row |
 | C17 | pending | — | — |
-| C18 | pending | — | — |
+| C18 | applied | 07 §3 | Phase 0 heading is 4 weeks, so the existing 42-week total is correct without re-basing |
 | C19 | applied | 03 §2.1, §3.1, 09 §4.1, §5.2, §10 | `NodeKind`/`EdgeKind` literal unions; design map exhaustive, `field` not `property`, `union`/`macro`/`decorator` added |
-| C20 | pending | — | — |
+| C20 | applied | `docs/spec/INDEX.md`, `scripts/gen-index.mjs`, `.github/workflows/docs.yml` | INDEX.md is generated from headings; CI fails when it is stale |
 | G1 | applied | 06 §10.2 (new), 03 §9.4, 02 §3.1/§3.3, 04 §11.3 | `tessera/webview` channel: two versioned unions, one per direction, no source bodies, 16 MB cap |
 | G2 | applied | 03 §9.4 (new), 06 §10.1, 08 preface, §H | Every wire type has one definition and a lookup table; 06 and 08 point at it instead of restating |
 | G3 | pending | — | — |
@@ -51,8 +51,8 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | R5 | converted | `TASKS.md` TASK-019 | Incremental-layout stability spike |
 | I1 | applied | 03 §9.4, 06 §10.1, 08 §H | Type index is the single artifact; `08 §H` marked as fixture-only |
 | I2 | applied | 04 §12.1, 07 §12.2, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
-| I3 | pending | — | — |
-| I4 | pending | — | — |
+| I3 | applied | 02 §10, §10.1 | Decisions ledger plus a rule that a settled decision cannot reappear as open |
+| I4 | applied | `scripts/gen-index.mjs`, `.github/workflows/docs.yml`, INDEX.md | Generator + `--check` in CI; the index cannot go stale silently |
 | I5 | pending | — | — |
 | I6 | pending | — | — |
 | I7 | pending | — | — |

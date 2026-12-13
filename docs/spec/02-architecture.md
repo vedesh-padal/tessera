@@ -476,20 +476,38 @@ Rules:
 
 ---
 
-## 10. Architecture decision records (initial)
+## 10. Decision records and ledger
 
-| ADR | Decision | Status |
-|---|---|---|
-| ADR-001 | Rust sidecar over Node native addon | Accepted |
-| ADR-002 | Tree-sitter base + LSP/SCIP precision tiers | Accepted |
-| ADR-003 | Sidecar-owned redb, no SQLite in Node | Accepted |
-| ADR-004 | WebGL2 renderer, not SVG/DOM | Accepted |
-| ADR-005 | Deck.gl/PixiJS choice behind `SceneRenderer` | Accepted (version pinned in §6.3) |
-| ADR-006 | Layout in Rust, incremental, pinned positions | Accepted |
-| ADR-007 | AI overlays as files + validated anchors | Accepted |
-| ADR-008 | MCP + CLI as the agent contract | Accepted |
-| ADR-009 | Platform-specific VSIX + signed binaries | Accepted |
-| ADR-010 | No telemetry by default; code never leaves machine | Accepted |
+Decision IDs (`D1`–`D10`) are local to this table and stable. Canonical, longer-form records live in [`docs/adr/`](../../docs/adr/README.md); a row links its record where one exists.
+
+| ID | Decision | Status | Implemented in | Record |
+|---|---|---|---|---|
+| D1 | Rust sidecar over a Node native addon | Accepted | §1–§4, 06 §8 | [ADR-0002](../../docs/adr/0002-rust-sidecar-and-webgl-webview.md) |
+| D2 | Tree-sitter base + LSP/SCIP precision tiers | Accepted | 03 §3.3, §6.7 | |
+| D3 | Sidecar-owned `redb`, no SQLite in Node | Accepted | §8 | |
+| D4 | WebGL2 renderer, not SVG/DOM | Accepted | §6.3, 04 §8 | [ADR-0002](../../docs/adr/0002-rust-sidecar-and-webgl-webview.md) |
+| D5 | PixiJS behind the `SceneRenderer` interface | Accepted | §6.3 | [ADR-0002](../../docs/adr/0002-rust-sidecar-and-webgl-webview.md) |
+| D6 | Layout in Rust, incremental, pinned positions | Accepted | 04 §4–§5 | |
+| D7 | AI overlays as files + validated anchors | Accepted | 05 §16–§17 | [ADR-0003](../../docs/adr/0003-derived-graph-is-ground-truth.md) |
+| D8 | MCP + CLI as the agent contract | Accepted | 05 §22–§23 | |
+| D9 | Platform-specific VSIX + signed binaries | Accepted | §4.1, 06 §20 | |
+| D10 | No telemetry by default; code never leaves the machine | Accepted | 06 §17 | |
+
+### 10.1 Decisions ledger
+
+Every decision that was once open and is now settled, with the record that settles it and the section that implements it. `07 §14` lists only what is still open; a decision recorded here must not reappear there.
+
+| Was | Decision | Settled by | Implemented in |
+|---|---|---|---|
+| O1 | Custom Rust force layout, deterministic and incremental | D6 | 04 §4–§5 |
+| O2 | Tree-sitter base, on-demand LSP, optional SCIP | D2 | 03 §3.3, §6.7 |
+| O3 | Both distribution paths: bundled platform VSIX, download fallback | D9 | §4.1, 06 §20 |
+| O4 | PixiJS behind `SceneRenderer`, interface allows a swap | D4, D5 | §6.3, 04 §8.1 |
+| O5 | Overlays in workspace `.tessera/` (opt-in), global cache for transient state | D7 | 05 §17, 06 §7.1 |
+| O6 | AI default `vscode-lm`, Ollama as the local option | §6.4, 05 §12.1 | `tessera.ai.provider` (08 §E) |
+| O12 | Multi-window: read-only second engine, lock-serialized writes | §4.4 | §4.4 |
+
+Changing a row here means a new ADR and a new row; the table is append-mostly, and an old value is never left behind in a footnote.
 
 ---
 

@@ -41,7 +41,7 @@ Minimum viable team: 5 engineers (including one JVM/Go specialist) + 0.5 design 
 
 ---
 
-## 3. Phase 0 — Risk spikes (3 weeks)
+## 3. Phase 0 — Risk spikes (4 weeks)
 
 **Goal:** prove the six hardest assumptions before committing to the architecture.
 
@@ -389,22 +389,15 @@ A feature ships only when:
 
 ## 14. Open decisions
 
-These need an owner and a date before the phase that depends on them.
+These need an owner and a date before the phase that depends on them. Decisions already settled are not listed here; they are recorded in the ledger at `02 §10.1`.
 
 | # | Decision | Options | Recommendation | Needed by |
 |---|---|---|---|---|
-| O1 | Layout engine | Custom Rust force layout vs ELK.js vs Cosmograph | Custom Rust (deterministic, controllable) | Phase 0 |
-| O2 | Precision strategy | LSP-first vs SCIP-first vs tree-sitter-only | Tree-sitter + on-demand LSP + optional SCIP | Phase 0 |
-| O3 | Engine distribution | Platform VSIX vs runtime download vs both | Both (bundled preferred, download fallback) | Phase 1 |
-| O4 | Renderer | PixiJS vs custom WebGL vs Canvas2D | PixiJS, interface allows swap | Phase 0 |
-| O5 | Overlay storage | Workspace `.tessera` vs global storage | `.tessera` opt-in, global cache | Phase 4 |
-| O6 | AI default | `vscode.lm` vs Anthropic vs Ollama | `vscode.lm`, Ollama as local option | Phase 4 |
 | O7 | Web support | None vs WASM fallback | None in v1, architect for WASM | Phase 6 |
-| O8 | Pricing/licensing | Open source vs commercial | Product decision, not build-blocking | Launch |
+| O8 | Pricing/licensing | Open source vs commercial | License is MIT; a paid tier is a product decision, not build-blocking | Launch |
 | O9 | Branding | Original name/visual identity | Must be original; legal review | Phase 6 |
 | O10 | Next languages beyond v1 | C#, C++, Kotlin, Swift, Ruby, PHP | C# then Kotlin (demand + SCIP support) | Post-v1 |
 | O11 | Agent integration | CLI-only vs provider SDKs | CLI/MCP first; SDKs optional | Phase 5 |
-| O12 | Multi-window cache | Read-only second window vs coordination | Read-only + lock, document behavior | Phase 1 |
 
 ---
 
