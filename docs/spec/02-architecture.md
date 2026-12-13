@@ -53,7 +53,7 @@ Three processes matter:
 
 1. **Extension host (TypeScript).** Owns VS Code integration, user consent, secrets, editor synchronization, Git/GitHub access, AI provider calls via `vscode.lm`, terminal creation, and the webview bridge. It never parses source or computes layout.
 2. **Engine (Rust).** Owns indexing, the semantic graph, metrics, layout, diff computation and the local database. It is a long-lived child process. It has no UI and no network access by default.
-3. **Webview (Chromium sandbox).** Owns rendering and direct manipulation. It has no Node APIs, no filesystem, no network. It receives scenes/deltas over `postMessage` and sends intents back.
+3. **Webview (Chromium sandbox).** Owns rendering and direct manipulation. It has no Node APIs, no filesystem, no network. It receives scenes/deltas over the `tessera/webview` channel and sends intents back (`06 §10.2`).
 
 A fourth, optional process group is **language servers/SCIP indexers**, used read-only for semantic enrichment. They are never required for the map to function; precision degrades gracefully.
 
@@ -135,7 +135,7 @@ The split gives:
 | `panels/trace` | Source + dependency tree |
 | `panels/diff` | Diff sidebar, changed scope tree, before/after coordination |
 | `panels/ai` | Read/Edit/Raw overlay document + walkthrough player |
-| `protocol` | Typed postMessage client generated from the same schema |
+| `protocol` | Typed client for the `tessera/webview` message unions (`06 §10.2`), generated from the same schema |
 
 ---
 

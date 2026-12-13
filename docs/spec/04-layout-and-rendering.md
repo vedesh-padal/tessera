@@ -598,7 +598,7 @@ worker-src ${webview.cspSource} blob:;
 
 ### 11.3 Message bridge
 
-- Typed messages with a discriminated union; validated with zod on both sides.
+- The channel is the `tessera/webview` protocol (`06 §10.2`): one discriminated union per direction, versioned, validated with zod on both sides.
 - The webview cannot request arbitrary files; it can only ask for node ranges, source excerpts for visible nodes, and scene tiles. The extension validates IDs against the current revision.
 - Rate limits: scene requests are debounced (50 ms) and cancellable; source excerpt requests are capped per second.
 - The webview never receives secrets, tokens, absolute paths outside the workspace, or environment variables.

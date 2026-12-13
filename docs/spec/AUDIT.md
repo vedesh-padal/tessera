@@ -34,7 +34,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C18 | pending | — | — |
 | C19 | applied | 03 §2.1, §3.1, 09 §4.1, §5.2, §10 | `NodeKind`/`EdgeKind` literal unions; design map exhaustive, `field` not `property`, `union`/`macro`/`decorator` added |
 | C20 | pending | — | — |
-| G1 | pending | — | — |
+| G1 | applied | 06 §10.2 (new), 03 §9.4, 02 §3.1/§3.3, 04 §11.3 | `tessera/webview` channel: two versioned unions, one per direction, no source bodies, 16 MB cap |
 | G2 | applied | 03 §9.4 (new), 06 §10.1, 08 preface, §H | Every wire type has one definition and a lookup table; 06 and 08 point at it instead of restating |
 | G3 | pending | — | — |
 | G4 | pending | — | — |

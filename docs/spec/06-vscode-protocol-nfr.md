@@ -465,6 +465,43 @@ extension → exit
 
 `InitializeParams`, `InitializeResult`, `FileChange`, `SceneRequest`, `IndexStatus`, `GraphSnapshotPage`, `Page`, `NeighborResult`, `SearchResult`, `BlastResult`, `CanvasSummary`, `DiffRequest`, `ResolvedAnchor`, `ValidationResult` and `OverlaySummary` are defined once in `03 §9.4`. This document does not restate them.
 
+### 10.2 Webview channel
+
+The extension ↔ webview link is a second, separate protocol. It carries no graph facts of its own: it delivers scenes, deltas and state from the extension, and returns camera, selection and user intents. It is **not** a passthrough to the engine — the webview never speaks the engine protocol and never sees credentials, paths outside `GraphScene`, or source text.
+
+```ts
+type WebviewToExtension =
+  | { type: "ready"; webviewProtocolVersion: 1 }
+  | { type: "scene/request"; request: SceneRequest }
+  | { type: "camera/changed"; canvasId: string; camera: CameraState }
+  | { type: "select"; canvasId: string; id: NodeId | null; additive?: boolean }
+  | { type: "intent/open"; id: NodeId; side: "head" | "base" }
+  | { type: "overlay/request"; kind: OverlayKind; scope: NodeId[] }
+  | { type: "search"; query: string; limit?: number }
+  | { type: "canvas/command"; canvasId: string; command: "close" | "pin" | "fit" | "arrange" };
+
+type ExtensionToWebview =
+  | { type: "init"; canvas: CanvasContext; theme: ThemeSnapshot }
+  | { type: "scene"; scene: GraphScene }
+  | { type: "scene/patch"; delta: GraphDelta; moved: NodeId[] }
+  | { type: "diff/state"; states: Record<NodeId, DiffState> }
+  | { type: "overlay/pin"; pins: OverlayAnchorState[] }
+  | { type: "theme/changed"; theme: ThemeSnapshot }
+  | { type: "index/progress"; status: IndexStatus }
+  | { type: "error"; code: string; message: string; recoverable: boolean };
+```
+
+Rules:
+
+- **One union per direction.** The extension drops any message outside `WebviewToExtension`; the webview drops anything outside `ExtensionToWebview`. Unknown `type` values are logged once and ignored, never forwarded.
+- **Versioning.** `webviewProtocolVersion` is a compile-time constant injected into the webview HTML. `ready` must be the first webview message. A mismatch recreates the panel rather than attempting a partial handshake.
+- **No source bodies.** The only source text a message may carry is `scene.codeLines` at Code LOD (`03 §9.2`). `intent/open` names a node and a side; the extension opens the real editor at that range.
+- **Size.** Messages are capped at 16 MB. Above that, the extension pages the scene by viewport (`06 §13`); it never truncates a message silently.
+- **Errors.** `error` uses the same user-facing copy table as engine errors (§12); `recoverable: false` disables the surface and offers a reload.
+- **Codegen.** Both unions are generated from the same schema as the engine protocol (`02 §7.1`), so a field renamed on one side fails the build.
+
+Types are defined once in `03 §9.4`.
+
 ## 11. Notifications
 
 | Notification | Payload | Meaning |

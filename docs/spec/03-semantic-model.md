@@ -1184,6 +1184,13 @@ interface GraphDiffSummary {
   stats: GraphDiff["stats"];
 }
 
+// ---- webview channel (message unions defined in 06 §10.2) ----
+interface ThemeSnapshot {
+  kind: "light" | "dark" | "hc";
+  tokens: Record<string, string>;           // resolved CSS custom properties
+  version: number;                          // bumps on every theme recompute
+}
+
 // ---- overlays ----
 type OverlayKind = "explain" | "walkthrough" | "diff";
 
