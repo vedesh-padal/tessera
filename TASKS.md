@@ -68,9 +68,10 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-005 — Rust fixture + node extraction · TODO
 - Blocked by: `TASK-024` (generated protocol types before graph methods)
-- Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`
+- Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`, `crates/tess-core/**`
 - Spec: 03 §2, §4, §5.1
-- Do: parse a small Rust crate into `file`, `module`, `struct`, `trait`, `enum`, `function`, `method`, `field` nodes with ranges and stable UIDs.
+- Deps: `tree-sitter`, `tree-sitter-rust` (03 §5.1), `blake3` (03 §4.1). Nothing else.
+- Do: parse a small Rust crate into `file`, `module`, `struct`, `trait`, `enum`, `function`, `method`, `field` nodes with byte ranges and UIDs per 03 §4.1.
 - Tests: golden node set for the fixture.
 - Done when: `cargo test -p tess-lang-rust` passes.
 - Do not: emit edges or layout.
