@@ -1,5 +1,7 @@
 //! The JSON-RPC envelope and the handshake payloads (`03 §9.4`).
 
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -101,18 +103,21 @@ pub fn decode(body: &[u8]) -> Result<Incoming, RpcError> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ClientInfo {
     pub name: String,
     pub version: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct WorkspaceFolder {
     pub name: String,
     pub uri: String,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(default)]
 pub struct ClientCapabilities {
     pub webview: bool,
@@ -121,6 +126,7 @@ pub struct ClientCapabilities {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct Limits {
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -131,6 +137,7 @@ pub struct Limits {
 
 /// `initialize` params (`03 §9.4`).
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct InitializeParams {
     pub protocol_version: u32,
@@ -140,7 +147,7 @@ pub struct InitializeParams {
     #[serde(default)]
     pub capabilities: ClientCapabilities,
     #[serde(default)]
-    pub settings: Value,
+    pub settings: BTreeMap<String, Value>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub limits: Option<Limits>,
     /// Socket token (`06 §8.1`); absent on stdio.
@@ -150,6 +157,7 @@ pub struct InitializeParams {
 
 /// `initialize` result (`03 §9.4`). Capabilities are feature flags; this build has none.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]
 pub struct InitializeResult {
     pub protocol_version: u32,
@@ -160,6 +168,7 @@ pub struct InitializeResult {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct CacheState {
     /// `"cold"`, `"warm"` or `"stale"`.
     pub state: String,
@@ -170,6 +179,7 @@ pub struct CacheState {
 /// `health` result. `memory` is in bytes, `uptime` in milliseconds, and
 /// `revision` is `None` before the first index.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct HealthResult {
     pub status: String,
     pub revision: Option<u64>,
@@ -179,4 +189,5 @@ pub struct HealthResult {
 
 /// `shutdown` result: an empty object, per `06 §10`.
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 pub struct ShutdownResult {}

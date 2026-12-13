@@ -67,5 +67,8 @@
     "@types/node": "^26.6.12",
     "@types/vscode": "^1.96.0",
     "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@tessera/protocol": "workspace:*"
   }
 }

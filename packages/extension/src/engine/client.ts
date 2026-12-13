@@ -1,52 +1,26 @@
 import type { Readable, Writable } from "node:stream";
 
-/** The only version this client speaks; the engine refuses anything else. */
-export const PROTOCOL_VERSION = 1 as const;
+import {
+  PROTOCOL_VERSION,
+  type HealthResult,
+  type InitializeParams,
+  type InitializeResult,
+  type ShutdownResult,
+} from "@tessera/protocol";
+
+export {
+  PROTOCOL_VERSION,
+  type HealthResult,
+  type InitializeParams,
+  type InitializeResult,
+  type ShutdownResult,
+} from "@tessera/protocol";
 
 /** Per-request timeout from `06 §8`; a request with no reply is cancelled locally. */
 export const DEFAULT_TIMEOUT_MS = 30_000;
 
 /** Matches `tess-protocol`'s cap so neither side accepts a larger frame. */
 const MAX_FRAME_BYTES = 64 * 1024 * 1024;
-
-export interface ClientInfo {
-  name: string;
-  version: string;
-}
-
-export interface WorkspaceFolder {
-  name: string;
-  uri: string;
-}
-
-/** `initialize` params, hand-written from `03 §9.4` until TASK-024 generates them. */
-export interface InitializeParams {
-  protocolVersion: typeof PROTOCOL_VERSION;
-  clientInfo: ClientInfo;
-  workspaceFolders: WorkspaceFolder[];
-  capabilities: { webview: boolean; lm: boolean; git: boolean };
-  settings: Record<string, unknown>;
-  auth?: string;
-}
-
-export interface InitializeResult {
-  protocolVersion: number;
-  engineVersion: string;
-  capabilities: string[];
-  languages: string[];
-  cache: { state: string; revision: number | null };
-}
-
-/** `memory` is in bytes, `uptime` in milliseconds, `revision` is null before the first index. */
-export interface HealthResult {
-  status: string;
-  revision: number | null;
-  memory: number;
-  uptime: number;
-}
-
-/** `shutdown` replies with an empty object. */
-export type ShutdownResult = Record<string, never>;
 
 /** The engine connection the client drives; a child process in production, a pair of streams in tests. */
 export interface Transport {

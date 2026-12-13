@@ -1,0 +1,223 @@
+{
+  "$defs": {
+    "CacheState": {
+      "properties": {
+        "revision": {
+          "description": "`None` before the first index.",
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "state": {
+          "description": "`\"cold\"`, `\"warm\"` or `\"stale\"`.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
+    "ClientCapabilities": {
+      "properties": {
+        "git": {
+          "default": false,
+          "type": "boolean"
+        },
+        "lm": {
+          "default": false,
+          "type": "boolean"
+        },
+        "webview": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "ClientInfo": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "HealthResult": {
+      "description": "`health` result. `memory` is in bytes, `uptime` in milliseconds, and\n`revision` is `None` before the first index.",
+      "properties": {
+        "memory": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "uptime": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "status",
+        "memory",
+        "uptime"
+      ],
+      "type": "object"
+    },
+    "InitializeParams": {
+      "description": "`initialize` params (`03 §9.4`).",
+      "properties": {
+        "auth": {
+          "description": "Socket token (`06 §8.1`); absent on stdio.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "capabilities": {
+          "$ref": "#/$defs/ClientCapabilities",
+          "default": {
+            "git": false,
+            "lm": false,
+            "webview": false
+          }
+        },
+        "clientInfo": {
+          "$ref": "#/$defs/ClientInfo"
+        },
+        "limits": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Limits"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "protocolVersion": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "settings": {
+          "additionalProperties": true,
+          "default": {},
+          "type": "object"
+        },
+        "workspaceFolders": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/WorkspaceFolder"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "clientInfo"
+      ],
+      "type": "object"
+    },
+    "InitializeResult": {
+      "description": "`initialize` result (`03 §9.4`). Capabilities are feature flags; this build has none.",
+      "properties": {
+        "cache": {
+          "$ref": "#/$defs/CacheState"
+        },
+        "capabilities": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "protocolVersion": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "protocolVersion",
+        "engineVersion",
+        "capabilities",
+        "languages",
+        "cache"
+      ],
+      "type": "object"
+    },
+    "Limits": {
+      "properties": {
+        "maxFileSizeKb": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "maxNodes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "type": "object"
+    },
+    "ShutdownResult": {
+      "description": "`shutdown` result: an empty object, per `06 §10`.",
+      "type": "object"
+    },
+    "WorkspaceFolder": {
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "uri": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "uri"
+      ],
+      "type": "object"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TesseraProtocol",
+  "x-protocol-version": 1
+}

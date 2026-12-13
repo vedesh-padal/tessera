@@ -34,6 +34,9 @@ jobs:
       - name: Clippy
         run: cargo clippy --workspace -- -D warnings
 
+      - name: Protocol codegen is current
+        run: node scripts/gen-protocol.mjs --check
+
       - name: Formatting
         run: cargo fmt --all -- --check
 
@@ -41,7 +44,7 @@ jobs:
         run: pnpm -r --if-present build
 
       - name: Test (pnpm)
-        run: pnpm -r --if-present test
+        run: pnpm test
 
       - name: Cross-references resolve
         run: node scripts/check-refs.mjs

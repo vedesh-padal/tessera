@@ -11,6 +11,16 @@ repository.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
+# Schema generation is a dev/CI concern; the shipped library does not depend on it.
+schemars = { workspace = true, optional = true }
+
+[features]
+schema = ["dep:schemars"]
+
+[[bin]]
+name = "protocol-schema"
+path = "src/bin/protocol_schema.rs"
+required-features = ["schema"]
 
 [lints]
 workspace = true

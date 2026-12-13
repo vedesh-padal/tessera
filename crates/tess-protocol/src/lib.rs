@@ -5,6 +5,8 @@
 pub mod error;
 pub mod framing;
 pub mod message;
+#[cfg(feature = "schema")]
+pub mod schema;
 
 pub use error::{code, RpcError};
 pub use framing::{read_frame, write_frame, FrameError, MAX_FRAME_BYTES};

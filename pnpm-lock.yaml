@@ -188,6 +188,10 @@ importers:
   packages/design: {}
 
   packages/extension:
+    dependencies:
+      '@tessera/protocol':
+        specifier: workspace:*
+        version: link:../protocol
     devDependencies:
       '@types/node':
         specifier: ^26.6.12
@@ -199,7 +203,11 @@ importers:
         specifier: ^5.9.3
         version: 5.9.3
 
-  packages/protocol: {}
+  packages/protocol:
+    devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
 
   packages/test-harness: {}
 

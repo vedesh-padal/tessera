@@ -2,5 +2,24 @@
   "name": "@tessera/protocol",
   "version": "0.0.0",
   "private": true,
-  "description": "Generated TypeScript bindings and zod schemas."
+  "description": "Generated TypeScript types for the engine protocol.",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schema.json"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
 }
