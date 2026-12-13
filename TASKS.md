@@ -87,12 +87,14 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49134523049>
 
 ### TASK-007 — Deterministic layout · TODO
-- Scope: `crates/tess-layout/**`
-- Spec: 04 §3, §4
-- Do: multilevel layout from containment; seeded; same input → same hash; persisted positions.
-- Tests: two runs produce identical hash; editing one node keeps ≥ 95% positions.
-- Done when: hash and stability tests pass.
-- Do not: add animation or camera code.
+- Blocked by: `TASK-027` (the layout tree comes from `contains` edges, 04 §3.1)
+- Scope: `crates/tess-layout/**`, `Cargo.toml`
+- Spec: 04 §3, §4.2–§4.5, §5
+- Deps: `rand_chacha` (ChaCha8) plus the workspace `blake3`. Nothing else.
+- Do: multilevel layout from the containment tree; forces per 04 §4.3–§4.5; seed = `blake3(workspaceFingerprint || canvasRootId || layoutVersion)`; fixed iteration counts; iteration in sorted order; `f64` accumulation rounded to 0.5 at the end; positions keyed by `NodeId`; a hash over positions quantized to 1 unit.
+- Tests: two runs produce the identical hash; editing one node keeps ≥ 95% of positions; the result does not depend on input order.
+- Done when: the hash and stability tests pass, and a repeat run is byte-identical.
+- Do not: animation, camera, scene payloads, persistence, or parallelism.
 
 ### TASK-008 — Scene payload + webview render · TODO
 - Scope: `packages/protocol/**`, `packages/webview/**`, `packages/design/**`
@@ -269,6 +271,15 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Tests: an ambiguous method, an external crate path and a macro-only call each produce one unresolved entry with the right reason.
 - Done when: the adapter reports every unbound reference it saw, and no wire is emitted for them.
 - Do not: build the Index UI or the "show unresolved" filter.
+
+### TASK-027 — Structural edges: contains and declares · TODO
+- Blocked by: `TASK-006`
+- Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `fixtures/rust-small/**`
+- Spec: 03 §3.1, §2.2; 04 §3.1
+- Do: add `Contains` and `Declares` to `EdgeKind`. Emit one `contains` edge per non-root node, parent → child, with the child's declaration range as evidence. Emit `declares` from each file or module to the declarations it directly contains. Both are `resolved`: they come from the adapter's own tree, not from inference.
+- Tests: every non-root node has exactly one incoming `contains`; every top-level declaration has a `declares` from its file or module; the golden gains both kinds.
+- Done when: the edge golden contains the structural edges and both invariants are asserted.
+- Do not: layout, scene, renderer, or containment derived from file paths alone.
 
 ---
 
