@@ -56,7 +56,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: `cargo test --workspace`, `cargo clippy --workspace -- -D warnings` and `pnpm -r build` all pass, CI is green, and no root doc still describes the repo as pre-code or buildless (`AGENTS.md` §Commands and status line, README status).
 - Do not: implement features; add dependencies the scaffold does not need; create a crate or package that 02 §7 does not list.
 
-### TASK-004 — Protocol framing + handshake · TODO
+### TASK-004 — Protocol framing + handshake · DONE
 - Scope: `crates/tess-protocol/**`, `crates/tess-daemon/**`, `packages/extension/**`
 - Spec: 06 §8, §9, §10; 03 §9.4 (`InitializeParams` / `InitializeResult`)
 - Do: LSP-style `Content-Length` framing over stdio; `stderr` carries logs, never protocol data. `initialize` → `initialized` → `health` → `shutdown` → `exit`, with the state machine refusing any request before `initialize`. The extension spawns `target/debug/tessera-engine`, wires stdin/stdout, and shows engine status (status bar item or output channel).

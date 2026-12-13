@@ -24,11 +24,11 @@ The workspace builds; the handshake is implemented on both sides. No graph metho
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
-- [x] `TASK-004` handshake: `Content-Length` framing + JSON-RPC envelope in `tess-protocol`; dispatcher in `tess-daemon`; `tessera-engine` binary; `EngineClient` + stdio spawn + status bar in `packages/extension`. 12 Rust tests, 3 TS tests.
+- [x] `TASK-004` handshake: `Content-Length` framing + JSON-RPC envelope in `tess-protocol`; dispatcher in `tess-daemon`; `tessera-engine` binary; `EngineClient` + stdio spawn + status bar in `packages/extension`. 12 Rust tests, 5 TS tests. CI green at `7fd857a` (run 49122013238); hardened with a 30 s request timeout, a spawn-error path, a 64 MB reply cap and a 10 s integration deadline.
 
 ## In progress
 
-- [ ] `TASK-004` CI green on push (local: 12 Rust tests, 3 TS tests, build, clippy, fmt, both doc checks pass).
+- [ ] Nothing. The edition-2021 ADR is due before `TASK-005` starts.
 
 ## Blocked
 
@@ -43,6 +43,8 @@ The workspace builds; the handshake is implemented on both sides. No graph metho
 - TypeScript is pinned to 5.9.3, not 7.x. Evaluate TS 7 before `TASK-008`, when `packages/webview` gives a second consumer to test the compiler change against.
 - The TS types for the handshake are hand-written (`client.ts`) and drift from `03 §9.4` by hand until `TASK-024` generates them. `protocolVersion` is the literal `1` on both sides; the engine refuses anything else with `-32006`.
 - Tests compile into `packages/extension/dist` (`shortcut:` marker in `tsconfig.json`); `.vscodeignore` must exclude them before packaging.
+- `EngineClient` times out a request at 30 s (`06 §8`) and rejects with `-32003` (Cancelled). 06 §8 requires the timeout but names no code; `-32003` is the closest in `06 §12`.
+- CI emits a Node 20 deprecation annotation: `checkout@v4`, `setup-node@v4` and `pnpm/action-setup@v4` are forced onto Node 24. Bump the action majors when convenient.
 
 ## Decisions
 
