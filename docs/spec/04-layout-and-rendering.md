@@ -659,13 +659,42 @@ The user sees a small “performance mode” badge; the setting can force a leve
 
 ## 14. Layout/render acceptance tests
 
-1. Same repo + settings → the **quantized** layout hash is identical on Linux, macOS and Windows, and every position agrees within `|Δ| ≤ 0.5` units (font-independent geometry).
-2. Editing one function moves only that node and its immediate dirty cluster; 95% of nodes keep exact positions.
-3. Adding a new file places it within 1.5× the median edge length of its nearest neighbor.
-4. Switching branches keeps unchanged nodes pinned.
-5. 50k visible nodes pan/zoom at the target frame time in `06 §15` (product acceptance: `07 §12.3` B10).
-6. Text remains legible at 50% and 300% canvas zoom.
-7. Dark/light/high-contrast screenshots pass visual regression.
-8. A dropped frame during layout never blocks input for > 100 ms.
-9. The ARIA mirror exposes the same visible nodes as the canvas.
-10. Export PNG/SVG matches the on-screen scene within a 1 px tolerance.
+### 14.1 Cross-platform determinism
+
+Same repo + settings → the **quantized** layout hash is identical on Linux, macOS and Windows, and every position agrees within `|Δ| ≤ 0.5` units (font-independent geometry).
+
+### 14.2 Incremental stability
+
+Editing one function moves only that node and its immediate dirty cluster; 95% of nodes keep exact positions.
+
+### 14.3 New-file placement
+
+Adding a new file places it within 1.5× the median edge length of its nearest neighbor.
+
+### 14.4 Branch switches
+
+Switching branches keeps unchanged nodes pinned.
+
+### 14.5 Frame budget at 50k nodes
+
+50k visible nodes pan/zoom at the target frame time in `06 §15` (product acceptance: `07 §12.3` B10).
+
+### 14.6 Text legibility
+
+Text remains legible at 50% and 300% canvas zoom.
+
+### 14.7 Theme screenshots
+
+Dark/light/high-contrast screenshots pass visual regression.
+
+### 14.8 Input never blocks on layout
+
+A dropped frame during layout never blocks input for > 100 ms.
+
+### 14.9 ARIA mirror parity
+
+The ARIA mirror exposes the same visible nodes as the canvas.
+
+### 14.10 Export fidelity
+
+Export PNG/SVG matches the on-screen scene within a 1 px tolerance.

@@ -232,6 +232,16 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§12.3 | Instrumentation |
 | §13 | Export |
 | §14 | Layout/render acceptance tests |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.1 | Cross-platform determinism |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.2 | Incremental stability |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.3 | New-file placement |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.4 | Branch switches |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.5 | Frame budget at 50k nodes |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.6 | Text legibility |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.7 | Theme screenshots |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.8 | Input never blocks on layout |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.9 | ARIA mirror parity |
+| &nbsp;&nbsp;&nbsp;&nbsp;§14.10 | Export fidelity |
 
 ## 05 — Semantic diff, AI overlays, agents, CLI and MCP
 
