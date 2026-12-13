@@ -31,3 +31,19 @@ Findings:
 - nit: `packages/webview/src/.gitkeep` remains.
 Plan delta: TASK-029 scope gains `crates/tess-layout`; the quench shortcut narrows to "bounds pass only".
 Verdict: fix first.
+
+## 2026-12-14 — run 2
+
+### Cycle 2 — builder's account (run 30)
+
+**In short**
+- It was asked to make the canvas readable: size leaves from their labels, wrap containers after the quench, and hide the empty `other.rs` card.
+- It did: the fixture is now 35 visible blocks in a 927×620 root, labels fit at the fitted camera, and the childless file is gone.
+- Dense containers still overlap (notably `Point` and `Mode`); the quench displacement and step-6 enlargement remain the next layout fix.
+
+Commits: `02a4d8a`
+Claimed: font-free leaf widths (7 px/char, 120–240) and 36 px heights; bottom-up container bounds (children bbox + 10 padding + 24 header, min 120×36); `PADDING` 10; childless file hidden in the scene with the TASK-027 shortcut; regenerated fixture and screenshots; add-node test pins leaves while containers wrap.
+Verified: 41 Rust + 6 extension + 5 design + 7 webview tests; clippy; fmt; protocol/tokens/scene/doc checks; fixture 35 nodes / 12 edges; screenshots 393–437 colors, 60–61% covered; bench 0.10 ms median / 0.40 ms p95 over 120 frames; CI 49147540925 green.
+Findings: the add-node stability test now distinguishes leaves from containers because container bounds legitimately move; the rename test grows to 21 leaves so one replacement stays above 95%. `external` keeps a gap for the hidden `other.rs` because layout still allocates its slot. Quench overlaps are recorded in STATE and the `shortcut:` comment.
+Plan delta: TASK-029 scope already included `crates/tess-layout`; no new dependencies.
+Verdict: done. Next: TASK-009.

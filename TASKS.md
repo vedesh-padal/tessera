@@ -115,7 +115,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: the three screenshots exist and are not a blank canvas; the bench prints a number; the built bundle has no absolute asset paths.
 - Done when: `scripts/screenshot.ts` produces the three images and `scripts/bench.ts` prints a number.
 - Do not: hover, trace, diff, AI, or a CI gate on frame rate.
-- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49146177807>
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49147540925>
 
 ### TASK-009 — Hover + selection · TODO
 - Scope: `packages/webview/**`
