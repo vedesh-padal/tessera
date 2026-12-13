@@ -403,7 +403,26 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 
 ## 08 — Appendix
 
-_No level-2 sections._
+| Section | Title |
+|---|---|
+| §A | Example scene payload |
+| §B | Example explain overlay (Markdown + frontmatter) |
+| §C | Example walkthrough overlay |
+| §D | Example diff payload (abridged) |
+| §E | Settings reference |
+| §F | Command reference |
+| §G | Map keybindings |
+| §H | Protocol examples |
+| &nbsp;&nbsp;&nbsp;&nbsp;§H.1 | Initialize |
+| &nbsp;&nbsp;&nbsp;&nbsp;§H.2 | Scene request |
+| &nbsp;&nbsp;&nbsp;&nbsp;§H.3 | Progress notification |
+| &nbsp;&nbsp;&nbsp;&nbsp;§H.4 | Delta notification |
+| &nbsp;&nbsp;&nbsp;&nbsp;§H.5 | Error |
+| §I | Glossary |
+| §J | Source notes and observed UI details |
+| §K | Dependency and license checklist |
+| §L | Reference fixtures for development |
+| §M | Naming and file conventions |
 
 ## 09 — Design system and visual language
 

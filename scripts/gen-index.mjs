@@ -16,9 +16,10 @@ const specDir = join(root, "docs", "spec");
 const target = join(specDir, "INDEX.md");
 
 const DOC_RE = /^(\d{2})-(.+)\.md$/;
-const HEADING_RE = /^(#{2,3}) (\d+(?:\.\d+)*)\.?\s+(.+?)\s*$/;
+// Numbered (`1`, `12.3`) or lettered appendix (`A`, `H.4`) headings.
+const HEADING_RE = /^(#{2,3}) (\d+(?:\.\d+)*|[A-Z](?:\.\d+)?)\.?\s+(.+?)\s*$/;
 
-/** @returns {{num: string, slug: string, title: string, sections: {num: string, title: string}[]}[]} */
+/** @returns {{num: string, slug: string, title: string, sections: {num: string, title: string, depth: number}[]}[]} */
 function readDocuments() {
   const docs = [];
   for (const name of readdirSync(specDir)) {
@@ -29,7 +30,13 @@ function readDocuments() {
     const firstLine = text.split("\n", 1)[0].replace(/^#\s*/, "");
     const title = firstLine.replace(new RegExp(`^${num}\\s*[—-]\\s*`), "").trim();
     const sections = [];
+    let inFence = false;
     for (const line of text.split("\n")) {
+      if (/^\s*```/.test(line)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence) continue;
       const heading = HEADING_RE.exec(line);
       if (!heading) continue;
       const depth = heading[1].length; // 2 = section, 3 = subsection
