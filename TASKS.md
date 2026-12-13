@@ -247,8 +247,8 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Done when: the note lists what is unreachable without invoking Maven, Gradle or `go`.
 - Do not: run a build tool.
 
-### TASK-023 — Design tokens: parity and completeness test · TODO
-- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/design/**`, `scripts/**`
+### TASK-023 — Design tokens: parity and completeness test · DONE
+- Scope: `crates/tess-core/**`, `crates/tess-protocol/**`, `packages/protocol/**`, `packages/design/**`, `scripts/**`
 - Spec: 09 §10, §3.2, §4.1
 - Do: add `NodeKind` to the generated schema so the design map is typed from one source; turn the 09 §3.2 table into `tokens.json` and generate `tokens.css` + `tokens.ts`; assert every token pair resolves to the same value in both outputs, that `nodeKindStyle` is exhaustive over `NodeKind`, and that no token uses a prefix other than `--tessera-*`.
 - Tests: a fixture token added to one output only fails; a missing `NodeKind` entry fails to compile; a `--ep-` token fails the lint.
