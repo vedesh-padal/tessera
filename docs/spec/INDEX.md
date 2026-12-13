@@ -378,14 +378,14 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | §10 | Work breakdown and dependencies |
 | §11 | Risks |
 | §12 | Acceptance criteria |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.0 | Where each item is verified |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.1 | Map and model |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.2 | Zoom, layout and spatial memory |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.3 | Inspection and trace |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.4 | Diff |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.5 | AI overlays |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.6 | Agents, CLI and MCP |
-| &nbsp;&nbsp;&nbsp;&nbsp;§12.7 | Platform and quality |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.1 | Where each item is verified |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.2 | Map and model |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.3 | Zoom, layout and spatial memory |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.4 | Inspection and trace |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.5 | Diff |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.6 | AI overlays |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.7 | Agents, CLI and MCP |
+| &nbsp;&nbsp;&nbsp;&nbsp;§12.8 | Platform and quality |
 | §13 | Definition of done for a feature |
 | §14 | Open decisions |
 | §15 | Post-v1 roadmap (not commitments) |

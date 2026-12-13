@@ -277,7 +277,7 @@ Critical path: adapters → graph → layout → renderer → diff → AI. Paral
 
 Each item is a test that must pass before release. IDs map to the parity contract in the README.
 
-### 12.0 Where each item is verified
+### 12.1 Where each item is verified
 
 A criterion without an automated home is **manual** and must be demonstrated at the milestone demo; it is never silently skipped.
 
@@ -294,7 +294,7 @@ A criterion without an automated home is **manual** and must be demonstrated at 
 
 Adding a criterion without a row here is a review finding.
 
-### 12.1 Map and model
+### 12.2 Map and model
 
 - [ ] A1. Open a Rust repo: crates, modules, files, structs, traits, enums, functions, methods, fields and variants appear with correct kinds.
 - [ ] A2. Open a TS/JS repo: packages, files, classes, interfaces, types, functions, methods, properties, enums, JSX components appear.
@@ -309,7 +309,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] A11. External packages appear as boundaries with versions; internals are not indexed.
 - [ ] A12. No AI-authored node/edge can appear in the base graph.
 
-### 12.2 Zoom, layout and spatial memory
+### 12.3 Zoom, layout and spatial memory
 
 - [ ] B1. Architecture/Package/Module/Code tabs switch LOD and preserve selection.
 - [ ] B2. Continuous zoom interpolates between bands without flicker.
@@ -322,7 +322,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] B9. Arrange map is undoable and animated (or instant with reduced motion).
 - [ ] B10. 50k visible nodes pan/zoom at the target frame time in `06 §15` on the reference laptop.
 
-### 12.3 Inspection and trace
+### 12.4 Inspection and trace
 
 - [ ] C1. Hover card shows name, kind, visibility, qualified name, signature; actions work.
 - [ ] C2. Selecting a node lights up incident edges and dims unrelated nodes in focus mode.
@@ -335,7 +335,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] C9. Isolate creates a new canvas with boundary stubs; parent canvas unchanged.
 - [ ] C10. Search finds symbols/files/packages with filters; `Enter` opens source.
 
-### 12.4 Diff
+### 12.5 Diff
 
 - [ ] D1. Working-tree diff shows added/removed/modified/moved nodes and edges.
 - [ ] D2. Commit and range diffs work; root commit handled.
@@ -348,7 +348,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] D9. Diff compute < 10 s p95 for 1,000 files.
 - [ ] D10. Agent session diff updates live and matches a cold diff.
 
-### 12.5 AI overlays
+### 12.6 AI overlays
 
 - [ ] E1. Explain overlay renders sections and claims with working citations.
 - [ ] E2. Every invalid citation is marked unanchored; no silent snapping.
@@ -361,7 +361,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] E9. Context pack truncation never exceeds the budget and follows priority.
 - [ ] E10. No source or secrets in logs or the diagnostics bundle.
 
-### 12.6 Agents, CLI and MCP
+### 12.7 Agents, CLI and MCP
 
 - [ ] F1. `tessera neighbors`/`blast-radius`/`query` match map data.
 - [ ] F2. MCP tools/resources/prompts work with Claude Code and Codex.
@@ -372,7 +372,7 @@ Adding a criterion without a row here is a review finding.
 - [ ] F7. `@tessera` chat returns citations that open the map.
 - [ ] F8. HTTP MCP requires a token and rejects non-local origins.
 
-### 12.7 Platform and quality
+### 12.8 Platform and quality
 
 - [ ] G1. Works on Windows/macOS/Linux, x64/arm64.
 - [ ] G2. Remote SSH/WSL/container works with the remote engine.

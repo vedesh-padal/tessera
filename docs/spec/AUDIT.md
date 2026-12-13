@@ -50,7 +50,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | R4 | converted | `TASKS.md` TASK-022 | Java/Go without build tools spike |
 | R5 | converted | `TASKS.md` TASK-019 | Incremental-layout stability spike |
 | I1 | applied | 03 §9.4, 06 §10.1, 08 §H | Type index is the single artifact; `08 §H` marked as fixture-only |
-| I2 | applied | 04 §12.1, 07 §12.2, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
+| I2 | applied | 04 §12.1, 07 §12.3, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
 | I3 | applied | 02 §10, §10.1 | Decisions ledger plus a rule that a settled decision cannot reappear as open |
 | I4 | applied | `scripts/gen-index.mjs`, `.github/workflows/docs.yml`, INDEX.md | Generator + `--check` in CI; the index cannot go stale silently |
 | I5 | applied | 09 §10, `TASKS.md` TASK-023 | Token parity + `nodeKindStyle` exhaustiveness + prefix lint are a task with failing fixtures |
@@ -60,7 +60,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | I9 | applied | 02 §6.3, §10, 07 §14, 04 §8.1 | The package + major appear once; every other mention is a reference |
 | I10 | applied | 08 §E, 03 §1.2 | `tessera.indexDependencies` deleted; v1 states that dependency internals are never indexed |
 | I11 | applied | 10 §10.1 (new), 03 §2.1 | Six-step checklist for adding a kind: model, design, visibility, adapter, fixture, index |
-| I12 | applied | 07 §12.0 (new) | Every acceptance group names its test home; anything without one is explicitly manual |
+| I12 | applied | 07 §12.1 (new) | Every acceptance group names its test home; anything without one is explicitly manual |
 | I13 | applied | 06 §15, 01 §3.3 | One composed first-run budget: 500 ms status, 4 s warm, 95 s cold at 1M LOC |
 
 ---
@@ -412,7 +412,7 @@ the test has no pass condition: two hashes either match or they do not.
 
 **Resolution:** split it into two assertions: (a) per-coordinate `|Δ| ≤ 0.5` across OSes, and
 (b) the hash is computed over positions quantized to 1 unit, so "identical hash" is meaningful.
-State that the hash is a **quantized** hash in `04 §4.2` and `07 §12.2`.
+State that the hash is a **quantized** hash in `04 §4.2` and `07 §12.3`.
 
 ---
 

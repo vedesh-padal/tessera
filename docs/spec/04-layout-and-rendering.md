@@ -663,7 +663,7 @@ The user sees a small “performance mode” badge; the setting can force a leve
 2. Editing one function moves only that node and its immediate dirty cluster; 95% of nodes keep exact positions.
 3. Adding a new file places it within 1.5× the median edge length of its nearest neighbor.
 4. Switching branches keeps unchanged nodes pinned.
-5. 50k visible nodes pan/zoom at the target frame time in `06 §15` (product acceptance: `07 §12.2` B10).
+5. 50k visible nodes pan/zoom at the target frame time in `06 §15` (product acceptance: `07 §12.3` B10).
 6. Text remains legible at 50% and 300% canvas zoom.
 7. Dark/light/high-contrast screenshots pass visual regression.
 8. A dropped frame during layout never blocks input for > 100 ms.
