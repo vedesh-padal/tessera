@@ -2,6 +2,8 @@
 
 /// A construct kind. Tests are flags on a callable, not a kind (`03 §2.1`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(rename_all = "snake_case"))]
 pub enum NodeKind {
     Workspace,
     Package,

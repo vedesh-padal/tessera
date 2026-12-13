@@ -9,6 +9,8 @@ use std::collections::BTreeMap;
 use schemars::schema_for;
 use serde_json::{Map, Value, json};
 
+use tess_core::NodeKind;
+
 use crate::{HealthResult, InitializeParams, InitializeResult, PROTOCOL_VERSION, ShutdownResult};
 
 /// The wrapper only exists to pull the payload types into one `$defs` map.
@@ -19,6 +21,8 @@ struct ProtocolSchema {
     initialize_result: InitializeResult,
     health_result: HealthResult,
     shutdown_result: ShutdownResult,
+    /// Pulls the shared vocabulary into `$defs` so `packages/protocol` owns it.
+    node_kind: NodeKind,
 }
 
 /// The root schema: draft, version marker, and one `$defs` entry per wire type.

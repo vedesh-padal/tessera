@@ -51,6 +51,8 @@ export interface Limits {
   maxNodes?: number | null;
 }
 
+export type NodeKind = "workspace" | "package" | "crate" | "directory" | "file" | "module" | "class" | "struct" | "interface" | "trait" | "enum" | "union" | "variant" | "type_alias" | "function" | "method" | "constructor" | "field" | "constant" | "static" | "macro" | "decorator" | "external_package";
+
 export interface ShutdownResult {}
 
 export interface WorkspaceFolder {

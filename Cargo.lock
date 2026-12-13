@@ -344,6 +344,7 @@ name = "tess-core"
 version = "0.0.0"
 dependencies = [
  "blake3",
+ "schemars",
 ]
 
 [[package]]
@@ -416,6 +417,7 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+ "tess-core",
 ]
 
 [[package]]

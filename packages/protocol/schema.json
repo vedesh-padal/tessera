@@ -197,6 +197,35 @@
       },
       "type": "object"
     },
+    "NodeKind": {
+      "description": "A construct kind. Tests are flags on a callable, not a kind (`03 §2.1`).",
+      "enum": [
+        "workspace",
+        "package",
+        "crate",
+        "directory",
+        "file",
+        "module",
+        "class",
+        "struct",
+        "interface",
+        "trait",
+        "enum",
+        "union",
+        "variant",
+        "type_alias",
+        "function",
+        "method",
+        "constructor",
+        "field",
+        "constant",
+        "static",
+        "macro",
+        "decorator",
+        "external_package"
+      ],
+      "type": "string"
+    },
     "ShutdownResult": {
       "description": "`shutdown` result: an empty object, per `06 §10`.",
       "type": "object"

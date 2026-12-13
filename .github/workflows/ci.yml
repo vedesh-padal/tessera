@@ -37,6 +37,9 @@ jobs:
       - name: Protocol codegen is current
         run: node scripts/gen-protocol.mjs --check
 
+      - name: Design tokens are current
+        run: node scripts/gen-tokens.mjs --check
+
       - name: Formatting
         run: cargo fmt --all -- --check
 
