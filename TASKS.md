@@ -108,7 +108,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-029 — Webview canvas: render, pan/zoom, screenshots · DONE
 - Blocked by: `TASK-008`
-- Scope: `packages/webview/**`, `packages/design/**`, `scripts/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `docs/design/screenshots/**`, `fixtures/scene-module.json`
+- Scope: `packages/webview/**`, `packages/design/**`, `crates/tess-layout/**`, `scripts/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `docs/design/screenshots/**`, `fixtures/scene-module.json`
 - Spec: 04 §7, §8; 09 §3, §5, §9
 - Deps: `vite`, `react`, `react-dom`, `pixi.js`, `@types/react`, `@types/react-dom` (webview); `playwright` (root, scripts only). Nothing else.
 - Do: Vite + React + PixiJS webview with `base: "./"`; consume `GraphScene`; render blocks, containers, wires and labels at Module LOD; pan and zoom; theme tokens with `data-theme` for light, dark and high contrast, and concrete fallbacks for every VS Code variable the webview reads. A committed `fixtures/scene-module.json`, generated from the engine, feeds a standalone harness page. `scripts/screenshot.ts` loads the built harness in Playwright at 1280×800, waits for a readiness signal, and writes `docs/design/screenshots/module-<theme>.png`. `scripts/bench.ts` measures frame time over N frames and prints it.
