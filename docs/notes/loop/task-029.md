@@ -61,3 +61,17 @@ Findings:
 - must-fix: siblings still overlap. `Point`'s `new`/`manhattan`/`area` collide, `Mode`'s `Safe`/`Fast` collide, and the `tests` container covers `private_helper`. 04 §4.6's displacement and step-6 enlargement are still missing, and container bounds are computed after collisions without re-resolving.
 Plan delta: none.
 Verdict: fix first.
+
+### Cycle 3 — builder's account (run 31)
+
+**In short**
+- It was asked to finish the quench instead of deferring the overlaps.
+- It did: Point, Mode and the tests/private_helper pair are now separated; both the synthetic graph and the fixture have no sibling overlaps.
+- The map is wider and more open, but every label is readable and no block covers another.
+
+Commits: `2bf6b63`
+Claimed: 04 §4.6 quench with four area-sorted displacement passes, 0.5 snapping and bottom-up bounds; step-6 spread and deterministic grid-pack fallback; no-overlap tests on the synthetic graph and the fixture; fixture and screenshots regenerated.
+Verified: 43 Rust + 6 extension + 5 design + 7 webview tests; clippy; fmt; protocol/tokens/scene/doc checks; fixture 35 nodes / 12 edges; screenshots 373–409 colors, 55% covered; bench 0.10 ms median / 0.30 ms p95 over 120 frames; CI 49148498642 green.
+Findings: the displacement pass alone oscillated between two obstacles, so the step-6 repeat spreads children and a two-round grid pack is the deterministic last resort. The add-node test still passes because pinned leaves are never moved. The only quench step still missing is the optional edge alignment.
+Plan delta: none; no new dependencies.
+Verdict: done. Next: TASK-009.
