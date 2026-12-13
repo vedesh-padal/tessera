@@ -1,0 +1,152 @@
+/*
+ * Harness-only values for every --vscode-* variable the webview reads.
+ *
+ * Outside VS Code there is no host theme, so the harness defines the whole set
+ * for each theme. `scripts/screenshot.ts` fails if any of them resolves empty.
+ */
+
+[data-theme="dark"] {
+  --vscode-editor-background: #1e1e1e;
+  --vscode-sideBar-background: #252526;
+  --vscode-editorWidget-background: #252526;
+  --vscode-panel-border: #3c3c3c;
+  --vscode-focusBorder: #007fd4;
+  --vscode-foreground: #cccccc;
+  --vscode-descriptionForeground: #9d9d9d;
+  --vscode-disabledForeground: #656565;
+  --vscode-button-foreground: #ffffff;
+  --vscode-button-background: #0e639c;
+  --vscode-editor-selectionBackground: #264f78;
+  --vscode-list-hoverBackground: #2a2d2e;
+  --vscode-list-activeSelectionBackground: #094771;
+  --vscode-testing-iconPassed: #3fb950;
+  --vscode-editorWarning-foreground: #d29922;
+  --vscode-errorForeground: #f85149;
+  --vscode-editorInfo-foreground: #58a6ff;
+  --vscode-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vscode-editor-font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="light"] {
+  --vscode-editor-background: #ffffff;
+  --vscode-sideBar-background: #f3f3f3;
+  --vscode-editorWidget-background: #f3f3f3;
+  --vscode-panel-border: #e5e5e5;
+  --vscode-focusBorder: #0090f1;
+  --vscode-foreground: #3b3b3b;
+  --vscode-descriptionForeground: #6f6f6f;
+  --vscode-disabledForeground: #bdbdbd;
+  --vscode-button-foreground: #ffffff;
+  --vscode-button-background: #005fb8;
+  --vscode-editor-selectionBackground: #add6ff;
+  --vscode-list-hoverBackground: #f2f2f2;
+  --vscode-list-activeSelectionBackground: #e8e8e8;
+  --vscode-testing-iconPassed: #1a7f37;
+  --vscode-editorWarning-foreground: #bf8803;
+  --vscode-errorForeground: #e51400;
+  --vscode-editorInfo-foreground: #006ab1;
+  --vscode-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vscode-editor-font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="hc"] {
+  --vscode-editor-background: #000000;
+  --vscode-sideBar-background: #000000;
+  --vscode-editorWidget-background: #000000;
+  --vscode-panel-border: #6fc3df;
+  --vscode-focusBorder: #f38518;
+  --vscode-foreground: #ffffff;
+  --vscode-descriptionForeground: #ffffff;
+  --vscode-disabledForeground: #a0a0a0;
+  --vscode-button-foreground: #000000;
+  --vscode-button-background: #f38518;
+  --vscode-editor-selectionBackground: #6fc3df;
+  --vscode-list-hoverBackground: #000000;
+  --vscode-list-activeSelectionBackground: #000000;
+  --vscode-testing-iconPassed: #00ff00;
+  --vscode-editorWarning-foreground: #ffff00;
+  --vscode-errorForeground: #ff0000;
+  --vscode-editorInfo-foreground: #00ffff;
+  --vscode-font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vscode-editor-font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--tessera-bg);
+  color: var(--tessera-fg);
+  font-family: var(--tessera-font-ui);
+  font-size: var(--tessera-fs-md);
+  overflow: hidden;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--tessera-space-3);
+  height: 40px;
+  padding: 0 var(--tessera-space-3);
+  background: var(--tessera-bg-elevated);
+  border-bottom: 1px solid var(--tessera-border);
+}
+
+.topbar__title {
+  font-weight: 600;
+  font-size: var(--tessera-fs-lg);
+}
+
+.topbar__pill {
+  padding: 2px var(--tessera-space-2);
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-pill);
+  color: var(--tessera-fg-muted);
+  font-size: var(--tessera-fs-xs);
+  font-weight: 600;
+}
+
+.topbar__meta {
+  color: var(--tessera-fg-muted);
+  font-size: var(--tessera-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.topbar__spacer {
+  flex: 1;
+}
+
+.topbar__hint {
+  color: var(--tessera-fg-muted);
+  font-size: var(--tessera-fs-xs);
+}
+
+.canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  cursor: grab;
+  user-select: none;
+}
+
+.canvas.is-panning {
+  cursor: grabbing;
+}
+
+.canvas canvas {
+  display: block;
+}

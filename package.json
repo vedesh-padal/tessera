@@ -1,6 +1,7 @@
 {
   "name": "tessera",
   "private": true,
+  "type": "module",
   "version": "0.0.0",
   "packageManager": "pnpm@12.29.0",
   "engines": {
@@ -9,6 +10,12 @@
   "scripts": {
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r build && pnpm -r test",
-    "check:docs": "node scripts/check-refs.mjs && node scripts/gen-index.mjs --check"
+    "check:docs": "node scripts/check-refs.mjs && node scripts/gen-index.mjs --check",
+    "check:scene": "node scripts/gen-scene-fixture.mjs --check",
+    "screenshot": "node scripts/screenshot.ts",
+    "bench": "node scripts/bench.ts"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
   }
 }

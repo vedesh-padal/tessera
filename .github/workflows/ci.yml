@@ -40,6 +40,9 @@ jobs:
       - name: Design tokens are current
         run: node scripts/gen-tokens.mjs --check
 
+      - name: Scene fixture is current
+        run: node scripts/gen-scene-fixture.mjs --check
+
       - name: Formatting
         run: cargo fmt --all -- --check
 
