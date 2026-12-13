@@ -40,7 +40,7 @@ interface CameraState {
 }
 ```
 
-- `zoom = 1` is the Module anchor; Architecture anchor ≈ 0.12; Package ≈ 0.4; Code ≈ 1.6.
+- Band boundaries and anchor scales are defined once in §6.2; no other document repeats them.
 - Positions and sizes are stored at 1/2-unit precision to keep exports stable and reduce cache size.
 - All hit testing and routing uses world coordinates; only the final transform is GPU-side.
 
@@ -310,16 +310,18 @@ For each revision:
 | Module | + class/struct/interface/trait/enum/type/module/function/method/field/variant | file frames with member chips; type frames | member-level calls/references; containment nesting | names, signatures, badges |
 | Code | same as Module + code lines for members | code cards with real lines; file frames | individual call sites with arrowheads at argument ranges | source text |
 
-### 6.2 Thresholds
+### 6.2 Thresholds and anchors
+
+This is the only normative statement of LOD thresholds and anchor scales in the specification.
 
 ```
-zoom < 0.25            -> architecture
-0.25 <= zoom < 0.55    -> package
-0.55 <= zoom < 1.10    -> module
-zoom >= 1.10           -> code
+zoom < 0.25            -> architecture   anchor 0.12
+0.25 <= zoom < 0.55    -> package        anchor 0.40
+0.55 <= zoom < 1.10    -> module         anchor 1.00
+zoom >= 1.10           -> code           anchor 1.60
 ```
 
-Hysteresis (0.02) prevents flicker at boundaries. The level is chosen per canvas, not per node, to keep the visual language coherent. A node may opt out (e.g., an external package never shows code).
+Hysteresis (0.02) prevents flicker at boundaries. The level is chosen per canvas, not per node, to keep the visual language coherent. A node may opt out (e.g., an external package never shows code). Tab clicks and `Ctrl/Cmd+1..4` animate to the band's anchor while preserving the selected node's screen position.
 
 ### 6.3 Interpolation
 
@@ -614,18 +616,15 @@ worker-src ${webview.cspSource} blob:;
 
 ### 12.1 Budgets
 
+User-facing performance targets and hard limits (activation, index, first scene, frame time, memory, idle CPU) are defined once in [06-vscode-protocol-nfr.md](06-vscode-protocol-nfr.md) §15. This table holds only renderer-internal budgets that §15 does not cover.
+
 | Metric | Budget |
 |---|---|
-| Initial scene build (10k nodes) | < 250 ms |
 | Scene patch per edit | < 50 ms |
-| Pan/zoom frame | < 16.6 ms (60 fps) at 50k visible nodes |
-| Hover hit test | < 2 ms |
 | Label layout | < 8 ms per frame, worker |
 | GPU memory | < 300 MB at 100k nodes |
 | JS heap (webview) | < 250 MB |
 | Draw calls | < 100 |
-| Idle CPU | < 1% |
-| Camera animation | 60 fps, no long frames > 20 ms |
 
 ### 12.2 Degradation ladder
 
@@ -664,7 +663,7 @@ The user sees a small “performance mode” badge; the setting can force a leve
 2. Editing one function moves only that node and its immediate dirty cluster; 95% of nodes keep exact positions.
 3. Adding a new file places it within 1.5× the median edge length of its nearest neighbor.
 4. Switching branches keeps unchanged nodes pinned.
-5. 50k visible nodes pan/zoom at ≥ 55 fps p95 on a 2020 laptop iGPU.
+5. 50k visible nodes pan/zoom at the target frame time in `06 §15` (product acceptance: `07 §12.2` B10).
 6. Text remains legible at 50% and 300% canvas zoom.
 7. Dark/light/high-contrast screenshots pass visual regression.
 8. A dropped frame during layout never blocks input for > 100 ms.

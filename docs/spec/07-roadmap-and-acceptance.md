@@ -48,7 +48,7 @@ Minimum viable team: 5 engineers (including one JVM/Go specialist) + 0.5 design 
 | Spike | Question | Exit criterion |
 |---|---|---|
 | S1: Parse + graph at scale | Can tree-sitter + resolution build a useful graph for 100k LOC in seconds? | ripgrep + a TS monorepo parsed; defs/refs/imports/calls extracted; index < 10 s per 100k LOC |
-| S2: Sidecar + webview | Can a Rust process stream a scene to a webview and render 50k nodes? | 50k nodes / 150k edges at ≥ 55 fps p95 pan/zoom; < 300 MB GPU |
+| S2: Sidecar + webview | Can a Rust process stream a scene to a webview and render 50k nodes? | 50k nodes / 150k edges at the `06 §15` frame target (16.6 ms p95); < 300 MB GPU |
 | S3: Stable layout | Can positions persist and updates stay local? | Edit one function; ≥ 95% nodes keep positions; layout hash deterministic |
 | S4: Semantic precision | How much does LSP/SCIP improve edge correctness? | Measured precision/recall on a fixture; decision on provider strategy |
 | S5: VS Code constraints | Do webview views/panels, terminal profiles, LM APIs work as assumed? | A throwaway extension opens a map, dispatches a terminal, calls `vscode.lm` |
@@ -87,7 +87,7 @@ Minimum viable team: 5 engineers (including one JVM/Go specialist) + 0.5 design 
 - 4 LOD levels render; Architecture → Code preserves selection.
 - Edit one file: incremental update < 250 ms; ≥ 95% positions unchanged.
 - Layout hash deterministic across two cold runs.
-- 50k visible nodes at 55 fps p95.
+- 50k visible nodes pan/zoom at the target frame time in `06 §15`.
 - Golden graph tests pass for all six languages.
 
 **Risks addressed:** parsing, JVM/Go resolution, storage, layout determinism, renderer scale.
@@ -303,7 +303,7 @@ Each item is a test that must pass before release. IDs map to the parity contrac
 - [ ] B7. Reopen workspace restores camera, canvases, filters, selection.
 - [ ] B8. Branch switch keeps unchanged nodes in place.
 - [ ] B9. Arrange map is undoable and animated (or instant with reduced motion).
-- [ ] B10. 50k visible nodes pan/zoom at ≥ 55 fps p95.
+- [ ] B10. 50k visible nodes pan/zoom at the target frame time in `06 §15` on the reference laptop.
 
 ### 12.3 Inspection and trace
 

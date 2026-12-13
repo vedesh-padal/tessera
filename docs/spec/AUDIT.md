@@ -8,6 +8,63 @@ verified against the file at the cited line; nothing is quoted from memory.
 
 ---
 
+## Changelog — TASK-002
+
+Every item ends as **applied**, **rejected** (with a reason) or **converted** (to a build task). Statuses are updated in the batch commit that changes them.
+
+| Item | Status | Where | One-line change |
+|---|---|---|---|
+| C1 | applied | 04 §6.2, 01 §5, 09 §5.3 | 04 §6.2 is the only LOD table (thresholds + anchors 0.12/0.40/1.00/1.60); 01 and 09 keep band names only; Module anchor 0.8 → 1.0 |
+| C2 | pending | — | — |
+| C3 | pending | — | — |
+| C4 | pending | — | — |
+| C5 | pending | — | — |
+| C6 | pending | — | — |
+| C7 | pending | — | — |
+| C8 | pending | — | — |
+| C9 | pending | — | — |
+| C10 | pending | — | — |
+| C11 | pending | — | — |
+| C12 | pending | — | — |
+| C13 | pending | — | — |
+| C14 | pending | — | — |
+| C15 | pending | — | — |
+| C16 | pending | — | — |
+| C17 | pending | — | — |
+| C18 | pending | — | — |
+| C19 | pending | — | — |
+| C20 | pending | — | — |
+| G1 | pending | — | — |
+| G2 | pending | — | — |
+| G3 | pending | — | — |
+| G4 | pending | — | — |
+| G5 | pending | — | — |
+| G6 | pending | — | — |
+| G7 | pending | — | — |
+| G8 | pending | — | — |
+| G9 | pending | — | — |
+| G10 | pending | — | — |
+| R1 | converted | `TASKS.md` TASK-018 | Renderer scale spike (was a risk, not a spec edit) |
+| R2 | converted | `TASKS.md` TASK-017, TASK-020 | Precision-at-scale and LSP/SCIP spikes |
+| R3 | converted | `TASKS.md` TASK-019 | Cross-OS layout determinism spike |
+| R4 | converted | `TASKS.md` TASK-022 | Java/Go without build tools spike |
+| R5 | converted | `TASKS.md` TASK-019 | Incremental-layout stability spike |
+| I1 | pending | — | — |
+| I2 | applied | 04 §12.1, 07 §12.2, 04 §14.5, 07 §3 S2 | One numeric home per family; the 55 fps outlier is gone, targets point at 06 §15 |
+| I3 | pending | — | — |
+| I4 | pending | — | — |
+| I5 | pending | — | — |
+| I6 | pending | — | — |
+| I7 | pending | — | — |
+| I8 | pending | — | — |
+| I9 | pending | — | — |
+| I10 | pending | — | — |
+| I11 | pending | — | — |
+| I12 | pending | — | — |
+| I13 | pending | — | — |
+
+---
+
 ## How to read this
 
 | Rank | Meaning |

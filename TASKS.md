@@ -186,7 +186,7 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Spec: 07 §3 S2; 04 §12
 - Audit: R1
 - Do: stream a synthetic 50k-node / 150k-edge scene through the real protocol into a webview on integrated graphics. Measure p95 pan/zoom frame rate and GPU memory.
-- Tests: the S2 exit criterion (≥ 55 fps p95, < 300 MB) as a failing benchmark first.
+- Tests: the S2 exit criterion (the `06 §15` frame target, < 300 MB) as a failing benchmark first.
 - Done when: `docs/notes/research/<date>-render-budget.md` reports the numbers and the pass/fail against 04 §12.
 - Do not: lower the budget to pass; the spec's kill/pivot criteria apply instead.
 

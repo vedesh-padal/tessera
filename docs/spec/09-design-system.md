@@ -344,9 +344,9 @@ Glyphs are drawn from a single sprite atlas for canvas performance. In DOM panel
 
 ### 5.3 LOD bands
 
-The design defines exactly what is visible at each level. Continuous zoom interpolates opacity and size; blocks do not abruptly pop.
+The design defines exactly what is visible at each level. Continuous zoom interpolates opacity and size; blocks do not abruptly pop. The band boundaries and anchor scales are defined once in [04-layout-and-rendering.md](04-layout-and-rendering.md) §6.2; the headings below only name the bands.
 
-**Architecture (zoom ≈ 0.08–0.35)**
+**Architecture**
 
 - Show: workspace roots, packages/build modules, top-level directories, external package boundaries.
 - Hide: files, types, members.
@@ -354,21 +354,21 @@ The design defines exactly what is visible at each level. Continuous zoom interp
 - Wires: bundled ribbons between packages, width by edge count; only `imports`/`depends_on`/`calls` aggregates.
 - Labels: package name only; counts on hover.
 
-**Package (zoom ≈ 0.3–0.75)**
+**Package**
 
 - Show: packages/modules, directories, files, external boundaries.
 - Block: header + a **file chip grid** (small chips with kind tint) or a density strip when > 24 files.
 - Wires: per-file imports/references, lightly bundled.
 - Labels: file names at ≥ 11 px effective.
 
-**Module (zoom ≈ 0.7–1.6)**
+**Module**
 
 - Show: files, top-level types, their members as **chips**, signatures.
 - Block: header + member chip rows; a type block expands into members when the camera centers on it.
 - Wires: calls/references/implements between types and members; internal file edges are shown.
 - Labels: type name + signature; member chips show name and kind glyph.
 
-**Code (zoom ≥ 1.6)**
+**Code**
 
 - Show: the selected declaration's **source lines** (configurable 0–12, default 6) rendered as a code surface with syntax coloring derived from the theme, plus member blocks.
 - Block: title + code lines; line numbers in the gutter; changed lines get a diff bar.

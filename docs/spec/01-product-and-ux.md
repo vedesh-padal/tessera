@@ -271,16 +271,18 @@ Top-left of the canvas, above blocks: `crates / core / flags /`. Clicking a segm
 
 Zoom is expressed as a continuous scale with four named bands. The tabs are presets, not separate views. A user can zoom continuously and the representation interpolates.
 
-| Band | Scale (relative) | What is visible | Container treatment | Edge treatment |
-|---|---|---|---|---|
-| **Architecture** | 0.05–0.25 | Workspace, packages/crates, top-level directories, external deps | Large labeled frames; internal contents as density strips | Aggregated package→package ribbons with counts |
-| **Package** | 0.25–0.55 | Files, top-level modules, external imports | Directory/file frames; file cards with loc/heat strips | File-level imports + aggregated calls |
-| **Module** | 0.55–1.1 | Types, traits/interfaces, enums, top-level functions, fields | File frames; member chips inside types | Calls/references between members; containment via nesting |
-| **Code** | 1.1–3.0 | Individual members with real source lines; variants; fields | File frames; code cards | Individual call sites; evidence affordances |
+| Band | What is visible | Container treatment | Edge treatment |
+|---|---|---|---|
+| **Architecture** | Workspace, packages/crates, top-level directories, external deps | Large labeled frames; internal contents as density strips | Aggregated package→package ribbons with counts |
+| **Package** | Files, top-level modules, external imports | Directory/file frames; file cards with loc/heat strips | File-level imports + aggregated calls |
+| **Module** | Types, traits/interfaces, enums, top-level functions, fields | File frames; member chips inside types | Calls/references between members; containment via nesting |
+| **Code** | Individual members with real source lines; variants; fields | File frames; code cards | Individual call sites; evidence affordances |
+
+Band boundaries and anchor scales are defined once in [04-layout-and-rendering.md](04-layout-and-rendering.md) §6.2.
 
 Details:
 
-- The active tab is determined by the band containing the current scale. Clicking a tab animates to the band’s anchor scale (Architecture 0.12, Package 0.4, Module 0.8, Code 1.6) while preserving the selected node’s screen position.
+- The active tab is determined by the band containing the current scale. Clicking a tab animates to the band’s anchor scale while preserving the selected node’s screen position.
 - A **detail lock** toggle (“Stay at this level”) prevents accidental LOD changes while panning; zoom still works but clamps the band.
 - At every band, selecting a container can “enter” it: camera fits its children and the breadcrumb deepens. `Esc` goes up one container.
 - LOD is computed in the sidecar, not by hiding DOM nodes. The webview receives a scene for the current band and camera.
