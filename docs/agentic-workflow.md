@@ -79,6 +79,8 @@ Rules that prevent the usual failures:
 
 ## Running the loop unattended
 
+The procedure lives in `.opencode/skills/run-build-loop/SKILL.md`; this section is the why.
+
 Use when asked to run the builder for N cycles without relaying.
 
 **Log.** One file per task: `docs/notes/loop/task-<id>.md`. Append a `## <date> — run <n>` section per loop, and a `### Cycle <n>` block per cycle. The task is the unit of retrieval; the date is metadata, so a rerun appends instead of creating a second file. If the turn dies mid-loop, the log already on disk is the record.

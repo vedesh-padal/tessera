@@ -96,6 +96,7 @@ Read `AGENTS.md`, `STATE.md`, and the task. Then load the skill for the work:
 | Any UI change | `design-qa` |
 | A language adapter | `language-adapter` |
 | External facts or a risk spike | `research` |
+| Run the builder for N cycles | `run-build-loop` |
 | Before a milestone tag | `release-check` |
 
 `docs/prompts/` holds the same briefs in plain markdown for harnesses without skills. `docs/agentic-workflow.md` explains the loop in one page.
