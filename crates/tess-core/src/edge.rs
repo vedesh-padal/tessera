@@ -45,8 +45,9 @@ impl Confidence {
     }
 
     /// The weaker of two tiers; used when one edge aggregates several sites.
+    /// The enum is ordered strongest first, so the weaker tier is the larger.
     pub fn weaker(self, other: Self) -> Self {
-        if self <= other { self } else { other }
+        if self >= other { self } else { other }
     }
 }
 
@@ -83,4 +84,25 @@ pub struct CodeEdge {
     pub confidence: Confidence,
     pub evidence: ByteRange,
     pub count: usize,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn weaker_keeps_the_lowest_tier() {
+        assert_eq!(
+            Confidence::Exact.weaker(Confidence::Heuristic),
+            Confidence::Heuristic
+        );
+        assert_eq!(
+            Confidence::Resolved.weaker(Confidence::Syntactic),
+            Confidence::Syntactic
+        );
+        assert_eq!(
+            Confidence::Syntactic.weaker(Confidence::Syntactic),
+            Confidence::Syntactic
+        );
+    }
 }
