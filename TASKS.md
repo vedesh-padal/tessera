@@ -66,7 +66,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the integration test initializes, calls `health`, shuts down; the TS client test passes; the extension shows engine status; CI is green.
 - Do not: add graph methods; build codegen; hand-write more than the envelope plus the four handshake types on the TS side. `protocolVersion` is the literal `1` on both sides and the engine refuses a mismatch — `TASK-024` replaces the hand-written TS types before `TASK-005`.
 
-### TASK-005 — Rust fixture + node extraction · TODO
+### TASK-005 — Rust fixture + node extraction · DONE
 - Blocked by: `TASK-024` (generated protocol types before graph methods)
 - Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`, `crates/tess-core/**`
 - Spec: 03 §2, §4, §5.1
@@ -75,6 +75,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: golden node set for the fixture.
 - Done when: `cargo test -p tess-lang-rust` passes.
 - Do not: emit edges or layout.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49130155438>
 
 ### TASK-006 — Rust edges · TODO
 - Scope: `crates/tess-lang-rust/**`, `crates/tess-graph/src/edge.rs`
