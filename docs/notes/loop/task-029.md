@@ -47,3 +47,17 @@ Verified: 41 Rust + 6 extension + 5 design + 7 webview tests; clippy; fmt; proto
 Findings: the add-node stability test now distinguishes leaves from containers because container bounds legitimately move; the rename test grows to 21 leaves so one replacement stays above 95%. `external` keeps a gap for the hidden `other.rs` because layout still allocates its slot. Quench overlaps are recorded in STATE and the `shortcut:` comment.
 Plan delta: TASK-029 scope already included `crates/tess-layout`; no new dependencies.
 Verdict: done. Next: TASK-009.
+
+### Cycle 2 — review (run 30)
+
+**In short**
+- The map now fills the canvas and the labels fit; the sizing fix worked.
+- But boxes still sit on top of each other — Point's methods, Mode's chips, and the tests container over private_helper.
+- Next: finish the quench so overlaps are resolved, not just bounded.
+
+Commits: `02a4d8a`, `2899788`
+Verified: 41 tests; extent 927.5×620, down from 2158×1478; three 1280×800 PNGs regenerated with distinct hashes; labels fit; childless files hidden; CI 49147540925 green.
+Findings:
+- must-fix: siblings still overlap. `Point`'s `new`/`manhattan`/`area` collide, `Mode`'s `Safe`/`Fast` collide, and the `tests` container covers `private_helper`. 04 §4.6's displacement and step-6 enlargement are still missing, and container bounds are computed after collisions without re-resolving.
+Plan delta: none.
+Verdict: fix first.
