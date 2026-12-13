@@ -13,3 +13,11 @@ Findings:
 - note: my brief said a unique local binding could be `exact`. 03 §3.3 reserves `exact` for LSP/SCIP; the agent was right and the brief was wrong.
 Plan delta: TASK-006 `Do` gains `re_exports` and the confidence ceiling; TASK-026 added.
 Verdict: one must-fix. Next brief: invert `weaker` with a test, drop the lockfile, flip TASK-006.
+
+### Cycle 2 — run 22
+Commits: `021960e`, `070eec8`
+Claimed: `weaker` returns the larger variant with a test; lockfile dropped; TASK-006 flipped.
+Verified: 25 tests pass; `weaker_keeps_the_lowest_tier` pins Exact/Heuristic and Resolved/Syntactic; CI 49134666927 green; task DONE with the run link; `fixtures/rust-small/Cargo.lock` gone.
+Findings: none must-fix. Nit: `fixtures/rust-small/target/` sits on disk from `cargo check`; gitignored, no action.
+Plan delta: TASK-025 rescoped to `tess-core` and the golden columns it needs.
+Verdict: closed. Next brief: TASK-025.

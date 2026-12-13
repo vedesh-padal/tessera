@@ -253,12 +253,12 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 
 ### TASK-025 — Rust adapter: remaining declaration kinds · TODO
 - Blocked by: `TASK-005`
-- Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`
-- Spec: 03 §5.1
-- Do: the rows TASK-005 did not cover: `union`, `type_alias`, `constant`, `static`, `macro`; `#[path]` module resolution; visibility mapping (`pub`, `pub(crate)`, `pub(super)`, `pub(in path)`); `#[test]` and `#[cfg(test)]` → `flags.isTest`.
-- Tests: extend the fixture and the golden with one of each; a `#[path]` module; a `#[test]` function flagged.
+- Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `crates/tess-core/**`
+- Spec: 03 §2.2, §2.3, §5.1
+- Do: the rows TASK-005 did not cover: `union`, `type_alias`, `constant`, `static`, `macro`; `#[path]` module resolution; visibility (`pub`, `pub(crate)`, `pub(super)`, `pub(in path)`) on every declaration; `#[test]` and `#[cfg(test)]` → `flags.isTest`. Add `Visibility` and `NodeFlags` to `CodeNode` per 03 §2.2–§2.3.
+- Tests: extend the fixture and the golden with one of each; a `#[path]` module; a `#[test]` function flagged; a private and a `pub(crate)` declaration with distinct visibility. The golden gains `visibility` and `isTest` columns, or the mapping is untested.
 - Done when: the golden covers every row of 03 §5.1's declaration table.
-- Do not: emit edges or calls; `TASK-006` owns those.
+- Do not: emit edges; `TASK-006` owns those.
 
 ### TASK-026 — Unresolved reference diagnostics · TODO
 - Blocked by: `TASK-006`
