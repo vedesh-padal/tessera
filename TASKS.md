@@ -106,7 +106,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: `layout/scene` returns a valid scene for the fixture and the generated TypeScript compiles.
 - Do not: webview, rendering, screenshots, or performance benchmarks.
 
-### TASK-029 — Webview canvas: render, pan/zoom, screenshots · TODO
+### TASK-029 — Webview canvas: render, pan/zoom, screenshots · DONE
 - Blocked by: `TASK-008`
 - Scope: `packages/webview/**`, `packages/design/**`, `scripts/**`, `package.json`, `pnpm-lock.yaml`, `.github/workflows/ci.yml`, `docs/design/screenshots/**`, `fixtures/scene-module.json`
 - Spec: 04 §7, §8; 09 §3, §5, §9
@@ -115,6 +115,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: the three screenshots exist and are not a blank canvas; the bench prints a number; the built bundle has no absolute asset paths.
 - Done when: `scripts/screenshot.ts` produces the three images and `scripts/bench.ts` prints a number.
 - Do not: hover, trace, diff, AI, or a CI gate on frame rate.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49146177807>
 
 ### TASK-009 — Hover + selection · TODO
 - Scope: `packages/webview/**`
