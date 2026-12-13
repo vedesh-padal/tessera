@@ -33,6 +33,7 @@ Tessera stands on the shoulders of open-source work, including:
 - [rust-analyzer](https://rust-analyzer.github.io/), [gopls](https://go.dev/gopls), [Eclipse JDT LS](https://github.com/eclipse-jdtls/eclipse.jdt.ls), [pyright](https://github.com/microsoft/pyright), and the TypeScript language server;
 - [SCIP](https://github.com/sourcegraph/scip) for code intelligence indexing;
 - [PixiJS](https://pixijs.com/) for the WebGL renderer;
+- [Ponytail](https://github.com/DietrichGebert/ponytail) (MIT) for the reuse ladder and the "lazy about the solution, never about the change" framing in `.opencode/skills/implement-task` — ideas only, no files copied;
 - the [VS Code extension API](https://code.visualstudio.com/api);
 - the Rust, TypeScript, and Node open-source ecosystems.
 

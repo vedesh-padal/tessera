@@ -56,6 +56,7 @@ Toolchain: Node 26 (`.nvmrc`, root `engines.node`), pnpm 12.29.0 (root `packageM
 10. **Validate every path** against workspace roots; reject traversal and symlink escapes.
 11. **Keep `STATE.md` current** at the end of every loop.
 12. **If ambiguous, ask one question** instead of guessing.
+13. **Mark a deliberate shortcut** with `shortcut: <the limit>, <when to upgrade>`. It is collected before release, not forgotten.
 
 ## Ground-truth invariant
 

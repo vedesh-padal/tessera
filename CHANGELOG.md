@@ -23,6 +23,7 @@ All notable changes to this project will be documented here. The format follows 
 - `implement-task` rewritten around test-first vertical slices: an agreed seam, spec-shaped tests, and named anti-patterns (tautological, implementation-coupled, mock drift).
 - `review-diff` split into three independent axes — Spec, Standards, Safety — so one axis's findings cannot suppress another.
 - `AGENTS.md` pruned to pointers and triggers; the workflow is now a single skill table.
+- `implement-task` gains the reuse ladder (smallest complete change) and a Tessera guard: lazy never means dropping evidence, confidence, or a spec requirement. Deliberate shortcuts are marked `shortcut: <limit>, <when>` and collected at release.
 
 ### Security
 

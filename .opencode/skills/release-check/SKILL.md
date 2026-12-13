@@ -22,6 +22,7 @@ Use before tagging a milestone or publishing a pre-release.
 - [ ] Keyboard-only journey and screen-reader mirror pass.
 - [ ] Security: CSP, path traversal, prompt injection, supply chain, secret redaction.
 - [ ] No P0/P1 bugs open; P2 triaged.
+- [ ] Every `shortcut:` comment is still justified, or its upgrade has landed (`grep -rn "shortcut:" crates packages`).
 - [ ] Docs cover every command/setting and the derived-vs-AI model.
 - [ ] Marketplace assets and third-party notices are current.
 - [ ] No copied etchpad assets or branding.
