@@ -10,6 +10,7 @@ The workspace builds; the engine parses the fixture, lays it out and serves a 36
 
 ## Done
 
+- [x] `TASK-008` scene payload: `SceneRequest`/`GraphScene` generated, Module-LOD scene with Bézier wires, viewport filtering, `layout/scene` in the daemon, `-32602` for an unknown canvas or level. CI green at `bdd8fe1` (run 49143365337).
 - [x] `TASK-023` design tokens: `tokens.json` generates `tokens.css` and `tokens.ts`; `nodeKindStyle` is a `Record<NodeKind, KindStyle>` typed from the generated schema; parity, prefix and compile-failure tests in CI. CI green at `a9704cf` (run 49142672049).
 - [x] `TASK-027` structural edges: `contains` (one per non-root node) and `declares` (file/module → declaration), both `resolved`; 36-node / 69-edge golden. CI green at `179c2bf` (run 49139910324).
 - [x] Product name chosen: **Tessera**.

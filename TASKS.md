@@ -97,10 +97,10 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: animation, camera, scene payloads, persistence, or parallelism.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49141136146>
 
-### TASK-008 — Scene payload and `layout/scene` · TODO
+### TASK-008 — Scene payload and `layout/scene` · DONE
 - Blocked by: `TASK-007`, `TASK-023`
-- Scope: `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-daemon/**`, `packages/protocol/**`
-- Spec: 04 §6, §7; 03 §9.2
+- Scope: `crates/tess-core/**`, `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-daemon/**`, `packages/protocol/**`
+- Spec: 04 §6, §7; 03 §9.2, §9.4
 - Do: add `SceneRequest` and `GraphScene` to the schema and regenerate; build a scene from the graph and the layout at Module LOD (blocks, containers, wires, labels, bounds); expose `layout/scene` in the daemon; return the scene for the fixture.
 - Tests: the fixture produces the expected node and edge counts and levels; a viewport request returns only intersecting blocks; an unknown canvas is an error.
 - Done when: `layout/scene` returns a valid scene for the fixture and the generated TypeScript compiles.
