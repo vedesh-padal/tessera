@@ -36,7 +36,7 @@ Why fresh sessions: the agent that wrote the code shares its assumptions. A new 
 | `TASKS.md` | The backlog. Each task has scope, spec refs, tests, done-when, exclusions. | Human + agent |
 | `docs/spec/` | The contract for behavior. Read-only unless the task says "spec change". | Human-approved only |
 | `docs/adr/` | Decisions that are expensive to reverse. | Agent, with approval |
-| `.opencode/skills/` | Reusable procedures: audit, implement, review, design QA, language adapter, release. | Human |
+| `.opencode/skills/` | Reusable procedures: audit, spec change, implement, review, design QA, language adapter, research, release. | Human |
 
 `AGENTS.md` is the only file that must be in context every time. Everything else is loaded by need, which is why the spec has an [INDEX](spec/INDEX.md).
 
@@ -45,20 +45,24 @@ Why fresh sessions: the agent that wrote the code shares its assumptions. A new 
 1. **Pick** a `TODO` task. Mark it `DOING` in `TASKS.md`.
 2. **Brief** the agent with the task id and the spec sections it names. Do not paste the whole spec.
 3. **Implement** using the `implement-task` skill. The agent:
-   - writes or updates the failing test first;
+   - names the seam under test in one line before writing anything;
+   - works one vertical slice at a time — one failing test, then the smallest change;
    - changes only files in `Scope`;
    - runs build + tests + lint;
    - updates `STATE.md`;
    - commits `TASK-<id>: <summary>`.
-4. **Review** in a fresh session using `review-diff` (or `docs/prompts/review.md`). It must output `APPROVE` or numbered must-fix items with `file:line`.
+4. **Review** in a fresh session using `review-diff` (or `docs/prompts/review.md`). Three axes, separately: **Spec** (did it do the task), **Standards** (does it follow the repo), **Safety** (invariant, security, lifecycle, design). It must output `APPROVE` or numbered must-fix items with `file:line`.
 5. **Repair** small findings yourself or in a new task-scoped session. Do not let the review turn into an unbounded second implementation.
 6. **Merge**, mark the task `DONE`, and pick the next one.
 
 Rules that prevent the usual failures:
 
+- A test that recomputes the expected value the way the code does proves nothing. Expected values come from a fixture, a worked example, or the spec.
+- A test at an unconfirmed seam is a test of your own invention. Name the seam first.
 - The agent may **not** edit `docs/spec/` to make a task easier. That is a spec-change task, reviewed separately.
 - The agent may **not** add dependencies or change architecture without an ADR.
 - The agent may **not** "fix" unrelated failing tests. It reports them.
+- A skipped test is a failed review, not a nit.
 - UI tasks are not done without light/dark/high-contrast screenshots and a keyboard path.
 
 ## Session shapes
@@ -68,7 +72,8 @@ Rules that prevent the usual failures:
 | **Audit** (once) | all of `docs/spec/` | `docs/spec/AUDIT.md`, ranked P0/P1/P2 |
 | **Apply audit** | approved items only | spec edits + changelog + ADRs |
 | **Implement** | `AGENTS.md`, `STATE.md`, one task, named spec sections | one commit, green tests |
-| **Review** | the diff, the task, the same spec sections | `APPROVE` or must-fix list |
+| **Review** | the diff, the task, the same spec sections | `APPROVE` or must-fix list, per axis |
+| **Research** | one question, primary sources | `docs/notes/research/<date>-<slug>.md` |
 | **Design QA** | 09 + the UX section + screenshots | pass/fail with evidence |
 | **Release** | 07 §12, 06 §15–§23, 09 §9 | gate report |
 
@@ -105,6 +110,21 @@ Commit as "spec: apply audit items <ids>". Do not touch code.
 ```
 
 Then implementation starts with `TASK-003` (scaffold), one task per session.
+
+## When to use a subagent
+
+Three tests, all required: **independent** (no shared state with the current work), **context-heavy** (it would flood the main session), **returns an artifact** (a note, a test, a verdict). Size is not a reason; parallelism alone is not a reason.
+
+| Work | Subagent? |
+|---|---|
+| Apply a batch of spec edits | **No.** Serial decisions, one vocabulary, one author |
+| Review a commit | **Yes.** Spec and Standards in separate contexts, so neither biases the other |
+| A risk spike (R1–R5) | **Yes.** Isolated proof with a falsifying test |
+| External research | **Yes**, in the background |
+| Two language adapters | **Yes**, once the adapter trait is frozen |
+| Two halves of one task | **No.** Violates one-task-per-commit |
+
+If a subagent needs today's decisions to start, it needs a pointer, not a fresh context. Write the decision into `STATE.md` first.
 
 ## Can an agent run for a day and finish it?
 

@@ -10,6 +10,7 @@ All notable changes to this project will be documented here. The format follows 
 - Java (Maven/Gradle) and Go (modules/workspaces) as first-class v1 language adapters.
 - Design system: tokens, color semantics, canvas grammar, components, motion, accessibility, design QA.
 - Agent build playbook: workspace layout, context strategy, prompts, one-day plan, guardrails.
+- `research` skill and `docs/notes/research/` for cited findings on external facts and risk spikes.
 - Root operating files: `AGENTS.md`, `STATE.md`, `TASKS.md`, `CLAUDE.md`.
 - Project skills for spec audit, implementation, review, design QA, language adapters, release checks, and spec changes.
 - One-page agentic workflow with the task loop and a T3 Code kickoff prompt (`docs/agentic-workflow.md`).
@@ -19,6 +20,9 @@ All notable changes to this project will be documented here. The format follows 
 
 - Technical prefixes renamed to Tessera (`tessera.*`, `.tessera/`, `tess-*`, `@tessera/*`, `TESSERA_*`).
 - Roadmap expanded to 42 weeks for the six-language launch set.
+- `implement-task` rewritten around test-first vertical slices: an agreed seam, spec-shaped tests, and named anti-patterns (tautological, implementation-coupled, mock drift).
+- `review-diff` split into three independent axes — Spec, Standards, Safety — so one axis's findings cannot suppress another.
+- `AGENTS.md` pruned to pointers and triggers; the workflow is now a single skill table.
 
 ### Security
 

@@ -12,14 +12,12 @@ Current status: **specification (pre-code)**. The repo contains the spec, design
 
 | Path | What |
 |---|---|
-| `docs/spec/` | The build specification. **Read-only unless a task explicitly says “spec change.”** |
-| `docs/spec/INDEX.md` | Topic → document/section lookup |
-| `docs/spec/09-design-system.md` | Design language, tokens, canvas grammar, components, QA |
-| `docs/spec/10-agent-build-playbook.md` | How to run the build with an agent |
+| `docs/spec/` | The build specification. **Read-only unless a task explicitly says “spec change.”** Use `INDEX.md` to load slices; `09` is the design system, `10` is the agent playbook. |
+| `docs/agentic-workflow.md` | The loop in one page: task → implement → review |
 | `docs/adr/` | Architecture decision records |
-| `docs/prompts/` | Reusable task briefs (audit, implement, review, spec change) |
+| `docs/prompts/` | Reusable task briefs, for harnesses without skills |
 | `docs/design/` | Design pointers and assets |
-| `docs/notes/` | Working notes and migration records |
+| `docs/notes/` | Working notes; `research/` holds cited research notes |
 | `assets/brand/` | Original Tessera mark and usage notes |
 | `.opencode/skills/` | Project skills (OpenCode/T3 Code discovers these) |
 | `TASKS.md` | Backlog with acceptance criteria |
@@ -85,22 +83,27 @@ Use `docs/spec/INDEX.md` to load only the sections a task needs.
 
 ## Workflow
 
-Start with [docs/agentic-workflow.md](docs/agentic-workflow.md) for the one-page loop.
+Read `AGENTS.md`, `STATE.md`, and the task. Then load the skill for the work:
 
-1. Read `AGENTS.md`, `STATE.md`, and the task.
-2. If the task is `TASK-001` (spec audit), load the `spec-audit` skill.
-3. For implementation, load the `implement-task` skill.
-4. After a commit, run a fresh-session review with the `review-diff` skill (or `docs/prompts/review.md`).
-5. For UI work, run the `design-qa` skill and attach light/dark/HC screenshots.
-6. For language work, load `language-adapter`.
-7. Before a milestone, load `release-check`.
+| Work | Skill |
+|---|---|
+| Spec audit (`TASK-001`) | `spec-audit` |
+| Apply an audit, or change the spec | `spec-change` |
+| Implement a task | `implement-task` |
+| Review a commit | `review-diff` |
+| Any UI change | `design-qa` |
+| A language adapter | `language-adapter` |
+| External facts or a risk spike | `research` |
+| Before a milestone tag | `release-check` |
+
+`docs/prompts/` holds the same briefs in plain markdown for harnesses without skills. `docs/agentic-workflow.md` explains the loop in one page.
 
 ## Definition of done
 
 A task is done only when:
 
 1. The task's `Done when` is satisfied.
-2. Tests cover the happy path and at least one failure (or a golden/screenshot for UI).
+2. Tests read like a specification, sit at an agreed seam, and cover the happy path plus at least one failure — or a golden fixture, or a screenshot for UI. No tautological test, no skipped test.
 3. `cargo clippy` / `pnpm lint` pass.
 4. Public types are updated in `packages/protocol/` if changed.
 5. `STATE.md` is updated.

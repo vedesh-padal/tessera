@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M0 — specification intake complete; ready for spec audit.**
+**M0 — spec audit complete; ready to apply it.**
 
-No product code exists yet. The repository is docs-only; the first commit is being prepared.
+No product code exists yet. The repository is docs-only.
 
 ## Done
 
@@ -18,12 +18,13 @@ No product code exists yet. The repository is docs-only; the first commit is bei
 - [x] Root operating files: `AGENTS.md`, `STATE.md`, `TASKS.md`.
 - [x] Project skills under `.opencode/skills/`.
 - [x] Attribution policy in `CREDITS.md`.
+- [x] First commit: spec, design system, agent workflow.
+- [x] Spec audit (`TASK-001`): 48 items in `docs/spec/AUDIT.md` — 3 P0, 26 P1, 19 P2.
+- [x] Skills upgraded: `implement-task` (test-first slices), `review-diff` (three axes), `research` (new).
 
 ## In progress
 
-- [x] Human review of the docs-only structure.
-- [ ] First commit (`chore: scaffold spec, design system, and agent workflow`).
-- [ ] Spec audit (`TASK-001`) after the commit.
+- [ ] Apply the audit (`TASK-002`), in batches, all 48 items.
 
 ## Blocked
 
@@ -42,11 +43,13 @@ No product code exists yet. The repository is docs-only; the first commit is bei
 - **License:** MIT, copyright © 2026 Vedesh Padal.
 - **Initial commit:** docs/structure only. Code scaffolding is a separate milestone.
 - **Attribution:** etchpad is credited as the concept inspiration; no assets or code are copied. See `CREDITS.md`.
+- **Audit scope:** apply all 48 items, not a priority subset. P2s are spec-text edits now and migrations later.
+- **Subagents:** only for independent work that returns an artifact — review axes, risk spikes, research. Never for the audit apply.
 
 ## Next 3 tasks
 
-- `TASK-001` — Spec audit.
-- `TASK-002` — Apply approved audit items.
+- `TASK-002` — Apply the audit, batch 0 first (contracts), one commit per batch.
+- `TASK-017…021` — Turn risks R1–R5 into timeboxed spikes.
 - `TASK-003` — Scaffold the monorepo (Rust workspace, pnpm workspace, CI).
 
 ## How to run

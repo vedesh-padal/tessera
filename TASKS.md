@@ -16,13 +16,58 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: `docs/spec/AUDIT.md` exists, every item is ranked P0/P1/P2, and the human has reviewed it.
 - Do not: edit the spec in this task.
 
-### TASK-002 — Apply approved audit items · TODO
-- Scope: `docs/spec/**`, `docs/notes/**`
+### TASK-002 — Apply the audit · TODO
+- Scope: `docs/spec/**`, `docs/notes/**`, `TASKS.md`, `STATE.md`
 - Spec: `docs/spec/AUDIT.md`
-- Do: load the `spec-change` skill. Apply only approved items. Update cross-references, `INDEX.md`, and estimates/acceptance criteria if affected. Add a changelog at the top of `AUDIT.md`.
-- Tests: internal links resolve; no contradictory statements remain.
-- Done when: approved items are applied and the audit changelog is complete.
-- Do not: invent new features or renumber sections unnecessarily.
+- Do: load the `spec-change` skill. Apply **all 48 items** in nine commits, in this order:
+  1. `C1, I2` — one LOD table, one numeric source
+  2. `C2, C3, C14, C15, C16, C19` — type shapes, before the index describes them
+  3. `G2, I1` — the type index
+  4. `G1` — the webview protocol
+  5. `C9, C10, I9, C19-naming` — one rename sweep
+  6. `C20, I4, C18, I3, C11` — doc hygiene; ledger before deleting decided rows
+  7. `C5, C6, C7, C8` — chrome placement, motion, token prefix
+  8. `C4, C12, C13, C17, G3, G4, G5, G6`
+  9. `G7, G10, I6, I7, I8, I10, I11, I12, I13`
+  Each commit: `spec: apply audit <ids> (<topic>)`. Add the changelog table at the top of `AUDIT.md` (`Item | Status | Where | One-line change`, with a reason for every non-applied row). Mark `R1–R5` as converted to `TASK-017…021`, not applied.
+- Tests: `INDEX.md` regenerated from headings; internal links resolve; the audit's cross-reference greps find no surviving contradiction.
+- Done when: every item is applied, rejected-with-reason, or converted; the changelog covers all 48; each batch is a separate reviewable commit.
+- Do not: renumber sections; annotate a contradiction instead of deleting it; decide the eight product questions in `AUDIT.md` §"How to apply" without asking.
+
+### TASK-017 — Spike: 50k visible nodes at 60 fps · TODO
+- Scope: `fixtures/`, `scripts/bench.ts`, `docs/notes/research/**`
+- Spec: 04 §12, 07 §R1
+- Do: generate a synthetic 50k-node scene, render it in a webview on integrated graphics, measure frame time. Falsifying test: a frame-time budget that fails.
+- Done when: `docs/notes/research/<date>-render-budget.md` states the measured number and the pass/fail against 04 §12.
+- Do not: build the real renderer; a throwaway harness is the point.
+
+### TASK-018 — Spike: tree-sitter graph quality · TODO
+- Scope: `fixtures/rust-small/**`, `docs/notes/research/**`
+- Spec: 03 §5.1, 07 §R2
+- Do: parse one small real crate with tree-sitter only, and judge whether the resulting graph is worth looking at. Falsifying test: a fixture where the answer is "no".
+- Done when: the note states how many edges resolve without an LSP, and whether that clear the 03 §7 threshold.
+- Do not: add heuristic edges to make the graph look better.
+
+### TASK-019 — Spike: cross-OS layout determinism · TODO
+- Scope: `crates/tess-layout/**`, `docs/notes/research/**`
+- Spec: 04 §4.2, 07 §R3
+- Do: run the same fixture on two OSes and compare coordinates under the `|Δ| ≤ 0.5` rule from `C17`.
+- Done when: the note reports identical hashes or the exact divergence.
+- Do not: loosen the determinism claim to make the test pass.
+
+### TASK-020 — Spike: Java and Go without build tools · TODO
+- Scope: `fixtures/java-multimodule/**`, `fixtures/go-service/**`, `docs/notes/research/**`
+- Spec: 03 §5.4, §5.5, 07 §R4
+- Do: prove that `pom.xml`/`settings.gradle` and `go.mod`/`go.work` can be read statically into the module graph the spec describes.
+- Done when: the note lists what is unreachable without invoking Maven, Gradle or `go`.
+- Do not: run a build tool.
+
+### TASK-021 — Spike: incremental layout stability · TODO
+- Scope: `crates/tess-layout/**`, `docs/notes/research/**`
+- Spec: 04 §4.3, 07 §R5
+- Do: measure how many positions move after a realistic edit in a mid-size fixture. Falsifying test: pinning rate below the 95% claim.
+- Done when: the note reports the measured rate and the edit shapes tested.
+- Do not: redefine "stable" after seeing the number.
 
 ---
 
