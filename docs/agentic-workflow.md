@@ -77,6 +77,41 @@ Rules that prevent the usual failures:
 | **Design QA** | 09 + the UX section + screenshots | pass/fail with evidence |
 | **Release** | 07 §12, 06 §15–§23, 09 §9 | gate report |
 
+## Running the loop unattended
+
+Use when asked to run the builder for N cycles without relaying.
+
+**Log.** One file per task: `docs/notes/loop/task-<id>.md`. Append a `## <date> — run <n>` section per loop, and a `### Cycle <n>` block per cycle. The task is the unit of retrieval; the date is metadata, so a rerun appends instead of creating a second file. If the turn dies mid-loop, the log already on disk is the record.
+
+**Per cycle.**
+
+1. Read the builder's state. If it is asking a question, surface it and stop — never answer for the human.
+2. Write one brief: one task, scope, constraints, `Done when`, stop condition.
+3. Make at most one planner commit, before the send, batching every task/doc edit for the cycle. Skip it when the task is already self-contained.
+4. Send `mode: auto`, capture the run id. Never send into a running turn — `auto` steers one.
+5. Wait 45 s at a time; re-wait on timeout. Do not poll status.
+6. On completion: read the reply, then verify independently — `git log`, `git show --stat`, the task's `Done when` list, tests, CI, task status.
+7. Append the review to the log, then start the next cycle.
+
+**Review contract.** Six fields, 5–10 lines:
+
+| Field | Content |
+|---|---|
+| Cycle | number and builder run id |
+| Commits | what the builder produced |
+| Claimed vs verified | commands and results, not "verified" |
+| Findings | must-fix, nits, spec deviations, each with evidence |
+| Plan delta | the planner commit this caused, or "nothing" |
+| Verdict | and the next brief in one sentence |
+
+**Invariants.**
+
+- Verify commits, not summaries.
+- The review is a deliverable, not a step: posted blocks must equal completed cycles.
+- One task per cycle. A finding does not become the next task unless it is a must-fix.
+- Red CI makes the next brief "fix", not "next task".
+- Stop at N. A further cycle is a new decision, not a default.
+
 ## Audit kickoff prompt (M0 — used)
 
 This was the entry point for M0. It produced `docs/spec/AUDIT.md`, which is now applied. Keep it as the template if the spec is ever re-audited; the current next step is `TASK-003`.

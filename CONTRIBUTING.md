@@ -41,15 +41,25 @@ Agents are welcome, but the human is responsible for the diff.
 
 ## Commit messages
 
+Subject: `TASK-<id>: <imperative summary>`, at most 72 characters. Then a blank line, then a body of 2–6 lines.
+
 ```
 TASK-014: bind Rust method calls to local impls
 
-- add receiver type inference for `self`/`Self`
-- emit `calls` edges with evidence ranges
-- golden test for 5 call shapes
+Emits `calls` edges with evidence ranges and a confidence tier (03 §3.3).
+Local impls only: an unresolved receiver stays unbound and is reported, never
+guessed.
+
+Deferred: macro-expanded calls (TASK-025) and cross-crate resolution, which
+needs the package graph.
 ```
 
-Spec-only changes use `spec: <summary>`. Chores use `chore: <summary>`.
+- The body says **why**, not what. The diff shows what.
+- Name the spec section the change implements.
+- Name what you deliberately did not do, so the next reader does not assume it was missed.
+- Wrap at 72 characters.
+
+Spec-only changes use `spec: <summary>`. Chores use `chore: <summary>`. The body rule applies to both: a commit that changes behaviour or the contract without one is a review finding.
 
 ## License
 

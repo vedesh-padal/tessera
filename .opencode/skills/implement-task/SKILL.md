@@ -84,7 +84,7 @@ Run the commands in `AGENTS.md`. If an unrelated test fails, stop and report it;
 ## 7. Update and commit
 
 1. Update `STATE.md`: done, in progress, blocked, next three.
-2. Commit as `TASK-<id>: <summary>`. One commit, one task.
+2. Commit as `TASK-<id>: <imperative summary>`, with a body of 2–6 lines: why the change exists, the spec section it implements, and what was deliberately deferred. Do not restate what the diff already shows. One commit, one task.
 3. Report: files changed, verification output, what you skipped and why, and what the next task needs.
 
 ## Constraints

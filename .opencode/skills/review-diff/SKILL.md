@@ -28,6 +28,8 @@ Does the diff follow how this repo writes code?
 
 Sources: `AGENTS.md` hard rules, `CONTRIBUTING.md`, `.editorconfig`, and the conventions of the surrounding files. The repo overrides everything below.
 
+Commit message: the subject names the task; the body says why and what was deferred. A title-only commit that changes behaviour is a nit, not a must-fix.
+
 Baseline smells — judgement calls, never hard violations. Skip anything a linter already enforces.
 
 | Smell | Fix |

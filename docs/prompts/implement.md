@@ -13,7 +13,7 @@ Work on exactly one task: `TASK-<id>` from `TASKS.md`.
 3. **Good tests.** They read like a specification, assert behaviour through the public seam, and take expected values from a fixture, a worked example or the spec — never recomputed the way the code computes them.
 4. **Verify.** Run build, tests, lint (commands in `AGENTS.md`). If an unrelated test fails, stop and report it; do not “fix” it.
 5. **Update `STATE.md`**: done / in progress / blocked / next 3.
-6. **Commit** as `TASK-<id>: <summary>`.
+6. **Commit** as `TASK-<id>: <imperative summary>`, with a 2–6 line body: why, the spec section, and what was deferred.
 
 ## Constraints
 

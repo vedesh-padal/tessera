@@ -44,7 +44,7 @@ Toolchain: Node 26 (`.nvmrc`, root `engines.node`), pnpm 12.29.0 (root `packageM
 
 ## Hard rules
 
-1. **One task per commit.** Use `TASK-<id>: <summary>`.
+1. **One task per commit.** Subject `TASK-<id>: <imperative summary>`, then a body: 2–6 lines saying why the change exists, which spec section it implements, and what was deliberately deferred. A title-only commit that changes behaviour is a review finding.
 2. **Stay in scope.** Only edit files listed in the task's `Scope`. If you must leave it, stop and explain.
 3. **Do not edit `docs/spec/`** unless the task explicitly says “spec change.”
 4. **Do not add dependencies** without asking. No new crate, npm package, or binary.

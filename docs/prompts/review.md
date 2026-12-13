@@ -16,6 +16,7 @@ Run three axes separately. If your harness supports subagents, give Spec and Sta
 ## Axis 2 — Standards
 
 - `AGENTS.md` hard rules, `CONTRIBUTING.md`, `.editorconfig`, and the conventions of the surrounding code.
+- Commit message: subject names the task; body says why and what was deferred. Title-only on a behaviour change is a nit.
 - Baseline smells, as judgement calls: mysterious name, duplicated code, feature envy, data clumps, primitive obsession, repeated switches, shotgun surgery, divergent change, speculative generality, message chains, middle man, refused bequest.
 - Did it change public protocol/types without updating `packages/protocol/`?
 
