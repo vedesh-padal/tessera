@@ -241,12 +241,12 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 
 ### TASK-024 — Protocol codegen: Rust → TypeScript · TODO
 - Blocked by: `TASK-004`
-- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `scripts/**`, `.github/workflows/ci.yml`
+- Scope: `crates/tess-protocol/**`, `packages/protocol/**`, `packages/extension/package.json`, `scripts/**`, `.github/workflows/ci.yml`
 - Spec: 02 §7.1; 03 §9.4
-- Do: derive `schemars` on the `tess-protocol` types; generate TypeScript types (and zod validators) into `packages/protocol`; add a `--check` mode that fails CI when the committed output is stale, the same pattern as `gen-index.mjs`.
-- Tests: a changed Rust field with unregenerated output fails the check; the generated types compile under `pnpm -r build`.
-- Done when: `packages/extension` imports the generated types instead of its hand-written four, and the stale check runs in CI.
-- Do not: hand-edit generated files; introduce a second schema source. `zod` is the one dependency this task may add; ask before adding any other.
+- Do: derive `schemars` on the `tess-protocol` types; emit the JSON Schema from a named command; generate TypeScript types into `packages/protocol`; commit the generated output; add a `--check` mode that fails CI when it is stale, the same pattern as `gen-index.mjs`. `packages/extension` takes `@tessera/protocol` as a `workspace:*` dependency and imports the generated types instead of its hand-written four.
+- Tests: a changed Rust field with unregenerated output fails the check; `pnpm -r build` builds `protocol` before `extension` and the generated types compile.
+- Done when: the extension imports generated types, no hand-written duplicate remains, and the stale check runs in CI.
+- Do not: hand-edit generated files; introduce a second schema source; switch to `ts-rs` or `typeshare` (that is a spec change). Codegen tooling is the only new dependency surface: propose each package and what it replaces before installing anything.
 
 ---
 
