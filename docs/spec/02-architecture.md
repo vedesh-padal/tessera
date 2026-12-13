@@ -308,7 +308,7 @@ user dispatches agent
 
 | Concern | Choice | Notes |
 |---|---|---|
-| Language | Rust 2021, stable | MSRV pinned in `rust-toolchain.toml` |
+| Language | Rust 2024, stable | MSRV 1.100 pinned in `rust-toolchain.toml`; edition decision in `docs/adr/0006` |
 | Async | Tokio | stdio server, cancellation, timers |
 | Parallelism | Rayon | file parsing, graph metrics |
 | Parsing | tree-sitter + per-language crates | pinned grammar versions |
