@@ -127,7 +127,7 @@ This produces organic, readable clusters without the instability of running a fo
 - No randomness after the initial jitter; no wall-clock or thread scheduling affects results.
 - Parallel force computation uses deterministic reductions (fixed chunk order, pairwise sums).
 
-A layout hash is stored with the revision; CI asserts it matches the golden fixture.
+A layout hash is stored with the revision; CI asserts it matches the golden fixture. The hash is computed over positions **quantized to 1 unit**, so it is stable across platforms where `f64` rounding differs by a fraction of a unit. Cross-platform equality is asserted two ways: the quantized hash must match exactly, and every coordinate must agree within `|Δ| ≤ 0.5` (`§14.1`).
 
 ### 4.3 Forces
 
@@ -659,7 +659,7 @@ The user sees a small “performance mode” badge; the setting can force a leve
 
 ## 14. Layout/render acceptance tests
 
-1. Same repo + settings → identical layout hash on Linux, macOS, Windows (within 0.5-unit tolerance due to font-independent geometry).
+1. Same repo + settings → the **quantized** layout hash is identical on Linux, macOS and Windows, and every position agrees within `|Δ| ≤ 0.5` units (font-independent geometry).
 2. Editing one function moves only that node and its immediate dirty cluster; 95% of nodes keep exact positions.
 3. Adding a new file places it within 1.5× the median edge length of its nearest neighbor.
 4. Switching branches keeps unchanged nodes pinned.

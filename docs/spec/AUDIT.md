@@ -17,7 +17,7 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C1 | applied | 04 §6.2, 01 §5, 09 §5.3 | 04 §6.2 is the only LOD table (thresholds + anchors 0.12/0.40/1.00/1.60); 01 and 09 keep band names only; Module anchor 0.8 → 1.0 |
 | C2 | applied | 05 §6, 06 §11, 08 §D, H.4 | `graph/delta` keeps ID arrays; diff counts renamed `*Count`; `GraphDelta` typed |
 | C3 | applied | 03 §3.3, 09 §4.2 | `aggregate` removed from `Confidence` and from the edge-kind table; aggregates are a render layer (`AggregateEdge`) |
-| C4 | pending | — | — |
+| C4 | applied | 05 §7, 01 §9.5, 06 §4.6 | Before/after panes are `tessera-diff:` virtual documents in the built-in diff editor; no webview DOM, no postMessage scroll sync |
 | C5 | applied | 01 §4.1, §4.7, 09 §5.9 | Minimap bottom-right, zoom HUD bottom-left; `Fit` in the top bar; both documents agree |
 | C6 | applied | 09 §3.5, §6.3, 01 §4.8 | 09 §3.5 is the only motion table; camera 200 ms, hover card 250 ms; 01 references it |
 | C7 | applied | 01 §4.1–§4.3, §4.6; 09 §5.9, §6.1 | One 40 px chrome row: tabs left, LOD centre, tools right; breadcrumb is a row under it |
@@ -25,21 +25,21 @@ Every item ends as **applied**, **rejected** (with a reason) or **converted** (t
 | C9 | applied | 02 §7, 10 §4, TASKS.md | `crates/tess-daemon` (binary `tessera-engine`); `packages/design` replaces `packages/ui` |
 | C10 | applied | 02 §6.3, §10, 07 §14 O4, 04 §8.1 | PixiJS major pinned once (v8) in 02 §6.3; ADR-005 and O4 no longer carry a version |
 | C11 | applied | 02 §10, §10.1, 07 §14 | Settled rows (O1–O6, O12) are gone from the open list; the ledger records what settled them and where |
-| C12 | pending | — | — |
-| C13 | pending | — | — |
+| C12 | applied | 03 §3.3, 09 §4.2 | One tier encoding: exact 1.5, resolved 1.0, syntactic dashed 8/3, heuristic dotted 60% |
+| C13 | applied | 02 §4.1, 06 §1 | `onStartupFinished` claim deleted; `workspaceContains` is the activation path and the reason is stated |
 | C14 | applied | 02 §5.2, 06 §10.1 | `files/changed` takes `FileChange[]`; the data flow calls the same method |
 | C15 | applied | 06 §10.1, 02 §5.3, 08 §H.2 | `SceneRequest` defined with `CameraState` (incl. `dpr`); callers and example updated |
 | C16 | applied | 05 §12, §12.1, §19, 08 §E | `none` added to the provider union; `custom` removed; no-provider failure row |
-| C17 | pending | — | — |
+| C17 | applied | 04 §4.2, §14.1, 07 §3 S3, §12.2 B4 | Hash is over 1-unit-quantized positions; the hash is exact and the coordinates carry the `|Δ| ≤ 0.5` tolerance |
 | C18 | applied | 07 §3 | Phase 0 heading is 4 weeks, so the existing 42-week total is correct without re-basing |
 | C19 | applied | 03 §2.1, §3.1, 09 §4.1, §5.2, §10 | `NodeKind`/`EdgeKind` literal unions; design map exhaustive, `field` not `property`, `union`/`macro`/`decorator` added |
 | C20 | applied | `docs/spec/INDEX.md`, `scripts/gen-index.mjs`, `.github/workflows/docs.yml` | INDEX.md is generated from headings; CI fails when it is stale |
 | G1 | applied | 06 §10.2 (new), 03 §9.4, 02 §3.1/§3.3, 04 §11.3 | `tessera/webview` channel: two versioned unions, one per direction, no source bodies, 16 MB cap |
 | G2 | applied | 03 §9.4 (new), 06 §10.1, 08 preface, §H | Every wire type has one definition and a lookup table; 06 and 08 point at it instead of restating |
-| G3 | pending | — | — |
-| G4 | pending | — | — |
-| G5 | pending | — | — |
-| G6 | pending | — | — |
+| G3 | applied | 06 §8.1 (new), §12, 05 §22/§23.1/§24, 08 §F, `docs/adr/0004` | Unix socket / named pipe with a short hashed path, `0600` + token, `-32009`/`-32010` |
+| G4 | applied | 02 §8.1 (new), 06 §7.1 | `StoreMeta` with `schemaVersion`; forward-only migrations, quarantine on a newer schema, rebuild is always safe |
+| G5 | applied | 02 §4.4 | Coordination file deleted; the second window is read-only and re-indexes in memory |
+| G6 | applied | 06 §7.4 (new) | Three persistence owners with `apiVersion` on the two committed files; positions stay in redb |
 | G7 | pending | — | — |
 | G8 | pending | — | — |
 | G9 | pending | — | — |

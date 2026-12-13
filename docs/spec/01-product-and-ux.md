@@ -560,7 +560,7 @@ This scope is modified versus the compared ref.
   - Left: `BEFORE <ref>`; right: `AFTER` (or working tree).
   - Inline change highlighting matching the semantic node range, not only line diff.
   - Scroll sync; “Open full file” and “Open normal diff” actions.
-- The diff panes are read-only webviews or VS Code virtual documents; editing goes through the normal editor.
+- The diff panes are read-only `tessera-diff:` virtual documents opened in VS Code's built-in diff editor; editing goes through the normal editor. The in-map ghost overlay is the only diff surface drawn by the webview.
 - For a PR, the after side is the PR head; the before side is the merge base.
 
 ### 9.6 PR flow

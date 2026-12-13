@@ -358,6 +358,9 @@ Claim IDs are stored in the JSON overlay; the Markdown uses human-readable links
 | `tessera.openAgentTerminal` | Tessera: Open Agent Terminal | |
 | `tessera.copyMcpConfig` | Tessera: Copy MCP Config | |
 | `tessera.installMcpConfig` | Tessera: Install MCP Config | |
+| `tessera.agentSocket` | (internal) Print the local socket path | Used in terminal profile `env`; not in the palette |
+| `tessera.activeCanvas` | (internal) Print the active canvas id | Used in terminal profile `env`; not in the palette |
+| `tessera.cliDir` | (internal) Print the CLI directory | Used in terminal profile `env`; not in the palette |
 | `tessera.reindex` | Tessera: Rebuild Index | |
 | `tessera.reindexChanged` | Tessera: Re-index Changed Files | |
 | `tessera.clearCache` | Tessera: Clear Cache | |

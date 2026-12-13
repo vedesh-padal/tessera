@@ -143,7 +143,7 @@ The split gives:
 
 ### 4.1 Startup
 
-1. VS Code activates the extension on a map view/command, or on `onStartupFinished` if `indexOnOpen` and a supported language is present. Prefer lazy activation.
+1. VS Code activates the extension when a map view or command is invoked, or on folder open when a supported manifest matches one of the `workspaceContains` events in `06 §1` (Cargo.toml, package.json, pyproject.toml, pom.xml, build.gradle, go.mod). Activation is lazy by design: there is no `onStartupFinished` hook, so an empty window never pays for Tessera. A workspace with supported source but no matching manifest activates on first use of the map; `indexOnOpen` only decides whether the engine starts immediately after activation.
 2. The extension checks `vscode.workspace.isTrusted`. If false, it registers UI but does not spawn the engine.
 3. It resolves the engine binary:
    - Bundled in the VSIX for the current platform (preferred).
@@ -172,7 +172,7 @@ The split gives:
 ### 4.4 Multiple windows / workspaces
 
 - One engine per VS Code window per workspace root set. Multi-root workspaces use one engine with multiple roots so cross-root edges can be represented.
-- Two VS Code windows opening the same folder: the second uses a read-only cache until it acquires a lock file; it can still read the graph. Writes are serialized by the lock. If the lock is held, the second engine runs in `--read-only` and asks the first to re-index via a small local coordination file (or simply re-indexes on save without persisting positions).
+- Two VS Code windows opening the same folder: the first to start owns the lock and is the only writer. The second runs with `--read-only`, serves the persisted graph and positions, and re-indexes in memory on save without persisting anything. It never writes the cache and never asks the first window to act on its behalf.
 - A single engine process must not exceed one per window; this keeps lifecycle and memory predictable.
 
 ---
@@ -448,7 +448,30 @@ Rules:
 - The database is never written into the repository by default.
 - Snapshots are garbage-collected after 14 days or when the repo grows beyond a configured budget (default 500 MB), keeping the most recent and any pinned.
 - `session.json` holds UI state only; deleting it resets the view but not the index.
-- All writes are atomic; migrations are versioned and forward-only with a backup on major upgrade.
+
+### 8.1 Schema version and migration
+
+`index.redb` carries a `meta` table, written in the same transaction as the first revision:
+
+```ts
+interface StoreMeta {
+  schemaVersion: number;     // integer, bumped by any layout or field change
+  engineVersion: string;     // semver of the engine that wrote it
+  workspaceFingerprint: string;
+  createdRevision: Revision;
+}
+```
+
+On open:
+
+| Condition | Behavior |
+|---|---|
+| `schemaVersion === current` | Open normally. |
+| `schemaVersion < current` | Run ordered, forward-only migrations in one transaction, then open. A migration failure quarantines the file and rebuilds from source. |
+| `schemaVersion > current` | Quarantine (rename to `index.redb.stale-<ts>`), rebuild from source, log a warning; never attempt to read a newer schema. |
+| Engine major differs | Same as `>` — the newer engine owns its schema. |
+
+Bump policy: additive tables or fields are a **minor** bump; any change to an existing field's meaning, or a removal, is a **major** bump that permits a rebuild. Migrations are tested against a fixture database from the previous schema version, and `tessera doctor` reports `meta.schemaVersion` and `meta.engineVersion`. Deleting the cache is always safe: it is derived data, never a source of truth.
 
 ---
 

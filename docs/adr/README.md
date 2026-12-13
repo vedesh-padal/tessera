@@ -27,3 +27,5 @@ ADRs are append-only. To change a decision, add a new ADR that supersedes the ol
 | [0001](0001-record-architecture-decisions.md) | accepted | Record architecture decisions in ADRs |
 | [0002](0002-rust-sidecar-and-webgl-webview.md) | accepted | Rust sidecar + WebGL webview |
 | [0003](0003-derived-graph-is-ground-truth.md) | accepted | Derived graph is ground truth; AI is an overlay |
+| [0004](0004-local-socket-transport.md) | accepted | Local socket transport for CLI and MCP |
+| [0005](0005-webview-channel-protocol.md) | accepted | Webview channel protocol |

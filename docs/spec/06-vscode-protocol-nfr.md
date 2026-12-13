@@ -352,6 +352,7 @@ For supported files, provide a CodeLens above each top-level function/method/typ
 | Data | Location | Lifetime |
 |---|---|---|
 | Index DB, snapshots, engine logs | `context.storageUri` (workspace) | Until cleared |
+| Store schema version | `meta` table inside `index.redb` (`02 §8.1`) | With the cache |
 | UI session (canvases, camera, filters) | `context.workspaceState` + `session.json` | Workspace |
 | Global settings, model prefs | `context.globalState` | Global |
 | Secrets (API keys, tokens) | `context.secrets` | Global |
@@ -383,6 +384,35 @@ State is written debounced (500 ms) and on deactivate; it never blocks the UI.
 - “Copy diagnostics” produces a redacted bundle: versions, OS, adapter status, last 200 protocol messages (payload sizes and method names, not bodies), crash stack.
 - A protocol trace can be enabled for support; it is off by default and warns about source content.
 
+### 7.4 Persistence formats
+
+Three files, three owners. None of them is a second source of truth for the graph.
+
+| File | Owner | Versioned | Written by |
+|---|---|---|---|
+| `session.json` (workspace storage) | Extension | No — unknown state is dropped, not migrated | Extension on hide/deactivate, debounced 500 ms |
+| `.tessera/canvas.json` (repo, optional) | Engine, validated | Yes — `apiVersion: 1` | `canvas/save` only |
+| `.tessera/layout.json` (repo, optional) | Engine, validated | Yes — `apiVersion: 1` | `layout/positions` export only |
+
+```ts
+interface SavedCanvasFile {
+  apiVersion: 1;
+  canvases: CanvasSummary[];        // 03 §9.4
+}
+
+interface SavedLayoutFile {
+  apiVersion: 1;
+  layoutVersion: number;
+  hash: string;                     // quantized hash (04 §4.2)
+  positions: { id: NodeId; x: number; y: number; pinned: boolean }[];
+}
+```
+
+- Positions live in `index.redb`. The committed layout file is an **export**: importing it is an explicit command, and it never overrides persisted positions silently.
+- `session.json` is unversioned on purpose: losing it must never block the map, so a parse failure resets the view and logs once.
+- A committed file with an unknown `apiVersion` is read-only: the extension shows “written by a newer Tessera” and offers no writes.
+- These files are the only repo-committed state besides overlays; secrets, tokens and source never appear in them.
+
 ---
 
 # Part B — Engine protocol
@@ -402,6 +432,35 @@ Content-Length: <byte-length>\r\n
 - One request/response per ID; notifications have no ID.
 - Max frame size 64 MB; larger payloads are paged.
 - The extension enforces a per-request timeout (default 30 s; index start 5 s to acknowledge, progress via notifications).
+
+### 8.1 Local socket transport
+
+The extension↔engine link is always stdio. CLI and MCP processes reach a *running* engine over a local endpoint instead of starting their own.
+
+| Platform | Endpoint |
+|---|---|
+| Linux | `$XDG_RUNTIME_DIR/tessera/<12-hex>.sock` |
+| macOS | `$TMPDIR/tessera/<12-hex>.sock` (per-user temp dir) |
+| Windows | `\\.\pipe\tessera-<12-hex>` (named pipe, no filesystem path) |
+
+- `<12-hex>` is derived from the workspace-path hash: short and stable. The path is deliberately **not** under `workspaceStorage` — `sun_path` is 104–108 bytes and a storage path overflows it on macOS.
+- The parent directory is created `0700`; on Unix the socket is `0600`. The endpoint is per-user by construction.
+- The engine writes a 32-byte random token to `<runtime>/tessera/<12-hex>.token`, `0600`. `initialize` must carry it as `auth`; a wrong or missing token returns `-32009` and closes the connection.
+- Framing, method names and error codes are identical to stdio (§8, §10, §12). One connection per client.
+- A `--read-only` engine accepts read methods and rejects `overlay/write`, `canvas/save`, `layout/recompute` and `layout/positions` with `-32010`.
+- The endpoint is removed on clean shutdown, and by the next engine start if the file is stale and nothing is listening. A crashed engine leaves a stale endpoint at worst; a failed connect means “no engine”.
+- If no endpoint exists, the CLI starts a short-lived engine and loads the cache (`05 §22`); it never spawns a long-lived daemon implicitly.
+- No TCP listener, no external bind, no anonymous access. A same-user process can connect only by reading the `0600` token.
+
+`InitializeParams` carries `auth?: string` for this endpoint (`03 §9.4`).
+
+```ts
+interface InitializeParams {   // extended field, see 03 §9.4 for the full shape
+  auth?: string;               // socket token; absent on stdio
+}
+```
+
+Decision record: `docs/adr/0004-local-socket-transport.md`.
 
 ## 9. Lifecycle
 
@@ -550,6 +609,8 @@ These are the only identifiers named `nodesAdded` / `edgesAdded` in the protocol
 | `-32006` | Version mismatch | Protocol incompatible |
 | `-32007` | Resource limit | Too large; reduce scope |
 | `-32008` | Snapshot missing | Diff ref not indexed |
+| `-32009` | Auth failed | Missing or wrong socket token |
+| `-32010` | Read-only engine | Write method on a `--read-only` instance |
 
 Errors include `data: {retryable, details, revision}`. The extension maps them to user-facing messages; it never shows a raw stack trace by default.
 

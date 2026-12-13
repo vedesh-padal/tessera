@@ -223,10 +223,10 @@ Diff canvas opened
   → before/after panes render
 ```
 
-- The before/after panes use `TextDocumentContentProvider` with a read-only scheme; no temp files on disk.
-- The extension coordinates scroll and highlights via `postMessage`; the panes are webview DOM, not VS Code editors, so they can share the map’s selection.
+- The before/after panes are **virtual documents in VS Code's built-in diff editor**, served by the extension through a read-only `tessera-diff:` scheme (`06 §4.6`). No temp files, no webview-rendered diff surface.
+- Scroll sync, inline highlights and find come from the diff editor. Selecting a node in the map calls `revealRange` on the corresponding side; the map never postMessages scroll offsets.
 - “Open full file” opens the real editor at the range on the head side.
-- “Open normal diff” invokes VS Code’s built-in diff.
+- “Open normal diff” invokes VS Code’s built-in diff on the same two URIs.
 
 ## 8. PR flow
 
@@ -755,7 +755,7 @@ Binary: `tessera` (bundled, also available standalone). All commands support `--
 ```
 
 - Exit codes: `0` success, `1` runtime error, `2` usage error, `3` not indexed, `4` not found, `5` permission/trust, `6` network/auth, `7` cancelled.
-- Every command is fast when an engine is running: it connects to the daemon socket; otherwise it starts a short-lived engine and loads the cache.
+- Every command is fast when an engine is running: it connects to the local socket (`06 §8.1`, token required); otherwise it starts a short-lived engine and loads the cache.
 - Output paths are workspace-relative by default; `--absolute` switches.
 
 ### 22.2 Commands
@@ -816,7 +816,7 @@ tessera agent-shell [--profile <name>] [--prompt <file>] [--insert|--run] -- <co
 
 - Default: stdio (`tessera mcp --stdio`), launched by the agent client.
 - Optional: streamable HTTP on `127.0.0.1`, random port, bearer token written to a 0600 file; no external bind unless the user opts in.
-- One server per workspace; it connects to the same engine/cache. If the extension is running, it uses the daemon socket; otherwise it starts an engine.
+- One server per workspace; it connects to the same engine/cache. If the extension is running, it uses the local socket (`06 §8.1`); otherwise it starts an engine.
 - Read-only by default. Write tools (overlay files) require `--allow-write` and a workspace-relative path.
 - The server exposes `initialize`, `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompts/list`, `prompts/get`.
 
@@ -898,6 +898,7 @@ The same tool contracts are registered with `vscode.lm.registerTool` so Copilot 
 ## 24. Agent security model
 
 - Workspace trust is required; the engine does not start otherwise.
+- The local socket is per-user (`0700` directory, `0600` socket) and requires the `0600` token from `06 §8.1`; a same-user process without the token gets `-32009`. Cross-workspace connections are rejected because the token is per workspace.
 - The MCP server binds to localhost only, uses a random token, and validates the `Origin`/`Host` for HTTP.
 - Write tools are off by default and restricted to `.tessera/overlays/**`; path traversal is rejected after canonicalization.
 - The CLI never reads files outside the workspace except the engine’s own storage; `--workspace` must match an indexed root.

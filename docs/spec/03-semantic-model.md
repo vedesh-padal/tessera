@@ -1002,6 +1002,7 @@ interface InitializeParams {
   capabilities: { webview: boolean; lm: boolean; git: boolean };
   settings: Record<string, unknown>;        // resolved tessera.* values, engine-relevant subset
   limits?: { maxFileSizeKb?: number; maxNodes?: number };
+  auth?: string;                            // socket token (06 §8.1); absent on stdio
 }
 
 interface InitializeResult {

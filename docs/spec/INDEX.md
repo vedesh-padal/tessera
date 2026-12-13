@@ -108,6 +108,7 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§7.1 | Protocol codegen |
 | &nbsp;&nbsp;&nbsp;&nbsp;§7.2 | Engine binary packaging |
 | §8 | Storage layout |
+| &nbsp;&nbsp;&nbsp;&nbsp;§8.1 | Schema version and migration |
 | §9 | Multi-root, remote and web |
 | &nbsp;&nbsp;&nbsp;&nbsp;§9.1 | Multi-root |
 | &nbsp;&nbsp;&nbsp;&nbsp;§9.2 | Remote (SSH, WSL, Containers) |
@@ -331,7 +332,9 @@ Start with [README](README.md) (parity contract, non-negotiable decisions) and [
 | &nbsp;&nbsp;&nbsp;&nbsp;§7.1 | Storage |
 | &nbsp;&nbsp;&nbsp;&nbsp;§7.2 | State to restore |
 | &nbsp;&nbsp;&nbsp;&nbsp;§7.3 | Logging |
+| &nbsp;&nbsp;&nbsp;&nbsp;§7.4 | Persistence formats |
 | §8 | Transport |
+| &nbsp;&nbsp;&nbsp;&nbsp;§8.1 | Local socket transport |
 | §9 | Lifecycle |
 | §10 | Methods |
 | &nbsp;&nbsp;&nbsp;&nbsp;§10.1 | Request types used above |
