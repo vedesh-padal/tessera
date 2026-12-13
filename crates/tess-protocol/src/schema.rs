@@ -7,9 +7,9 @@
 use std::collections::BTreeMap;
 
 use schemars::schema_for;
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
-use crate::{HealthResult, InitializeParams, InitializeResult, ShutdownResult, PROTOCOL_VERSION};
+use crate::{HealthResult, InitializeParams, InitializeResult, PROTOCOL_VERSION, ShutdownResult};
 
 /// The wrapper only exists to pull the payload types into one `$defs` map.
 #[derive(schemars::JsonSchema)]

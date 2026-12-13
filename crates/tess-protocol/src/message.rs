@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
-use crate::error::{code, RpcError};
+use crate::error::{RpcError, code};
 
 /// The only protocol version this build speaks. Both sides use the literal `1`.
 pub const PROTOCOL_VERSION: u32 = 1;

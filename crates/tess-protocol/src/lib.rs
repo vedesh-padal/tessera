@@ -8,10 +8,10 @@ pub mod message;
 #[cfg(feature = "schema")]
 pub mod schema;
 
-pub use error::{code, RpcError};
-pub use framing::{read_frame, write_frame, FrameError, MAX_FRAME_BYTES};
+pub use error::{RpcError, code};
+pub use framing::{FrameError, MAX_FRAME_BYTES, read_frame, write_frame};
 pub use message::{
-    decode, CacheState, ClientCapabilities, ClientInfo, HealthResult, Id, Incoming,
-    InitializeParams, InitializeResult, Limits, Notification, Request, Response, ShutdownResult,
-    WorkspaceFolder, PROTOCOL_VERSION,
+    CacheState, ClientCapabilities, ClientInfo, HealthResult, Id, Incoming, InitializeParams,
+    InitializeResult, Limits, Notification, PROTOCOL_VERSION, Request, Response, ShutdownResult,
+    WorkspaceFolder, decode,
 };

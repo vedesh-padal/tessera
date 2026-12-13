@@ -10,8 +10,8 @@ use std::sync::mpsc;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use serde_json::{json, Value};
-use tess_protocol::{read_frame, write_frame, PROTOCOL_VERSION};
+use serde_json::{Value, json};
+use tess_protocol::{PROTOCOL_VERSION, read_frame, write_frame};
 
 const DEADLINE: Duration = Duration::from_secs(10);
 

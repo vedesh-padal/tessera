@@ -7,8 +7,8 @@ use std::time::Instant;
 
 use serde_json::json;
 use tess_protocol::{
-    code, decode, read_frame, write_frame, CacheState, FrameError, HealthResult, Id, Incoming,
-    InitializeParams, InitializeResult, RpcError, ShutdownResult, PROTOCOL_VERSION,
+    CacheState, FrameError, HealthResult, Id, Incoming, InitializeParams, InitializeResult,
+    PROTOCOL_VERSION, RpcError, ShutdownResult, code, decode, read_frame, write_frame,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -106,7 +106,7 @@ impl Engine {
                 return tess_protocol::Response::error(
                     request.id,
                     RpcError::new(code::INVALID_PARAMS, error.to_string()),
-                )
+                );
             }
         };
 

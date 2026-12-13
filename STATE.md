@@ -24,12 +24,13 @@ The workspace builds; the handshake is implemented on both sides and the protoco
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
+- [x] Rust edition 2024 (ADR-0006): `02 §6.2`, `[workspace.package]`, `resolver = "3"` and `rustfmt.toml` all on 2024; no `cargo fix --edition` changes were needed.
 - [x] `TASK-024` codegen: `schemars` behind the `schema` feature emits `packages/protocol/schema.json`; `packages/protocol/tools/render.mjs` renders `src/index.ts`; both committed and checked in CI; the extension imports `@tessera/protocol` and no hand-written handshake type remains. CI green at `8dc1596` (run 49127396418).
 - [x] `TASK-004` handshake: `Content-Length` framing + JSON-RPC envelope in `tess-protocol`; dispatcher in `tess-daemon`; `tessera-engine` binary; `EngineClient` + stdio spawn + status bar in `packages/extension`. 12 Rust tests, 5 TS tests. CI green at `7fd857a` (run 49122013238); hardened with a 30 s request timeout, a spawn-error path, a 64 MB reply cap and a 10 s integration deadline.
 
 ## In progress
 
-- [ ] Nothing in flight. The edition-2021 ADR is the next piece of work, before `TASK-005`.
+- [ ] Nothing in flight. `TASK-005` is next.
 
 ## Blocked
 
@@ -38,7 +39,6 @@ The workspace builds; the handshake is implemented on both sides and the protoco
 ## Known issues
 
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
-- `edition = "2021"` is pinned by `02 §6.2`. Revisit it via an ADR **before `TASK-005`**, once the first adapter exercises real Rust; changing it is a spec change, not a scaffold edit.
 - `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
 - `tess-mcp` is a library today; the binary that exposes it is `tessera mcp` in `tess-cli` (`02 §7.1`, `05 §23.1`). Nothing links it yet.
 - TypeScript is pinned to 5.9.3, not 7.x. Evaluate TS 7 before `TASK-008`, when `packages/webview` gives a second consumer to test the compiler change against.
@@ -57,13 +57,14 @@ The workspace builds; the handshake is implemented on both sides and the protoco
 - **Attribution:** etchpad is credited as the concept inspiration; no assets or code are copied. See `CREDITS.md`.
 - **Step 0 of the audit (all approved):** no `onStartupFinished` (C13); virtual documents in the built-in diff editor (C4); no coordination file, read-only second window (G5); **zero telemetry in v1** (G8); strings externalized from day one (G9); `none` provider added, `custom` removed (C16); Phase 0 is 4 weeks, total stays 42 (C18); local socket with a short hashed path (G3).
 - **Docs freshness:** `AGENTS.md` and `STATE.md` every loop; `README.md`/`ROADMAP.md` status at milestone boundaries; the spec only via a spec-change task. See `AGENTS.md` §Docs to keep current.
-- **Scaffold shape:** `tess-daemon` is lib + bin (`tessera-engine`) so the dispatcher is unit-testable; `tess-cli` is bin-only (`tessera`). Node 26, pnpm 12.29.0, Rust 1.100.1, edition 2021.
+- **Scaffold shape:** `tess-daemon` is lib + bin (`tessera-engine`) so the dispatcher is unit-testable; `tess-cli` is bin-only (`tessera`). Node 26, pnpm 12.29.0, Rust 1.100.1.
+- **Rust edition 2024** (ADR-0006): resolver 3, `unsafe_op_in_unsafe_fn` warn-by-default (moot under `unsafe_code = "forbid"`), `gen` reserved, RPIT captures all in-scope lifetimes. Reversing it is a new ADR.
 
 ## Next 3 tasks
 
-- **Edition-2021 ADR** — decide whether `02 §6.2`'s pin still holds now that an adapter is about to exercise real Rust; a change is a spec change, not a task edit.
 - `TASK-005` — Rust fixture + node extraction.
 - `TASK-006` — TypeScript/JavaScript fixture + node extraction.
+- `TASK-007` — Python fixture + node extraction.
 
 ## How to run
 
