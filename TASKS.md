@@ -77,13 +77,14 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: emit edges or layout.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49130155438>
 
-### TASK-006 — Rust edges · TODO
+### TASK-006 — Rust edges · DONE
 - Scope: `crates/tess-core/**`, `crates/tess-lang-rust/**`, `crates/tess-graph/**`, `fixtures/rust-small/**`
 - Spec: 03 §3.3, §4.2, §5.1
 - Do: emit `calls`, `references`, `imports`, `re_exports` and `implements` edges with an evidence range and a confidence tier. Edge ID per 03 §4.2. The adapter's ceiling is `resolved`; `exact` is reserved for LSP/SCIP (03 §3.3). An unresolved or ambiguous target is not emitted.
 - Tests: five cases (method call, assoc fn, call inside a macro, `use`, re-export); golden edges TSV sorted by from, kind, to, with confidence and evidence range, no IDs.
 - Done when: golden edges pass; no syntactic or heuristic edge is marked `exact`.
 - Do not: expand macros, resolve across crates, or touch layout/renderer.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49134523049>
 
 ### TASK-007 — Deterministic layout · TODO
 - Scope: `crates/tess-layout/**`
