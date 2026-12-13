@@ -18,3 +18,17 @@ Findings:
 - note: 04 §4.2 says 60 quench iterations, §4.6 says one pass plus up to three. The spec disagrees with itself.
 Plan delta: none.
 Verdict: fix first. Next: add-a-node stability test, name the quench deferral.
+
+### Cycle 2 — run 26
+
+**In short**
+- It was asked to prove the map stays put when code is added.
+- It did: adding a field leaves every existing box exactly where it was, and the new one lands inside its parent.
+- The quench shortcut and the spec conflict are recorded, so neither is silently forgotten.
+
+Commits: `cc7cd88`, `c23ec46`
+Claimed: add-node stability test, quench `shortcut:`, spec conflict in STATE.
+Verified: 34 tests; the new test asserts exact positions for every prior node and inner-rect containment; `shortcut:` at `lib.rs:139`; STATE Known issues line 53; CI 49141136146 and 49141254986 green; TASK-007 DONE.
+Findings: none must-fix. Nit: the new node is asserted inside the parent, not near its barycentre; acceptable until sizes use metrics.
+Plan delta: none.
+Verdict: done. Next: TASK-008.
