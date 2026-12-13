@@ -5,11 +5,11 @@
 //! `re_exports`, `implements`. No macro expansion, no cross-crate resolution,
 //! no layout.
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use tess_core::{
-    ByteRange, CodeEdge, CodeNode, Confidence, EdgeId, EdgeKind, NodeId, NodeKind, short_hash,
-    snippet_hash,
+    ByteRange, CodeEdge, CodeNode, Confidence, EdgeId, EdgeKind, NodeFlags, NodeId, NodeKind,
+    Visibility, short_hash, snippet_hash,
 };
 use tree_sitter::{Node, Parser};
 
@@ -77,6 +77,58 @@ impl RustAdapter {
         file: &SourceFile<'_>,
         package: &PackageContext<'_>,
     ) -> Result<ParsedFile, ParseError> {
+        Ok(self.parse_source(file, package, &package.root())?.parsed)
+    }
+
+    /// Parses a crate root and every `mod x;` file the loader can supply.
+    ///
+    /// Candidates come from `#[path = "..."]` when present, otherwise
+    /// `<dir>/<name>.rs` then `<dir>/<name>/mod.rs`. A module whose file is not
+    /// found still produces its declaration and nothing else.
+    pub fn parse_crate<F>(
+        &mut self,
+        root: &SourceFile<'_>,
+        package: &PackageContext<'_>,
+        load: F,
+    ) -> Result<ParsedFile, ParseError>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
+        let mut nodes = Vec::new();
+        let mut edges = Vec::new();
+        let mut seen = HashSet::new();
+        let mut queue = vec![(root.path.to_owned(), root.source.to_owned(), package.root())];
+
+        while let Some((path, source, scope)) = queue.pop() {
+            if !seen.insert(path.clone()) {
+                continue;
+            }
+            let file = SourceFile {
+                path: &path,
+                source: &source,
+            };
+            let parsed = self.parse_source(&file, package, &scope)?;
+            nodes.extend(parsed.parsed.nodes);
+            edges.extend(parsed.parsed.edges);
+            for module in parsed.modules {
+                for candidate in module.candidates {
+                    if let Some(child) = load(&candidate) {
+                        queue.push((candidate, child, module.scope.clone()));
+                        break;
+                    }
+                }
+            }
+        }
+
+        Ok(ParsedFile { nodes, edges })
+    }
+
+    fn parse_source(
+        &mut self,
+        file: &SourceFile<'_>,
+        package: &PackageContext<'_>,
+        scope: &str,
+    ) -> Result<ParsedSource, ParseError> {
         let tree = self
             .parser
             .parse(file.source, None)
@@ -91,36 +143,54 @@ impl RustAdapter {
             });
         }
 
-        let nodes = collect_nodes(root, file, package);
+        let (nodes, modules) = collect_nodes(root, file, package, scope);
         let edges = collect_edges(root, file.source, &nodes);
 
-        Ok(ParsedFile { nodes, edges })
+        Ok(ParsedSource {
+            parsed: ParsedFile { nodes, edges },
+            modules,
+        })
     }
 }
 
 // ---------------------------------------------------------------- nodes
 
+/// A module declared as `mod x;` and the files that may hold it.
+struct FileModule {
+    candidates: Vec<String>,
+    scope: String,
+}
+
+struct ParsedSource {
+    parsed: ParsedFile,
+    modules: Vec<FileModule>,
+}
+
 fn collect_nodes(
     root: Node<'_>,
     file: &SourceFile<'_>,
     package: &PackageContext<'_>,
-) -> Vec<CodeNode> {
+    scope: &str,
+) -> (Vec<CodeNode>, Vec<FileModule>) {
     let mut walker = Walker {
         source: file.source,
+        file: file.path,
         candidates: Vec::new(),
+        modules: Vec::new(),
     };
-    walker.candidates.push(Candidate {
-        kind: NodeKind::File,
-        name: file_stem(file.path).to_owned(),
-        qualified_name: file.path.to_owned(),
-        range: ByteRange::new(root.start_byte(), root.end_byte()),
-        signature: String::new(),
-    });
-    walker.walk_children(root, &package.root());
+    walker.push(
+        NodeKind::File,
+        file_stem(file.path),
+        file.path,
+        root,
+        Visibility::Public,
+        false,
+    );
+    walker.walk_children(root, scope, Visibility::Module, false);
 
     let package_key = package.key();
     let disambiguators = disambiguators(&walker.candidates);
-    walker
+    let nodes = walker
         .candidates
         .into_iter()
         .zip(disambiguators)
@@ -135,18 +205,27 @@ fn collect_nodes(
             kind: candidate.kind,
             name: candidate.name,
             qualified_name: candidate.qualified_name,
-            file: file.path.to_owned(),
+            file: candidate.file,
             range: candidate.range,
+            visibility: candidate.visibility,
+            flags: NodeFlags {
+                is_test: candidate.is_test,
+                ..NodeFlags::default()
+            },
         })
-        .collect()
+        .collect();
+    (nodes, walker.modules)
 }
 
 struct Candidate {
     kind: NodeKind,
     name: String,
     qualified_name: String,
+    file: String,
     range: ByteRange,
     signature: String,
+    visibility: Visibility,
+    is_test: bool,
 }
 
 /// Empty when the `(kind, qualified name)` pair is unique; a signature hash when
@@ -205,9 +284,20 @@ fn first_error(node: Node<'_>) -> Option<Node<'_>> {
     None
 }
 
+fn join_path(dir: &str, relative: &str) -> String {
+    let relative = relative.strip_prefix("./").unwrap_or(relative);
+    if dir.is_empty() {
+        relative.to_owned()
+    } else {
+        format!("{dir}/{relative}")
+    }
+}
+
 struct Walker<'a> {
     source: &'a str,
+    file: &'a str,
     candidates: Vec<Candidate>,
+    modules: Vec<FileModule>,
 }
 
 impl<'a> Walker<'a> {
@@ -219,13 +309,24 @@ impl<'a> Walker<'a> {
         node.child_by_field_name(name).map(|child| self.text(child))
     }
 
-    fn push(&mut self, kind: NodeKind, name: &str, qualified_name: &str, node: Node<'_>) {
+    fn push(
+        &mut self,
+        kind: NodeKind,
+        name: &str,
+        qualified_name: &str,
+        node: Node<'_>,
+        visibility: Visibility,
+        is_test: bool,
+    ) {
         self.candidates.push(Candidate {
             kind,
             name: name.to_owned(),
             qualified_name: qualified_name.to_owned(),
+            file: self.file.to_owned(),
             range: ByteRange::new(node.start_byte(), node.end_byte()),
             signature: self.signature(node),
+            visibility,
+            is_test,
         });
     }
 
@@ -240,32 +341,121 @@ impl<'a> Walker<'a> {
             .join(" ")
     }
 
-    fn walk_children(&mut self, node: Node<'_>, scope: &str) {
+    /// Attributes are siblings that precede the declaration in tree-sitter-rust.
+    fn attributes(&self, node: Node<'_>) -> Vec<String> {
+        let mut out = Vec::new();
+        let mut current = node.prev_sibling();
+        while let Some(previous) = current {
+            if previous.kind() != "attribute_item" {
+                break;
+            }
+            out.push(self.text(previous).to_owned());
+            current = previous.prev_sibling();
+        }
+        out
+    }
+
+    fn is_test(&self, node: Node<'_>) -> bool {
+        self.attributes(node).iter().any(|attribute| {
+            let compact: String = attribute.chars().filter(|c| !c.is_whitespace()).collect();
+            compact.contains("#[test]") || compact.contains("#[cfg(test)]")
+        })
+    }
+
+    fn path_attribute(&self, node: Node<'_>) -> Option<String> {
+        for attribute in self.attributes(node) {
+            let compact: String = attribute.chars().filter(|c| !c.is_whitespace()).collect();
+            if let Some(rest) = compact.strip_prefix("#[path=\"")
+                && let Some(end) = rest.find('"')
+            {
+                return Some(rest[..end].to_owned());
+            }
+        }
+        None
+    }
+
+    /// Explicit modifier, otherwise the inherited tier. `03 §5.1` maps
+    /// `pub(super)` and `pub(in path)` to the crate tier.
+    fn visibility(&self, node: Node<'_>, inherited: Visibility) -> Visibility {
         let mut cursor = node.walk();
         let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
         for child in children {
-            self.walk(child, scope);
+            if child.kind() != "visibility_modifier" {
+                continue;
+            }
+            let text = self.text(child).trim();
+            return match text {
+                "pub" => Visibility::Public,
+                "pub(crate)" => Visibility::Crate,
+                "pub(self)" => Visibility::Module,
+                text if text.starts_with("pub(super)") => Visibility::Crate,
+                text if text.starts_with("pub(in ") => Visibility::Crate,
+                _ => Visibility::Unknown,
+            };
+        }
+        inherited
+    }
+
+    fn walk_children(&mut self, node: Node<'_>, scope: &str, inherited: Visibility, in_test: bool) {
+        let mut cursor = node.walk();
+        let children: Vec<Node<'_>> = node.children(&mut cursor).collect();
+        for child in children {
+            self.walk(child, scope, inherited, in_test);
         }
     }
 
-    fn walk(&mut self, node: Node<'_>, scope: &str) {
+    fn walk(&mut self, node: Node<'_>, scope: &str, inherited: Visibility, in_test: bool) {
+        let visibility = self.visibility(node, inherited);
+        let is_test = in_test || self.is_test(node);
+
         match node.kind() {
             "mod_item" => {
                 let Some(name) = self.field(node, "name") else {
                     return;
                 };
                 let qualified_name = format!("{scope}::{name}");
-                self.push(NodeKind::Module, name, &qualified_name, node);
-                if let Some(body) = node.child_by_field_name("body") {
-                    self.walk_children(body, &qualified_name);
+                self.push(
+                    NodeKind::Module,
+                    name,
+                    &qualified_name,
+                    node,
+                    visibility,
+                    is_test,
+                );
+                match node.child_by_field_name("body") {
+                    Some(body) => {
+                        self.walk_children(body, &qualified_name, Visibility::Module, is_test)
+                    }
+                    None => {
+                        let directory = self
+                            .file
+                            .rsplit_once('/')
+                            .map_or("", |(directory, _)| directory);
+                        let candidates = match self.path_attribute(node) {
+                            Some(path) => vec![join_path(directory, &path)],
+                            None => vec![
+                                join_path(directory, &format!("{name}.rs")),
+                                join_path(directory, &format!("{name}/mod.rs")),
+                            ],
+                        };
+                        self.modules.push(FileModule {
+                            candidates,
+                            scope: qualified_name,
+                        });
+                    }
                 }
             }
-            "struct_item" => {
+            "struct_item" | "union_item" => {
                 let Some(name) = self.field(node, "name") else {
                     return;
                 };
+                let kind = if node.kind() == "struct_item" {
+                    NodeKind::Struct
+                } else {
+                    NodeKind::Union
+                };
                 let qualified_name = format!("{scope}::{name}");
-                self.push(NodeKind::Struct, name, &qualified_name, node);
+                self.push(kind, name, &qualified_name, node, visibility, is_test);
                 if let Some(body) = node.child_by_field_name("body") {
                     let mut cursor = body.walk();
                     let children: Vec<Node<'_>> = body.children(&mut cursor).collect();
@@ -276,11 +466,14 @@ impl<'a> Walker<'a> {
                         let Some(field) = self.field(child, "name") else {
                             continue;
                         };
+                        let field_visibility = self.visibility(child, Visibility::Module);
                         self.push(
                             NodeKind::Field,
                             field,
                             &format!("{qualified_name}::{field}"),
                             child,
+                            field_visibility,
+                            is_test,
                         );
                     }
                 }
@@ -290,7 +483,14 @@ impl<'a> Walker<'a> {
                     return;
                 };
                 let qualified_name = format!("{scope}::{name}");
-                self.push(NodeKind::Enum, name, &qualified_name, node);
+                self.push(
+                    NodeKind::Enum,
+                    name,
+                    &qualified_name,
+                    node,
+                    visibility,
+                    is_test,
+                );
                 if let Some(body) = node.child_by_field_name("body") {
                     let mut cursor = body.walk();
                     let children: Vec<Node<'_>> = body.children(&mut cursor).collect();
@@ -306,6 +506,8 @@ impl<'a> Walker<'a> {
                             variant,
                             &format!("{qualified_name}::{variant}"),
                             child,
+                            visibility,
+                            is_test,
                         );
                     }
                 }
@@ -315,9 +517,16 @@ impl<'a> Walker<'a> {
                     return;
                 };
                 let qualified_name = format!("{scope}::{name}");
-                self.push(NodeKind::Trait, name, &qualified_name, node);
+                self.push(
+                    NodeKind::Trait,
+                    name,
+                    &qualified_name,
+                    node,
+                    visibility,
+                    is_test,
+                );
                 if let Some(body) = node.child_by_field_name("body") {
-                    self.walk_methods(body, &qualified_name, true);
+                    self.walk_methods(body, &qualified_name, true, visibility, is_test);
                 }
             }
             "impl_item" => {
@@ -329,21 +538,87 @@ impl<'a> Walker<'a> {
                 };
                 let qualified_name = format!("{scope}::{target}");
                 if let Some(body) = node.child_by_field_name("body") {
-                    self.walk_methods(body, &qualified_name, false);
+                    self.walk_methods(body, &qualified_name, false, Visibility::Module, is_test);
                 }
             }
             "function_item" => {
                 let Some(name) = self.field(node, "name") else {
                     return;
                 };
-                self.push(NodeKind::Function, name, &format!("{scope}::{name}"), node);
+                self.push(
+                    NodeKind::Function,
+                    name,
+                    &format!("{scope}::{name}"),
+                    node,
+                    visibility,
+                    is_test,
+                );
+            }
+            "type_item" => {
+                let Some(name) = self.field(node, "name") else {
+                    return;
+                };
+                self.push(
+                    NodeKind::TypeAlias,
+                    name,
+                    &format!("{scope}::{name}"),
+                    node,
+                    visibility,
+                    is_test,
+                );
+            }
+            "const_item" => {
+                let Some(name) = self.field(node, "name") else {
+                    return;
+                };
+                self.push(
+                    NodeKind::Constant,
+                    name,
+                    &format!("{scope}::{name}"),
+                    node,
+                    visibility,
+                    is_test,
+                );
+            }
+            "static_item" => {
+                let Some(name) = self.field(node, "name") else {
+                    return;
+                };
+                self.push(
+                    NodeKind::Static,
+                    name,
+                    &format!("{scope}::{name}"),
+                    node,
+                    visibility,
+                    is_test,
+                );
+            }
+            "macro_definition" => {
+                let Some(name) = self.field(node, "name") else {
+                    return;
+                };
+                self.push(
+                    NodeKind::Macro,
+                    name,
+                    &format!("{scope}::{name}"),
+                    node,
+                    visibility,
+                    is_test,
+                );
             }
             _ => {}
         }
     }
 
     /// Methods under an `impl` (bodies required) or a `trait` (signatures allowed).
-    fn walk_methods(&mut self, body: Node<'_>, scope: &str, signatures_allowed: bool) {
+    fn walk_methods(
+        &mut self,
+        body: Node<'_>,
+        scope: &str,
+        signatures_allowed: bool,
+        inherited: Visibility,
+        in_test: bool,
+    ) {
         let mut cursor = body.walk();
         let children: Vec<Node<'_>> = body.children(&mut cursor).collect();
         for child in children {
@@ -365,7 +640,16 @@ impl<'a> Walker<'a> {
             } else {
                 NodeKind::Method
             };
-            self.push(kind, name, &format!("{scope}::{name}"), child);
+            let visibility = self.visibility(child, inherited);
+            let is_test = in_test || self.is_test(child);
+            self.push(
+                kind,
+                name,
+                &format!("{scope}::{name}"),
+                child,
+                visibility,
+                is_test,
+            );
         }
     }
 

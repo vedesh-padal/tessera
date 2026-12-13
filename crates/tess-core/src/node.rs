@@ -1,6 +1,6 @@
 //! A node as the adapters produce it: byte offsets in, no positions yet.
 
-use crate::{NodeId, NodeKind};
+use crate::{NodeFlags, NodeId, NodeKind, Visibility};
 
 /// Half-open byte offsets into the file. The protocol converts them to
 /// line/character at the boundary (`03 §2.2`).
@@ -27,4 +27,6 @@ pub struct CodeNode {
     /// Workspace-relative POSIX path.
     pub file: String,
     pub range: ByteRange,
+    pub visibility: Visibility,
+    pub flags: NodeFlags,
 }

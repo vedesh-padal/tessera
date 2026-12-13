@@ -1,12 +1,13 @@
 # from	kind	to	confidence	evidenceStart	evidenceEnd
-rust_small::Point	implements	rust_small::Shape	syntactic	924	945
-rust_small::distance	references	rust_small::Point	syntactic	1040	1045
-rust_small::inner::describe	references	rust_small::inner::Mode	syntactic	320	324
-rust_small::sample	calls	rust_small::Point::manhattan	syntactic	1201	1214
-rust_small::sample	calls	rust_small::Point::new	syntactic	1171	1187
-rust_small::sample	calls	rust_small::distance	syntactic	1391	1406
-rust_small::sample	calls	rust_small::inner::describe	syntactic	1232	1253
-rust_small::sample	references	rust_small::Point	syntactic	1130	1135
-rust_small::sample	references	rust_small::inner::Mode	syntactic	1144	1148
+rust_small::Point	implements	rust_small::Shape	syntactic	1005	1026
+rust_small::distance	references	rust_small::Point	syntactic	1121	1126
+rust_small::external::helper	references	rust_small::external::Handle	syntactic	126	132
+rust_small::inner::describe	references	rust_small::inner::Mode	syntactic	401	405
+rust_small::sample	calls	rust_small::Point::manhattan	syntactic	1282	1295
+rust_small::sample	calls	rust_small::Point::new	syntactic	1252	1268
+rust_small::sample	calls	rust_small::distance	syntactic	1472	1487
+rust_small::sample	calls	rust_small::inner::describe	syntactic	1313	1334
+rust_small::sample	references	rust_small::Point	syntactic	1211	1216
+rust_small::sample	references	rust_small::inner::Mode	syntactic	1225	1229
 src/lib.rs	imports	rust_small::inner::Mode	resolved	154	177
 src/lib.rs	re_exports	rust_small::inner::Mode	resolved	179	220

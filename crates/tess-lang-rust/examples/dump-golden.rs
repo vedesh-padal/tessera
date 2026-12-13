@@ -21,12 +21,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         manifest: "fixtures/rust-small/Cargo.toml",
         name: "rust-small",
     };
-    let parsed = adapter.parse_file(
+    let parsed = adapter.parse_crate(
         &SourceFile {
             path: "src/lib.rs",
             source: &source,
         },
         &package,
+        |path| fs::read_to_string(root.join(path)).ok(),
     )?;
 
     if std::env::args().nth(1).as_deref() == Some("edges") {
@@ -38,12 +39,14 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 fn render_nodes(nodes: &[CodeNode]) -> String {
-    let mut rows: Vec<(&str, &str, usize, usize)> = nodes
+    let mut rows: Vec<(&str, &str, &str, bool, usize, usize)> = nodes
         .iter()
         .map(|node| {
             (
                 node.kind.as_str(),
                 node.qualified_name.as_str(),
+                node.visibility.as_str(),
+                node.flags.is_test,
                 node.range.start,
                 node.range.end,
             )
@@ -53,12 +56,14 @@ fn render_nodes(nodes: &[CodeNode]) -> String {
         left.1
             .cmp(right.1)
             .then(left.0.cmp(right.0))
-            .then(left.2.cmp(&right.2))
+            .then(left.4.cmp(&right.4))
     });
 
-    let mut out = String::from("# kind\tqualifiedName\tstartByte\tendByte\n");
-    for (kind, qualified_name, start, end) in rows {
-        out.push_str(&format!("{kind}\t{qualified_name}\t{start}\t{end}\n"));
+    let mut out = String::from("# kind\tqualifiedName\tvisibility\tisTest\tstartByte\tendByte\n");
+    for (kind, qualified_name, visibility, is_test, start, end) in rows {
+        out.push_str(&format!(
+            "{kind}\t{qualified_name}\t{visibility}\t{is_test}\t{start}\t{end}\n"
+        ));
     }
     out
 }

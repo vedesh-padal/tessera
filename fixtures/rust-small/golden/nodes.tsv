@@ -1,18 +1,37 @@
-# kind	qualifiedName	startByte	endByte
-struct	rust_small::Point	452	504
-method	rust_small::Point::area	951	1016
-method	rust_small::Point::manhattan	593	667
-constructor	rust_small::Point::new	523	587
-constructor	rust_small::Point::origin	813	872
-field	rust_small::Point::x	475	485
-field	rust_small::Point::y	491	501
-trait	rust_small::Shape	876	922
-method	rust_small::Shape::area	898	920
-function	rust_small::distance	1020	1110
-module	rust_small::inner	222	450
-enum	rust_small::inner::Mode	242	291
-variant	rust_small::inner::Mode::Fast	266	270
-variant	rust_small::inner::Mode::Safe	280	284
-function	rust_small::inner::describe	297	448
-function	rust_small::sample	1112	1412
-file	src/lib.rs	0	1413
+# kind	qualifiedName	visibility	isTest	startByte	endByte
+type_alias	rust_small::Alias	public	false	1593	1616
+union	rust_small::Bits	public	false	1535	1591
+field	rust_small::Bits::part	public	false	1576	1588
+field	rust_small::Bits::whole	public	false	1556	1570
+constant	rust_small::LIMIT	public	false	1618	1645
+static	rust_small::NAME	public	false	1647	1681
+struct	rust_small::Point	public	false	533	585
+method	rust_small::Point::area	module	false	1032	1097
+method	rust_small::Point::manhattan	public	false	674	748
+constructor	rust_small::Point::new	public	false	604	668
+constructor	rust_small::Point::origin	public	false	894	953
+field	rust_small::Point::x	public	false	556	566
+field	rust_small::Point::y	public	false	572	582
+trait	rust_small::Shape	public	false	957	1003
+method	rust_small::Shape::area	public	false	979	1001
+function	rust_small::crate_only	crate	false	1757	1806
+function	rust_small::distance	public	false	1101	1191
+macro	rust_small::double	module	false	1683	1755
+function	rust_small::doubles_a_number	module	true	1840	1896
+module	rust_small::external	public	false	1516	1533
+struct	rust_small::external::Handle	public	false	60	98
+field	rust_small::external::Handle::id	public	false	84	95
+function	rust_small::external::helper	crate	false	100	157
+module	rust_small::inner	public	false	222	531
+enum	rust_small::inner::Mode	public	false	242	291
+variant	rust_small::inner::Mode::Fast	public	false	266	270
+variant	rust_small::inner::Mode::Safe	public	false	280	284
+function	rust_small::inner::describe	public	false	378	529
+function	rust_small::inner::inner_only	crate	false	333	372
+function	rust_small::inner::parent_only	crate	false	297	327
+function	rust_small::private_helper	module	false	1808	1830
+function	rust_small::sample	public	false	1193	1493
+module	rust_small::tests	module	true	1911	2002
+function	rust_small::tests::doubles_again	module	true	1939	2000
+file	src/lib.rs	public	false	0	2003
+file	src/other.rs	public	false	0	158

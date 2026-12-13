@@ -12,6 +12,10 @@ pub mod inner {
         Safe,
     }
 
+    pub(super) fn parent_only() {}
+
+    pub(in crate::inner) fn inner_only() {}
+
     pub fn describe(mode: &Mode) -> &'static str {
         match mode {
             Mode::Fast => "fast",
@@ -65,4 +69,43 @@ pub fn sample(p: &Point, mode: &Mode) -> i32 {
     debug_assert!(p.manhattan() > 0);
     let _ = label;
     distance(p, &q) + d
+}
+
+#[path = "other.rs"]
+pub mod external;
+
+pub union Bits {
+    pub whole: u32,
+    pub part: u8,
+}
+
+pub type Alias = Point;
+
+pub const LIMIT: usize = 8;
+
+pub static NAME: &str = "tessera";
+
+macro_rules! double {
+    ($value:expr) => {
+        $value * 2
+    };
+}
+
+pub(crate) fn crate_only() -> usize {
+    LIMIT
+}
+
+fn private_helper() {}
+
+#[test]
+fn doubles_a_number() {
+    assert_eq!(double!(2), 4);
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn doubles_again() {
+        assert_eq!(double!(2), 4);
+    }
 }

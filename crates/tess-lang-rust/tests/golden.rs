@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::fs;
 use std::path::PathBuf;
 
-use tess_core::{CodeEdge, CodeNode, Confidence, EdgeKind, NodeKind};
+use tess_core::{CodeEdge, CodeNode, Confidence, EdgeKind, NodeKind, Visibility};
 use tess_graph::Graph;
 use tess_lang_rust::{PackageContext, ParseError, ParsedFile, RustAdapter, SourceFile};
 
@@ -28,12 +28,14 @@ fn parse(source: &str) -> Result<ParsedFile, ParseError> {
 }
 
 fn render_nodes(nodes: &[CodeNode]) -> String {
-    let mut rows: Vec<(&str, &str, usize, usize)> = nodes
+    let mut rows: Vec<(&str, &str, &str, bool, usize, usize)> = nodes
         .iter()
         .map(|node| {
             (
                 node.kind.as_str(),
                 node.qualified_name.as_str(),
+                node.visibility.as_str(),
+                node.flags.is_test,
                 node.range.start,
                 node.range.end,
             )
@@ -43,12 +45,14 @@ fn render_nodes(nodes: &[CodeNode]) -> String {
         left.1
             .cmp(right.1)
             .then(left.0.cmp(right.0))
-            .then(left.2.cmp(&right.2))
+            .then(left.4.cmp(&right.4))
     });
 
-    let mut out = String::from("# kind\tqualifiedName\tstartByte\tendByte\n");
-    for (kind, qualified_name, start, end) in rows {
-        out.push_str(&format!("{kind}\t{qualified_name}\t{start}\t{end}\n"));
+    let mut out = String::from("# kind\tqualifiedName\tvisibility\tisTest\tstartByte\tendByte\n");
+    for (kind, qualified_name, visibility, is_test, start, end) in rows {
+        out.push_str(&format!(
+            "{kind}\t{qualified_name}\t{visibility}\t{is_test}\t{start}\t{end}\n"
+        ));
     }
     out
 }
@@ -100,14 +104,29 @@ fn first_difference(expected: &str, actual: &str) -> String {
     )
 }
 
-fn fixture() -> ParsedFile {
-    let source = fs::read_to_string(fixture_root().join("src/lib.rs")).expect("fixture source");
-    parse(&source).expect("the fixture parses")
+fn parse_fixture() -> ParsedFile {
+    let root = fixture_root();
+    let source = fs::read_to_string(root.join("src/lib.rs")).expect("fixture source");
+    let mut adapter = RustAdapter::new().expect("the Rust grammar loads");
+    let package = PackageContext {
+        manifest: "fixtures/rust-small/Cargo.toml",
+        name: "rust-small",
+    };
+    adapter
+        .parse_crate(
+            &SourceFile {
+                path: "src/lib.rs",
+                source: &source,
+            },
+            &package,
+            |path| fs::read_to_string(root.join(path)).ok(),
+        )
+        .expect("the fixture parses")
 }
 
 #[test]
 fn the_fixture_produces_the_golden_node_set() {
-    let parsed = fixture();
+    let parsed = parse_fixture();
     let graph = Graph::with_edges(parsed.nodes, parsed.edges);
     assert!(!graph.is_empty(), "the fixture has declarations");
 
@@ -125,7 +144,7 @@ fn the_fixture_produces_the_golden_node_set() {
 
 #[test]
 fn the_fixture_produces_the_golden_edge_set() {
-    let parsed = fixture();
+    let parsed = parse_fixture();
 
     let expected =
         fs::read_to_string(fixture_root().join("golden/edges.tsv")).expect("golden edges");
@@ -141,7 +160,7 @@ fn the_fixture_produces_the_golden_edge_set() {
 
 #[test]
 fn no_edge_is_exact_without_a_language_server() {
-    let parsed = fixture();
+    let parsed = parse_fixture();
     assert!(!parsed.edges.is_empty(), "the fixture has edges");
     for edge in &parsed.edges {
         assert_ne!(
@@ -301,4 +320,43 @@ fn caller(s: &S) -> i32 { s.area() }
 fn a_malformed_file_is_an_error_not_a_panic() {
     let error = parse("fn broken( {").expect_err("a syntax error is reported");
     assert!(matches!(error, ParseError::Syntax { .. }), "got {error:?}");
+}
+
+#[test]
+fn visibility_and_test_flags_follow_the_declarations() {
+    let parsed = parse_fixture();
+    let by_name = |name: &str| {
+        parsed
+            .nodes
+            .iter()
+            .find(|node| node.name == name)
+            .unwrap_or_else(|| panic!("missing node {name}"))
+    };
+
+    assert_eq!(by_name("crate_only").visibility, Visibility::Crate);
+    assert_eq!(by_name("private_helper").visibility, Visibility::Module);
+    assert_eq!(by_name("parent_only").visibility, Visibility::Crate);
+    assert_eq!(by_name("inner_only").visibility, Visibility::Crate);
+    assert_eq!(by_name("Point").visibility, Visibility::Public);
+
+    assert!(by_name("doubles_a_number").flags.is_test);
+    assert!(
+        by_name("tests").flags.is_test,
+        "#[cfg(test)] marks the module"
+    );
+    assert!(by_name("doubles_again").flags.is_test, "and its children");
+    assert!(!by_name("distance").flags.is_test);
+}
+
+#[test]
+fn a_path_module_is_resolved_to_a_second_file() {
+    let parsed = parse_fixture();
+    let handle = parsed
+        .nodes
+        .iter()
+        .find(|node| node.qualified_name == "rust_small::external::Handle")
+        .expect("the #[path] module is parsed");
+
+    assert_eq!(handle.file, "src/other.rs");
+    assert_eq!(handle.visibility, Visibility::Public);
 }
