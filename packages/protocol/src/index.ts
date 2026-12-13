@@ -5,10 +5,54 @@
 
 export const PROTOCOL_VERSION = 1;
 
+export interface AggregateEdge {
+  confidence: Confidence;
+  count: number;
+  from: string;
+  kind: EdgeKind;
+  to: string;
+}
+
+export type BoundaryDirection = "in" | "out";
+
+export interface BoundaryStub {
+  count: number;
+  direction: BoundaryDirection;
+  id: string;
+  label: string;
+  targetId?: string | null;
+}
+
 export interface CacheState {
   revision?: number | null;
   state: string;
 }
+
+export interface CameraState {
+  dpr: number;
+  viewport: CameraViewport;
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface CameraViewport {
+  height: number;
+  width: number;
+}
+
+export interface CanvasFilters {
+  diff: DiffFilter;
+  edgeKinds: EdgeKind[];
+  external: boolean;
+  heatmap: Heatmap;
+  kinds?: NodeKind[] | null;
+  languages: string[];
+  tests: boolean;
+  visibility: VisibilityFilter;
+}
+
+export type ChangeBit = "signature" | "body" | "visibility" | "documentation" | "flags";
 
 export interface ClientCapabilities {
   git?: boolean;
@@ -21,12 +65,40 @@ export interface ClientInfo {
   version: string;
 }
 
+export type Confidence = "exact" | "resolved" | "syntactic" | "heuristic";
+
+export type DiffFilter = "all" | "added" | "removed" | "modified" | "moved" | "renamed" | "unchanged" | "conflict";
+
+export interface DiffState {
+  bits: ChangeBit[];
+  status: DiffStatus;
+}
+
+export type DiffStatus = "added" | "removed" | "modified" | "moved" | "renamed" | "unchanged" | "conflict";
+
+export type EdgeKind = "contains" | "declares" | "calls" | "references" | "imports" | "re_exports" | "implements";
+
+export interface GraphScene {
+  aggregates: AggregateEdge[];
+  apiVersion: number;
+  boundaries: BoundaryStub[];
+  camera: CameraState;
+  canvasId: string;
+  edges: SceneEdge[];
+  extent: Rect;
+  level: SceneLevel;
+  nodes: SceneNode[];
+  revision: number;
+}
+
 export interface HealthResult {
   memory: number;
   revision?: number | null;
   status: string;
   uptime: number;
 }
+
+export type Heatmap = "none" | "complexity" | "churn" | "fanIn";
 
 export interface InitializeParams {
   auth?: string | null;
@@ -51,9 +123,93 @@ export interface Limits {
   maxNodes?: number | null;
 }
 
+export interface NodeFlags {
+  isAbstract?: boolean;
+  isAnnotation?: boolean;
+  isAsync?: boolean;
+  isComponent?: boolean;
+  isDataclass?: boolean;
+  isDeprecated?: boolean;
+  isEmbedded?: boolean;
+  isEntrypoint?: boolean;
+  isExternal?: boolean;
+  isGenerated?: boolean;
+  isGeneric?: boolean;
+  isRecord?: boolean;
+  isSealed?: boolean;
+  isStatic?: boolean;
+  isTest?: boolean;
+}
+
 export type NodeKind = "workspace" | "package" | "crate" | "directory" | "file" | "module" | "class" | "struct" | "interface" | "trait" | "enum" | "union" | "variant" | "type_alias" | "function" | "method" | "constructor" | "field" | "constant" | "static" | "macro" | "decorator" | "external_package";
 
+export interface OverlayAnchorState {
+  claimIds: string[];
+  overlayPath: string;
+  unanchored: boolean;
+}
+
+export interface Rect {
+  h: number;
+  w: number;
+  x: number;
+  y: number;
+}
+
+export interface SceneEdge {
+  confidence: Confidence;
+  count: number;
+  from: string;
+  id: string;
+  kind: EdgeKind;
+  points: number[][];
+  to: string;
+  width: number;
+}
+
+export type SceneLevel = "architecture" | "package" | "module" | "code";
+
+export interface SceneMetrics {
+  complexity: number;
+  fanIn: number;
+  fanOut: number;
+  loc: number;
+}
+
+export interface SceneNode {
+  codeLines?: string[] | null;
+  depth: number;
+  diff?: DiffState | null;
+  flags: NodeFlags;
+  h: number;
+  id: string;
+  kind: NodeKind;
+  metrics: SceneMetrics;
+  name: string;
+  overlay?: OverlayAnchorState | null;
+  parentId?: string | null;
+  qualifiedName: string;
+  signature?: string | null;
+  visibility: Visibility;
+  w: number;
+  x: number;
+  y: number;
+}
+
+export interface SceneRequest {
+  camera: CameraState;
+  canvasId: string;
+  filters: CanvasFilters;
+  level?: SceneLevel | null;
+  margin?: number | null;
+  revision?: number | null;
+}
+
 export interface ShutdownResult {}
+
+export type Visibility = "public" | "crate" | "module" | "private" | "protected" | "unknown";
+
+export type VisibilityFilter = "all" | "public" | "crate" | "module" | "private" | "protected" | "unknown";
 
 export interface WorkspaceFolder {
   name: string;

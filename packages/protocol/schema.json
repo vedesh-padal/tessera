@@ -1,5 +1,72 @@
 {
   "$defs": {
+    "AggregateEdge": {
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EdgeKind"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "from",
+        "to",
+        "kind",
+        "count",
+        "confidence"
+      ],
+      "type": "object"
+    },
+    "BoundaryDirection": {
+      "enum": [
+        "in",
+        "out"
+      ],
+      "type": "string"
+    },
+    "BoundaryStub": {
+      "properties": {
+        "count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "direction": {
+          "$ref": "#/$defs/BoundaryDirection"
+        },
+        "id": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "targetId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "direction",
+        "count"
+      ],
+      "type": "object"
+    },
     "CacheState": {
       "properties": {
         "revision": {
@@ -20,6 +87,117 @@
         "state"
       ],
       "type": "object"
+    },
+    "CameraState": {
+      "description": "Camera in world units (`04 §2`).",
+      "properties": {
+        "dpr": {
+          "format": "double",
+          "type": "number"
+        },
+        "viewport": {
+          "$ref": "#/$defs/CameraViewport"
+        },
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        },
+        "zoom": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "zoom",
+        "viewport",
+        "dpr"
+      ],
+      "type": "object"
+    },
+    "CameraViewport": {
+      "properties": {
+        "height": {
+          "format": "double",
+          "type": "number"
+        },
+        "width": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "width",
+        "height"
+      ],
+      "type": "object"
+    },
+    "CanvasFilters": {
+      "description": "Filters carried by the canvas (`01 §8.3`).",
+      "properties": {
+        "diff": {
+          "$ref": "#/$defs/DiffFilter"
+        },
+        "edgeKinds": {
+          "items": {
+            "$ref": "#/$defs/EdgeKind"
+          },
+          "type": "array"
+        },
+        "external": {
+          "type": "boolean"
+        },
+        "heatmap": {
+          "$ref": "#/$defs/Heatmap"
+        },
+        "kinds": {
+          "description": "`null` means every kind.",
+          "items": {
+            "$ref": "#/$defs/NodeKind"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "tests": {
+          "type": "boolean"
+        },
+        "visibility": {
+          "$ref": "#/$defs/VisibilityFilter"
+        }
+      },
+      "required": [
+        "edgeKinds",
+        "visibility",
+        "languages",
+        "tests",
+        "external",
+        "diff",
+        "heatmap"
+      ],
+      "type": "object"
+    },
+    "ChangeBit": {
+      "enum": [
+        "signature",
+        "body",
+        "visibility",
+        "documentation",
+        "flags"
+      ],
+      "type": "string"
     },
     "ClientCapabilities": {
       "properties": {
@@ -50,6 +228,137 @@
       "required": [
         "name",
         "version"
+      ],
+      "type": "object"
+    },
+    "Confidence": {
+      "description": "`exact` is reserved for LSP/SCIP (`03 §3.3`, invariant 5); the syntactic\nadapter never reaches above `resolved`.",
+      "enum": [
+        "exact",
+        "resolved",
+        "syntactic",
+        "heuristic"
+      ],
+      "type": "string"
+    },
+    "DiffFilter": {
+      "description": "`DiffStatus | \"all\"`.",
+      "enum": [
+        "all",
+        "added",
+        "removed",
+        "modified",
+        "moved",
+        "renamed",
+        "unchanged",
+        "conflict"
+      ],
+      "type": "string"
+    },
+    "DiffState": {
+      "properties": {
+        "bits": {
+          "items": {
+            "$ref": "#/$defs/ChangeBit"
+          },
+          "type": "array"
+        },
+        "status": {
+          "$ref": "#/$defs/DiffStatus"
+        }
+      },
+      "required": [
+        "status",
+        "bits"
+      ],
+      "type": "object"
+    },
+    "DiffStatus": {
+      "enum": [
+        "added",
+        "removed",
+        "modified",
+        "moved",
+        "renamed",
+        "unchanged",
+        "conflict"
+      ],
+      "type": "string"
+    },
+    "EdgeKind": {
+      "description": "The edge kinds this build emits. The full vocabulary is larger (`03 §3.1`).",
+      "enum": [
+        "contains",
+        "declares",
+        "calls",
+        "references",
+        "imports",
+        "re_exports",
+        "implements"
+      ],
+      "type": "string"
+    },
+    "GraphScene": {
+      "description": "The scene the webview draws (`03 §9.2`).",
+      "properties": {
+        "aggregates": {
+          "items": {
+            "$ref": "#/$defs/AggregateEdge"
+          },
+          "type": "array"
+        },
+        "apiVersion": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "boundaries": {
+          "items": {
+            "$ref": "#/$defs/BoundaryStub"
+          },
+          "type": "array"
+        },
+        "camera": {
+          "$ref": "#/$defs/CameraState"
+        },
+        "canvasId": {
+          "type": "string"
+        },
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/SceneEdge"
+          },
+          "type": "array"
+        },
+        "extent": {
+          "$ref": "#/$defs/Rect"
+        },
+        "level": {
+          "$ref": "#/$defs/SceneLevel"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/SceneNode"
+          },
+          "type": "array"
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "apiVersion",
+        "revision",
+        "canvasId",
+        "level",
+        "camera",
+        "nodes",
+        "edges",
+        "aggregates",
+        "boundaries",
+        "extent"
       ],
       "type": "object"
     },
@@ -84,6 +393,15 @@
         "uptime"
       ],
       "type": "object"
+    },
+    "Heatmap": {
+      "enum": [
+        "none",
+        "complexity",
+        "churn",
+        "fanIn"
+      ],
+      "type": "string"
     },
     "InitializeParams": {
       "description": "`initialize` params (`03 §9.4`).",
@@ -197,6 +515,74 @@
       },
       "type": "object"
     },
+    "NodeFlags": {
+      "description": "One boolean per property that cuts across kinds. Defaults are \"not observed\".",
+      "properties": {
+        "isAbstract": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isAnnotation": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isAsync": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isComponent": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isDataclass": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isDeprecated": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isEmbedded": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isEntrypoint": {
+          "default": false,
+          "description": "`main`, a bin target, a CLI command, a test runner.",
+          "type": "boolean"
+        },
+        "isExternal": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isGenerated": {
+          "default": false,
+          "description": "Generated code, vendored code, minified output.",
+          "type": "boolean"
+        },
+        "isGeneric": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isRecord": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isSealed": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isStatic": {
+          "default": false,
+          "type": "boolean"
+        },
+        "isTest": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
     "NodeKind": {
       "description": "A construct kind. Tests are flags on a callable, not a kind (`03 §2.1`).",
       "enum": [
@@ -226,9 +612,347 @@
       ],
       "type": "string"
     },
+    "OverlayAnchorState": {
+      "properties": {
+        "claimIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "overlayPath": {
+          "type": "string"
+        },
+        "unanchored": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "overlayPath",
+        "claimIds",
+        "unanchored"
+      ],
+      "type": "object"
+    },
+    "Rect": {
+      "properties": {
+        "h": {
+          "format": "double",
+          "type": "number"
+        },
+        "w": {
+          "format": "double",
+          "type": "number"
+        },
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "type": "object"
+    },
+    "SceneEdge": {
+      "description": "One routed wire (`03 §9.2`).",
+      "properties": {
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "count": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "from": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/EdgeKind"
+        },
+        "points": {
+          "description": "Cubic Bézier control points: `[start, c1, c2, end]`.",
+          "items": {
+            "items": {
+              "format": "double",
+              "type": "number"
+            },
+            "maxItems": 2,
+            "minItems": 2,
+            "type": "array"
+          },
+          "type": "array"
+        },
+        "to": {
+          "type": "string"
+        },
+        "width": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "from",
+        "to",
+        "kind",
+        "confidence",
+        "points",
+        "width",
+        "count"
+      ],
+      "type": "object"
+    },
+    "SceneLevel": {
+      "enum": [
+        "architecture",
+        "package",
+        "module",
+        "code"
+      ],
+      "type": "string"
+    },
+    "SceneMetrics": {
+      "properties": {
+        "complexity": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fanIn": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "fanOut": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "loc": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "loc",
+        "complexity",
+        "fanIn",
+        "fanOut"
+      ],
+      "type": "object"
+    },
+    "SceneNode": {
+      "description": "One block in the scene (`03 §9.2`).",
+      "properties": {
+        "codeLines": {
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "depth": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "diff": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiffState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "flags": {
+          "$ref": "#/$defs/NodeFlags"
+        },
+        "h": {
+          "format": "double",
+          "type": "number"
+        },
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/NodeKind"
+        },
+        "metrics": {
+          "$ref": "#/$defs/SceneMetrics"
+        },
+        "name": {
+          "type": "string"
+        },
+        "overlay": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OverlayAnchorState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "parentId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "qualifiedName": {
+          "type": "string"
+        },
+        "signature": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "visibility": {
+          "$ref": "#/$defs/Visibility"
+        },
+        "w": {
+          "format": "double",
+          "type": "number"
+        },
+        "x": {
+          "format": "double",
+          "type": "number"
+        },
+        "y": {
+          "format": "double",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "qualifiedName",
+        "x",
+        "y",
+        "w",
+        "h",
+        "depth",
+        "flags",
+        "visibility",
+        "metrics"
+      ],
+      "type": "object"
+    },
+    "SceneRequest": {
+      "description": "`layout/scene` params (`03 §9.4`).",
+      "properties": {
+        "camera": {
+          "$ref": "#/$defs/CameraState"
+        },
+        "canvasId": {
+          "type": "string"
+        },
+        "filters": {
+          "$ref": "#/$defs/CanvasFilters"
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SceneLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "margin": {
+          "format": "double",
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "canvasId",
+        "camera",
+        "filters"
+      ],
+      "type": "object"
+    },
     "ShutdownResult": {
       "description": "`shutdown` result: an empty object, per `06 §10`.",
       "type": "object"
+    },
+    "Visibility": {
+      "description": "How far a declaration is visible. Adapters map conservatively.",
+      "oneOf": [
+        {
+          "const": "public",
+          "description": "Exported (`pub`).",
+          "type": "string"
+        },
+        {
+          "const": "crate",
+          "description": "Internal to the package (`pub(crate)`, `pub(super)`, `pub(in path)`).",
+          "type": "string"
+        },
+        {
+          "const": "module",
+          "description": "Module-private or file-private; Rust's default.",
+          "type": "string"
+        },
+        {
+          "const": "private",
+          "description": "Class or instance private.",
+          "type": "string"
+        },
+        {
+          "const": "protected",
+          "description": "OO protected.",
+          "type": "string"
+        },
+        {
+          "const": "unknown",
+          "description": "The adapter could not decide.",
+          "type": "string"
+        }
+      ]
+    },
+    "VisibilityFilter": {
+      "description": "`Visibility | \"all\"`, so the wire keeps the spec's spelling.",
+      "enum": [
+        "all",
+        "public",
+        "crate",
+        "module",
+        "private",
+        "protected",
+        "unknown"
+      ],
+      "type": "string"
     },
     "WorkspaceFolder": {
       "properties": {

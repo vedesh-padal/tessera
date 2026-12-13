@@ -13,10 +13,10 @@ serde.workspace = true
 serde_json.workspace = true
 # Schema generation is a dev/CI concern; the shipped library does not depend on it.
 schemars = { workspace = true, optional = true }
-tess-core = { path = "../tess-core", optional = true }
+tess-core = { path = "../tess-core" }
 
 [features]
-schema = ["dep:schemars", "dep:tess-core", "tess-core/schema"]
+schema = ["dep:schemars", "tess-core/schema"]
 
 [[bin]]
 name = "protocol-schema"

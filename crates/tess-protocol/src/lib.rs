@@ -5,6 +5,7 @@
 pub mod error;
 pub mod framing;
 pub mod message;
+pub mod scene;
 #[cfg(feature = "schema")]
 pub mod schema;
 
@@ -14,4 +15,9 @@ pub use message::{
     CacheState, ClientCapabilities, ClientInfo, HealthResult, Id, Incoming, InitializeParams,
     InitializeResult, Limits, Notification, PROTOCOL_VERSION, Request, Response, ShutdownResult,
     WorkspaceFolder, decode,
+};
+pub use scene::{
+    AggregateEdge, BoundaryDirection, BoundaryStub, CameraState, CameraViewport, CanvasFilters,
+    ChangeBit, DiffFilter, DiffState, DiffStatus, GraphScene, Heatmap, OverlayAnchorState, Rect,
+    SceneEdge, SceneLevel, SceneMetrics, SceneNode, SceneRequest, VisibilityFilter,
 };

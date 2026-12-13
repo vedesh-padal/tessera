@@ -1,0 +1,273 @@
+//! Builds a `GraphScene` from the graph and its layout (`03 §9.2`, `04 §6`).
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use tess_core::{EdgeKind, NodeId};
+use tess_graph::Graph;
+use tess_protocol::{
+    AggregateEdge, BoundaryStub, CameraState, GraphScene, Rect, SceneEdge, SceneLevel,
+    SceneMetrics, SceneNode, SceneRequest,
+};
+
+use crate::{Positions, Rect as LayoutRect};
+
+/// The payload version the scene carries.
+pub const API_VERSION: u32 = 1;
+
+/// World units of prefetch around the viewport (`04 §6.4`).
+pub const DEFAULT_MARGIN: f64 = 200.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SceneError {
+    /// Only Module LOD is implemented (`TASK-008`).
+    UnsupportedLevel(SceneLevel),
+}
+
+/// Scene edges are the reference wires; containment is nesting, not a wire.
+fn is_scene_edge(kind: EdgeKind) -> bool {
+    matches!(
+        kind,
+        EdgeKind::Calls
+            | EdgeKind::References
+            | EdgeKind::Imports
+            | EdgeKind::ReExports
+            | EdgeKind::Implements
+    )
+}
+
+/// Builds the Module-LOD scene for one request.
+pub fn build_scene(
+    graph: &Graph,
+    positions: &Positions,
+    revision: u64,
+    canvas_id: &str,
+    request: &SceneRequest,
+) -> Result<GraphScene, SceneError> {
+    let level = request.level.unwrap_or(SceneLevel::Module);
+    if level != SceneLevel::Module {
+        return Err(SceneError::UnsupportedLevel(level));
+    }
+
+    let parents = parents(graph);
+    let depths = depths(graph, &parents);
+    let viewport = world_viewport(&request.camera, request.margin.unwrap_or(DEFAULT_MARGIN));
+
+    let mut nodes = Vec::new();
+    let mut included: BTreeSet<NodeId> = BTreeSet::new();
+    let mut extent: Option<LayoutRect> = None;
+
+    let mut ordered: Vec<&NodeId> = graph.nodes().iter().map(|node| &node.id).collect();
+    ordered.sort();
+
+    for id in ordered {
+        let Some(node) = graph.nodes().iter().find(|node| &node.id == id) else {
+            continue;
+        };
+        let Some(rect) = positions.get(id) else {
+            continue;
+        };
+        extent = Some(match extent {
+            Some(current) => union(current, *rect),
+            None => *rect,
+        });
+
+        if !intersects(*rect, viewport) {
+            continue;
+        }
+        included.insert(id.clone());
+        nodes.push(SceneNode {
+            id: id.as_str().to_owned(),
+            kind: node.kind,
+            name: node.name.clone(),
+            qualified_name: node.qualified_name.clone(),
+            x: rect.x,
+            y: rect.y,
+            w: rect.w,
+            h: rect.h,
+            parent_id: parents.get(id).map(|parent| parent.as_str().to_owned()),
+            depth: depths.get(id).copied().unwrap_or(0) as u32,
+            flags: node.flags,
+            visibility: node.visibility,
+            signature: None,
+            code_lines: None,
+            metrics: SceneMetrics {
+                loc: 0,
+                complexity: 0,
+                fan_in: 0,
+                fan_out: 0,
+            },
+            diff: None,
+            overlay: None,
+        });
+    }
+
+    let mut edges = Vec::new();
+    for edge in graph.edges() {
+        if !is_scene_edge(edge.kind) {
+            continue;
+        }
+        if !included.contains(&edge.from) || !included.contains(&edge.to) {
+            continue;
+        }
+        let (Some(from), Some(to)) = (positions.get(&edge.from), positions.get(&edge.to)) else {
+            continue;
+        };
+        let points = route(*from, *to);
+        edges.push(SceneEdge {
+            id: edge.id.as_str().to_owned(),
+            from: edge.from.as_str().to_owned(),
+            to: edge.to.as_str().to_owned(),
+            kind: edge.kind,
+            confidence: edge.confidence,
+            points,
+            width: width(edge.kind),
+            count: edge.count as u32,
+        });
+    }
+
+    let extent = extent.map_or(
+        Rect {
+            x: 0.0,
+            y: 0.0,
+            w: 0.0,
+            h: 0.0,
+        },
+        |rect| Rect {
+            x: rect.x,
+            y: rect.y,
+            w: rect.w,
+            h: rect.h,
+        },
+    );
+
+    Ok(GraphScene {
+        api_version: API_VERSION,
+        revision,
+        canvas_id: canvas_id.to_owned(),
+        level,
+        camera: request.camera,
+        nodes,
+        edges,
+        aggregates: Vec::<AggregateEdge>::new(),
+        boundaries: Vec::<BoundaryStub>::new(),
+        extent,
+    })
+}
+
+fn parents(graph: &Graph) -> BTreeMap<NodeId, NodeId> {
+    let mut parents = BTreeMap::new();
+    for edge in graph.edges() {
+        if edge.kind == EdgeKind::Contains {
+            parents.insert(edge.to.clone(), edge.from.clone());
+        }
+    }
+    parents
+}
+
+fn depths(graph: &Graph, parents: &BTreeMap<NodeId, NodeId>) -> BTreeMap<NodeId, usize> {
+    let mut depths = BTreeMap::new();
+    let mut frontier: Vec<NodeId> = graph
+        .nodes()
+        .iter()
+        .filter(|node| !parents.contains_key(&node.id))
+        .map(|node| node.id.clone())
+        .collect();
+    for id in &frontier {
+        depths.insert(id.clone(), 0);
+    }
+    while let Some(current) = frontier.pop() {
+        let depth = depths[&current];
+        for edge in graph.edges() {
+            if edge.kind == EdgeKind::Contains && edge.from == current {
+                depths.insert(edge.to.clone(), depth + 1);
+                frontier.push(edge.to.clone());
+            }
+        }
+    }
+    depths
+}
+
+fn world_viewport(camera: &CameraState, margin: f64) -> LayoutRect {
+    let zoom = camera.zoom.max(0.05);
+    let half_width = camera.viewport.width / zoom / 2.0 + margin;
+    let half_height = camera.viewport.height / zoom / 2.0 + margin;
+    LayoutRect::new(
+        camera.x - half_width,
+        camera.y - half_height,
+        half_width * 2.0,
+        half_height * 2.0,
+    )
+}
+
+fn intersects(rect: LayoutRect, viewport: LayoutRect) -> bool {
+    rect.x < viewport.x + viewport.w
+        && viewport.x < rect.x + rect.w
+        && rect.y < viewport.y + viewport.h
+        && viewport.y < rect.y + rect.h
+}
+
+fn union(left: LayoutRect, right: LayoutRect) -> LayoutRect {
+    let x = left.x.min(right.x);
+    let y = left.y.min(right.y);
+    let right_edge = (left.x + left.w).max(right.x + right.w);
+    let bottom_edge = (left.y + left.h).max(right.y + right.h);
+    LayoutRect::new(x, y, right_edge - x, bottom_edge - y)
+}
+
+fn width(kind: EdgeKind) -> f64 {
+    match kind {
+        EdgeKind::Calls | EdgeKind::Implements => 1.5,
+        _ => 1.0,
+    }
+}
+
+/// Cubic Bézier control points from the source boundary to the target boundary
+/// (`04 §7.1`): perpendicular offset clamped to 24..160.
+fn route(from: LayoutRect, to: LayoutRect) -> Vec<[f64; 2]> {
+    let (fx, fy) = center(from);
+    let (tx, ty) = center(to);
+    let start = boundary(from, (tx, ty));
+    let end = boundary(to, (fx, fy));
+
+    let dx = end.0 - start.0;
+    let dy = end.1 - start.1;
+    let distance = (dx * dx + dy * dy).sqrt().max(1.0);
+    let offset = (distance * 0.18).clamp(24.0, 160.0);
+    let normal = (-dy / distance, dx / distance);
+
+    let control = |t: f64| {
+        [
+            start.0 + dx * t + normal.0 * offset,
+            start.1 + dy * t + normal.1 * offset,
+        ]
+    };
+    vec![
+        [start.0, start.1],
+        control(0.33),
+        control(0.66),
+        [end.0, end.1],
+    ]
+}
+
+fn center(rect: LayoutRect) -> (f64, f64) {
+    (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0)
+}
+
+/// Where the segment from the rect's centre toward `toward` leaves the rect.
+fn boundary(rect: LayoutRect, toward: (f64, f64)) -> (f64, f64) {
+    let (cx, cy) = center(rect);
+    let dx = toward.0 - cx;
+    let dy = toward.1 - cy;
+    let tx = if dx.abs() > f64::EPSILON {
+        (rect.w / 2.0) / dx.abs()
+    } else {
+        f64::INFINITY
+    };
+    let ty = if dy.abs() > f64::EPSILON {
+        (rect.h / 2.0) / dy.abs()
+    } else {
+        f64::INFINITY
+    };
+    let t = tx.min(ty).min(1.0);
+    (cx + dx * t, cy + dy * t)
+}

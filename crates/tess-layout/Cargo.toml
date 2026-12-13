@@ -8,9 +8,13 @@ license.workspace = true
 authors.workspace = true
 repository.workspace = true
 
+[dev-dependencies]
+tess-lang-rust = { path = "../tess-lang-rust" }
+
 [dependencies]
 tess-core = { path = "../tess-core" }
 tess-graph = { path = "../tess-graph" }
+tess-protocol = { path = "../tess-protocol" }
 blake3.workspace = true
 rand_chacha.workspace = true
 

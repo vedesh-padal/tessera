@@ -37,9 +37,9 @@ test("the committed types are exactly what the committed schema renders", () => 
 });
 
 test("an unknown keyword throws with its name and JSON path", () => {
-  const broken = { "x-protocol-version": 1, $defs: { Example: { oneOf: [] } } };
+  const broken = { "x-protocol-version": 1, $defs: { Example: { allOf: [] } } };
 
-  assert.throws(() => renderTypeScript(broken), /oneOf/);
+  assert.throws(() => renderTypeScript(broken), /allOf/);
   assert.throws(() => renderTypeScript(broken), /\$defs\/Example/);
 });
 

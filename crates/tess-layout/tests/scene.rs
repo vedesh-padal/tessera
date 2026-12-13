@@ -1,0 +1,186 @@
+//! The Module-LOD scene: counts, viewport culling and level refusal.
+
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::PathBuf;
+
+use tess_core::EdgeKind;
+use tess_graph::Graph;
+use tess_lang_rust::{PackageContext, RustAdapter, SourceFile};
+use tess_layout::{LayoutOptions, SceneError, build_scene, layout};
+use tess_protocol::{
+    CameraState, CameraViewport, CanvasFilters, DiffFilter, Heatmap, SceneLevel, SceneRequest,
+    VisibilityFilter,
+};
+
+fn fixture_root() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rust-small")
+}
+
+fn fixture() -> Graph {
+    let root = fixture_root();
+    let source = fs::read_to_string(root.join("src/lib.rs")).expect("fixture source");
+    let mut adapter = RustAdapter::new().expect("grammar");
+    let package = PackageContext {
+        manifest: "fixtures/rust-small/Cargo.toml",
+        name: "rust-small",
+    };
+    let parsed = adapter
+        .parse_crate(
+            &SourceFile {
+                path: "src/lib.rs",
+                source: &source,
+            },
+            &package,
+            |module| fs::read_to_string(root.join(module)).ok(),
+        )
+        .expect("fixture parses");
+    Graph::with_edges(parsed.nodes, parsed.edges)
+}
+
+fn positions(graph: &Graph) -> BTreeMap<tess_core::NodeId, tess_layout::Rect> {
+    layout(
+        graph,
+        &BTreeMap::new(),
+        &LayoutOptions {
+            workspace_fingerprint: "fixture:rust-small@1".to_owned(),
+            canvas_root: None,
+            layout_version: 1,
+        },
+    )
+    .positions
+}
+
+fn filters() -> CanvasFilters {
+    CanvasFilters {
+        kinds: None,
+        edge_kinds: Vec::new(),
+        visibility: VisibilityFilter::All,
+        languages: Vec::new(),
+        tests: true,
+        external: true,
+        diff: DiffFilter::All,
+        heatmap: Heatmap::None,
+    }
+}
+
+fn camera(x: f64, y: f64, width: f64, height: f64) -> CameraState {
+    CameraState {
+        x,
+        y,
+        zoom: 1.0,
+        viewport: CameraViewport { width, height },
+        dpr: 1.0,
+    }
+}
+
+fn request(canvas: &str, camera: CameraState, margin: Option<f64>) -> SceneRequest {
+    SceneRequest {
+        canvas_id: canvas.to_owned(),
+        revision: None,
+        camera,
+        level: Some(SceneLevel::Module),
+        filters: filters(),
+        margin,
+    }
+}
+
+fn intersects(x: f64, y: f64, w: f64, h: f64, view: (f64, f64, f64, f64)) -> bool {
+    x < view.0 + view.2 && view.0 < x + w && y < view.1 + view.3 && view.1 < y + h
+}
+
+#[test]
+fn module_scene_has_every_node_and_every_reference_edge() {
+    let graph = fixture();
+    let positions = positions(&graph);
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request(
+            "canvas_root",
+            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(200.0),
+        ),
+    )
+    .expect("module scene");
+
+    assert_eq!(scene.api_version, 1);
+    assert_eq!(scene.level, SceneLevel::Module);
+    assert_eq!(scene.nodes.len(), graph.nodes().len());
+    assert_eq!(scene.nodes.len(), 36);
+    assert_eq!(
+        scene.edges.len(),
+        12,
+        "calls + references + imports + re_exports + implements"
+    );
+    assert!(scene.extent.w > 0.0 && scene.extent.h > 0.0);
+    assert!(
+        scene
+            .edges
+            .iter()
+            .all(|edge| !matches!(edge.kind, EdgeKind::Contains | EdgeKind::Declares))
+    );
+    assert_eq!(scene.nodes.iter().filter(|node| node.depth == 0).count(), 1);
+}
+
+#[test]
+fn a_small_viewport_returns_only_blocks_that_intersect_it() {
+    let graph = fixture();
+    let positions = positions(&graph);
+
+    let target = graph
+        .nodes()
+        .iter()
+        .find(|node| node.name == "Point")
+        .expect("Point node");
+    let rect = positions[&target.id];
+    let center = (rect.x + rect.w / 2.0, rect.y + rect.h / 2.0);
+    let margin = 0.0;
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request(
+            "canvas_root",
+            camera(center.0, center.1, 120.0, 80.0),
+            Some(margin),
+        ),
+    )
+    .expect("scene");
+
+    assert!(scene.nodes.len() < graph.nodes().len());
+    let view = (center.0 - 60.0, center.1 - 40.0, 120.0, 80.0);
+    for node in &scene.nodes {
+        assert!(
+            intersects(node.x, node.y, node.w, node.h, view),
+            "{} is outside the viewport",
+            node.qualified_name
+        );
+    }
+
+    let included: Vec<&str> = scene.nodes.iter().map(|node| node.id.as_str()).collect();
+    let excluded = graph
+        .nodes()
+        .iter()
+        .find(|node| !included.contains(&node.id.as_str()))
+        .expect("some node is outside");
+    let rect = positions[&excluded.id];
+    assert!(!intersects(rect.x, rect.y, rect.w, rect.h, view));
+}
+
+#[test]
+fn a_level_other_than_module_is_an_error() {
+    let graph = fixture();
+    let positions = positions(&graph);
+    let mut request = request("canvas_root", camera(0.0, 0.0, 1000.0, 1000.0), None);
+    request.level = Some(SceneLevel::Architecture);
+
+    let error = build_scene(&graph, &positions, 1, "canvas_root", &request).unwrap_err();
+    assert_eq!(
+        error,
+        SceneError::UnsupportedLevel(SceneLevel::Architecture)
+    );
+}

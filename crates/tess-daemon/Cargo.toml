@@ -10,6 +10,9 @@ repository.workspace = true
 
 [dependencies]
 tess-protocol = { path = "../tess-protocol" }
+tess-graph = { path = "../tess-graph" }
+tess-layout = { path = "../tess-layout" }
+tess-lang-rust = { path = "../tess-lang-rust" }
 serde_json.workspace = true
 
 [[bin]]

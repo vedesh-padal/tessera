@@ -345,6 +345,7 @@ version = "0.0.0"
 dependencies = [
  "blake3",
  "schemars",
+ "serde",
 ]
 
 [[package]]
@@ -352,6 +353,9 @@ name = "tess-daemon"
 version = "0.0.0"
 dependencies = [
  "serde_json",
+ "tess-graph",
+ "tess-lang-rust",
+ "tess-layout",
  "tess-protocol",
 ]
 
@@ -400,6 +404,8 @@ dependencies = [
  "rand_chacha",
  "tess-core",
  "tess-graph",
+ "tess-lang-rust",
+ "tess-protocol",
 ]
 
 [[package]]

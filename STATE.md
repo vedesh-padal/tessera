@@ -4,9 +4,9 @@
 
 ## Current milestone
 
-**M1 — foundation. The Rust graph lays out deterministically; TASK-008 renders it.**
+**M1 — foundation. The engine serves a Module scene; TASK-009 adds interaction.**
 
-The workspace builds; the Rust adapter produces a 36-node / 69-edge graph and `tess-layout` places it deterministically. No scene payload or renderer yet.
+The workspace builds; the engine parses the fixture, lays it out and serves a 36-node / 12-wire Module scene over `layout/scene`. No renderer yet.
 
 ## Done
 
@@ -26,6 +26,7 @@ The workspace builds; the Rust adapter produces a 36-node / 69-edge graph and `t
 - [x] `INDEX.md` is generated (`scripts/gen-index.mjs`); cross-references are checked (`scripts/check-refs.mjs`).
 - [x] ADR-0004 (local socket) and ADR-0005 (webview channel) written.
 - [x] `TASK-003` scaffold: 18 crates, 5 packages, Cargo + pnpm workspaces, `rust-toolchain.toml`, `.nvmrc`, `pnpm-lock.yaml`, `ci.yml`; `docs.yml` now checks links only. CI green at `99f3c3d` (CI 28 s, Docs 10 s).
+- [x] `TASK-008` scene payload: `SceneRequest`/`GraphScene` in the generated schema; `tess-layout::build_scene` at Module LOD with viewport culling and Bézier routes; `layout/scene` over stdio with unknown-canvas errors. 36 nodes / 12 edges for the fixture.
 - [x] `TASK-007` deterministic layout: containment tree from `contains`, per-kind sizes, 300/120 iterations per level, exact repulsion, edge attraction, gravity, collision and quench, 0.5 snap, 1-unit-quantized hash; pinned previous positions keep ≥95% stable. CI green at `cc7cd88` (run 49141136146).
 - [x] `TASK-025` Rust rows: `union`, `type_alias`, `constant`, `static`, `macro`; `Visibility` + `NodeFlags` on `CodeNode`; `#[path]` module parsed from `src/other.rs`; 37-node golden with visibility/isTest columns. CI green at `a4de91d` (run 49135302039).
 - [x] `TASK-006` Rust edges: `calls`, `references`, `imports`, `re_exports`, `implements` with evidence ranges and edge IDs per 03 §4.2; 11-row golden plus macro, external-import, ambiguity and no-exact tests. CI green at `021960e` (run 49134523049).
@@ -36,7 +37,7 @@ The workspace builds; the Rust adapter produces a 36-node / 69-edge graph and `t
 
 ## In progress
 
-- [ ] `TASK-008` — scene payload and `layout/scene`.
+- [ ] `TASK-008` CI green on push (local: 38 Rust tests, clippy, fmt, codegen, tokens and doc checks pass).
 
 ## Blocked
 
@@ -49,8 +50,9 @@ The workspace builds; the Rust adapter produces a 36-node / 69-edge graph and `t
 - `tess-mcp` is a library today; the binary that exposes it is `tessera mcp` in `tess-cli` (`02 §7.1`, `05 §23.1`). Nothing links it yet.
 - TypeScript is pinned to 5.9.3, not 7.x. Evaluate TS 7 before `TASK-008`, when `packages/webview` gives a second consumer to test the compiler change against.
 - Protocol types are generated: `node scripts/gen-protocol.mjs` writes `packages/protocol/schema.json` and `src/index.ts`, both committed and never hand-edited; CI runs `--check`. `PROTOCOL_VERSION` comes from the schema's `x-protocol-version`, emitted from the Rust constant, so the literal `1` has one source.
-- zod validators (02 §7.1) are deferred; the generated header carries the `shortcut:` marker naming the trigger. The renderer handles only the schemars subset it was written for (`shortcut:` in `tools/render.mjs`); switch to `json-schema-to-typescript` when `oneOf`, `allOf` or a recursive `$ref` appears.
+- zod validators (02 §7.1) are deferred; the generated header carries the `shortcut:` marker naming the trigger. The renderer handles only the schemars subset it was written for (`shortcut:` in `tools/render.mjs`); switch to `json-schema-to-typescript` when `allOf` or a recursive `$ref` appears (`oneOf`, `const` and `prefixItems` are handled).
 - Tests compile into `packages/extension/dist` (`shortcut:` marker in `tsconfig.json`); `.vscodeignore` must exclude them before packaging.
+- The daemon loads the fixture through `TESSERA_FIXTURE` (`shortcut:` in `dispatcher.rs`); a real `index/start` replaces it. Only Module LOD is served, scene metrics are zeros, and `SceneEdge.points` generates as `number[][]` rather than a tuple.
 - Quench conflict: 04 §4.2 says 60 quench iterations, 04 §4.6 says one pass plus up to three. `tess-layout` runs three collision-only passes (`shortcut:` in `lib.rs`); settle the spec before visual tuning.
 - `tess-layout` is deterministic but not fast: repulsion is exact O(n²) (Barnes-Hut deferred), there is no persistence, sizes come from a per-kind table rather than metrics, and incremental relaxation is simplified to pinned previous positions plus a barycenter for new nodes.
 - `EngineClient` times out a request at 30 s (`06 §8`) and rejects with `-32003` (Cancelled). 06 §8 requires the timeout but names no code; `-32003` is the closest in `06 §12`.

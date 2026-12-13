@@ -5,6 +5,7 @@
 //! followed by quench passes. Repulsion is exact rather than Barnes-Hut: the
 //! same force law, deterministic order, O(n²), no threads.
 
+mod scene;
 mod tree;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -15,6 +16,8 @@ use tess_core::{CodeEdge, EdgeKind, NodeId};
 use tess_graph::Graph;
 
 use crate::tree::LayoutTree;
+
+pub use scene::{API_VERSION, DEFAULT_MARGIN, SceneError, build_scene};
 
 const K_REP: f64 = 0.6;
 const MAX_PAIR_FORCE: f64 = 40.0;

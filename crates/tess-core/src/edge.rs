@@ -3,7 +3,12 @@
 use crate::{ByteRange, NodeId, id::encode_base32};
 
 /// The edge kinds this build emits. The full vocabulary is larger (`03 §3.1`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(rename_all = "snake_case"))]
 pub enum EdgeKind {
     Contains,
     Declares,
@@ -30,7 +35,12 @@ impl EdgeKind {
 
 /// `exact` is reserved for LSP/SCIP (`03 §3.3`, invariant 5); the syntactic
 /// adapter never reaches above `resolved`.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+#[derive(
+    Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
+)]
+#[serde(rename_all = "snake_case")]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[cfg_attr(feature = "schema", schemars(rename_all = "snake_case"))]
 pub enum Confidence {
     Exact,
     Resolved,

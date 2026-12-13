@@ -2,13 +2,17 @@
 //! handshake can be tested without spawning a process; the binary wires it to
 //! stdio.
 
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 use std::time::Instant;
 
 use serde_json::json;
+use tess_graph::Graph;
+use tess_layout::{LayoutOptions, Positions, SceneError};
 use tess_protocol::{
     CacheState, FrameError, HealthResult, Id, Incoming, InitializeParams, InitializeResult,
-    PROTOCOL_VERSION, RpcError, ShutdownResult, code, decode, read_frame, write_frame,
+    PROTOCOL_VERSION, RpcError, SceneRequest, ShutdownResult, code, decode, read_frame,
+    write_frame,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -18,10 +22,19 @@ enum State {
     ShuttingDown,
 }
 
+/// The fixture graph, when `TESSERA_FIXTURE` names a crate directory.
+struct SceneSource {
+    graph: Graph,
+    positions: Positions,
+    canvas_id: String,
+    revision: u64,
+}
+
 struct Engine {
     state: State,
     exit_requested: bool,
     started: Instant,
+    scene: Option<SceneSource>,
 }
 
 impl Engine {
@@ -30,6 +43,7 @@ impl Engine {
             state: State::New,
             exit_requested: false,
             started: Instant::now(),
+            scene: load_fixture(),
         }
     }
 
@@ -92,6 +106,7 @@ impl Engine {
                 self.state = State::ShuttingDown;
                 tess_protocol::Response::result(request.id, json!(ShutdownResult {}))
             }
+            "layout/scene" => self.layout_scene(request),
             _ => tess_protocol::Response::error(
                 request.id,
                 RpcError::new(code::METHOD_NOT_FOUND, "unknown method"),
@@ -160,6 +175,89 @@ pub fn serve<R: BufRead, W: Write>(mut input: R, mut output: W) -> io::Result<()
             return Ok(());
         }
     }
+}
+
+impl Engine {
+    fn layout_scene(&mut self, request: tess_protocol::Request) -> tess_protocol::Response {
+        let params: SceneRequest = match serde_json::from_value(request.params) {
+            Ok(params) => params,
+            Err(error) => {
+                return tess_protocol::Response::error(
+                    request.id,
+                    RpcError::new(code::INVALID_PARAMS, error.to_string()),
+                );
+            }
+        };
+
+        let Some(scene) = &self.scene else {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::INVALID_PARAMS, "unknown canvas"),
+            );
+        };
+        if params.canvas_id != scene.canvas_id {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::INVALID_PARAMS, "unknown canvas"),
+            );
+        }
+
+        match tess_layout::build_scene(
+            &scene.graph,
+            &scene.positions,
+            scene.revision,
+            &scene.canvas_id,
+            &params,
+        ) {
+            Ok(scene) => tess_protocol::Response::result(request.id, json!(scene)),
+            Err(SceneError::UnsupportedLevel(level)) => tess_protocol::Response::error(
+                request.id,
+                RpcError::new(
+                    code::INVALID_PARAMS,
+                    format!("unsupported level {level:?}; only module is implemented"),
+                ),
+            ),
+        }
+    }
+}
+
+// shortcut: the fixture is an env-gated seam for TASK-008; a real index/start
+// replaces it once the indexing pipeline exists.
+fn load_fixture() -> Option<SceneSource> {
+    let path = std::env::var("TESSERA_FIXTURE").ok()?;
+    let root = std::path::PathBuf::from(&path);
+    let source = std::fs::read_to_string(root.join("src/lib.rs")).ok()?;
+
+    let mut adapter = tess_lang_rust::RustAdapter::new().ok()?;
+    let package = tess_lang_rust::PackageContext {
+        manifest: "fixtures/rust-small/Cargo.toml",
+        name: "rust-small",
+    };
+    let parsed = adapter
+        .parse_crate(
+            &tess_lang_rust::SourceFile {
+                path: "src/lib.rs",
+                source: &source,
+            },
+            &package,
+            |module| std::fs::read_to_string(root.join(module)).ok(),
+        )
+        .ok()?;
+
+    let graph = Graph::with_edges(parsed.nodes, parsed.edges);
+    let options = LayoutOptions {
+        workspace_fingerprint: path.clone(),
+        canvas_root: None,
+        layout_version: 1,
+    };
+    let positions = tess_layout::layout(&graph, &BTreeMap::new(), &options).positions;
+
+    Some(SceneSource {
+        graph,
+        positions,
+        canvas_id: "canvas_root".to_owned(),
+        revision: 1,
+    })
 }
 
 fn frame_error(error: FrameError) -> io::Error {

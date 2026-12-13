@@ -1,7 +1,7 @@
 // Renders the schemars JSON Schema into TypeScript types.
 //
 // shortcut: handles the schemars subset only; switch to json-schema-to-typescript
-// when oneOf, allOf or recursive $ref appears.
+// when allOf or recursive $ref appears.
 
 /** Keywords this renderer acts on. */
 export const HANDLED = new Set([
@@ -12,6 +12,9 @@ export const HANDLED = new Set([
   "required",
   "items",
   "anyOf",
+  "oneOf",
+  "prefixItems",
+  "const",
   "enum",
   "additionalProperties",
 ]);
@@ -25,6 +28,8 @@ export const IGNORED = new Set([
   "format",
   "minimum",
   "maximum",
+  "minItems",
+  "maxItems",
   "examples",
   "deprecated",
   "readOnly",
@@ -145,6 +150,18 @@ function typeOf(node, path) {
   }
   if (node.anyOf) {
     return union(node.anyOf.map((member, index) => typeOf(member, `${path}/anyOf/${index}`)));
+  }
+  if (node.oneOf) {
+    return union(node.oneOf.map((member, index) => typeOf(member, `${path}/oneOf/${index}`)));
+  }
+  if (node.const !== undefined) {
+    return JSON.stringify(node.const);
+  }
+  if (node.prefixItems) {
+    const items = node.prefixItems.map((item, index) =>
+      typeOf(item, `${path}/prefixItems/${index}`),
+    );
+    return `[${items.join(", ")}]`;
   }
   if (node.enum) {
     return union(node.enum.map((value) => JSON.stringify(value)));
