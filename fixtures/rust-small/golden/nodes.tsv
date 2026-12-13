@@ -1,0 +1,14 @@
+# kind	qualifiedName	startByte	endByte
+struct	rust_small::Point	384	436
+method	rust_small::Point::manhattan	525	599
+method	rust_small::Point::new	455	519
+method	rust_small::Point::origin	745	804
+field	rust_small::Point::x	407	417
+field	rust_small::Point::y	423	433
+trait	rust_small::Shape	808	854
+method	rust_small::Shape::area	830	852
+function	rust_small::distance	856	946
+module	rust_small::inner	154	382
+enum	rust_small::inner::Mode	174	223
+function	rust_small::inner::describe	229	380
+file	src/lib.rs	0	947

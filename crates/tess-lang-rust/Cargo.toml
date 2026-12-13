@@ -9,6 +9,12 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+tess-core = { path = "../tess-core" }
+tree-sitter.workspace = true
+tree-sitter-rust.workspace = true
+
+[dev-dependencies]
+tess-graph = { path = "../tess-graph" }
 
 [lints]
 workspace = true

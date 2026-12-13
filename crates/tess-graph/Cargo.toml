@@ -9,6 +9,7 @@ authors.workspace = true
 repository.workspace = true
 
 [dependencies]
+tess-core = { path = "../tess-core" }
 
 [lints]
 workspace = true
