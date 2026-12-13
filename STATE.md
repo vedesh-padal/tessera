@@ -44,7 +44,7 @@ The workspace builds; the handshake is implemented on both sides. No graph metho
 - The TS types for the handshake are hand-written (`client.ts`) and drift from `03 §9.4` by hand until `TASK-024` generates them. `protocolVersion` is the literal `1` on both sides; the engine refuses anything else with `-32006`.
 - Tests compile into `packages/extension/dist` (`shortcut:` marker in `tsconfig.json`); `.vscodeignore` must exclude them before packaging.
 - `EngineClient` times out a request at 30 s (`06 §8`) and rejects with `-32003` (Cancelled). 06 §8 requires the timeout but names no code; `-32003` is the closest in `06 §12`.
-- CI emits a Node 20 deprecation annotation: `checkout@v4`, `setup-node@v4` and `pnpm/action-setup@v4` are forced onto Node 24. Bump the action majors when convenient.
+- CI emits a Node 20 deprecation annotation for `actions/checkout@v4`, `actions/setup-node@v4` and `pnpm/action-setup@v4`. Current majors: checkout **v7**, setup-node **v7**, pnpm/action-setup **v6**. Bump as its own chore **after `TASK-024`** — one action at a time, verified by CI, because inputs can change between majors.
 
 ## Decisions
 

@@ -54,6 +54,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       settings: {},
     });
 
+    engine.client.initialized();
     show(
       `$(check) Tessera: engine ${result.engineVersion}`,
       `Protocol ${result.protocolVersion}, cache ${result.cache.state}`,

@@ -181,3 +181,13 @@ test("a reply larger than 64 MB is refused instead of buffered", async (t) => {
     return true;
   });
 });
+
+test("initialized is a notification with no id", async (t) => {
+  const { client, reader } = harness(t);
+
+  client.initialized();
+  const notification = JSON.parse(await reader.next()) as { id?: number; method: string };
+
+  assert.equal(notification.method, "initialized");
+  assert.equal(notification.id, undefined);
+});

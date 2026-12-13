@@ -78,6 +78,8 @@ fn drive(stdin: &mut impl Write, stdout: impl Read) -> Result<(), String> {
         return Err(format!("initialize reply: {initialized}"));
     }
 
+    send(stdin, r#"{"jsonrpc":"2.0","method":"initialized"}"#)?;
+
     send(stdin, r#"{"jsonrpc":"2.0","id":2,"method":"health"}"#)?;
     let health = receive(&mut reader)?;
     if health["result"]["status"].as_str() != Some("ok") || !health["result"]["revision"].is_null()

@@ -103,6 +103,11 @@ export class EngineClient {
     return this.request("initialize", params);
   }
 
+  /** `initialized` acknowledges the handshake; a notification, so no id and no reply (`06 §9`). */
+  initialized(): void {
+    this.write({ jsonrpc: "2.0", method: "initialized" });
+  }
+
   health(): Promise<HealthResult> {
     return this.request("health");
   }
