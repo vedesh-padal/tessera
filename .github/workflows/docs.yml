@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   index:
-    name: Check spec index
+    name: Check spec docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +25,8 @@ jobs:
           node-version: 22
       - name: INDEX.md is generated
         run: node scripts/gen-index.mjs --check
+      - name: Cross-references resolve
+        run: node scripts/check-refs.mjs
 
   links:
     name: Check links
