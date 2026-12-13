@@ -48,8 +48,8 @@ No product code exists yet. The repository is docs-only.
 
 ## Next 3 tasks
 
-- `TASK-002` — Apply the audit, batch 0 first (contracts), one commit per batch.
-- `TASK-017…021` — Turn risks R1–R5 into timeboxed spikes.
+- `TASK-002` — Apply the audit. Answer the eight Step 0 decisions first, then batch 0 (contracts), one commit per batch.
+- `TASK-017…022` — The six Phase 0 spikes (`07 §3` S1–S6), each blocked by the task that creates what it measures. These retire audit risks R1–R5.
 - `TASK-003` — Scaffold the monorepo (Rust workspace, pnpm workspace, CI).
 
 ## How to run

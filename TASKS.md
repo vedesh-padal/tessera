@@ -17,57 +17,32 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: edit the spec in this task.
 
 ### TASK-002 — Apply the audit · TODO
-- Scope: `docs/spec/**`, `docs/notes/**`, `TASKS.md`, `STATE.md`
+- Scope: `docs/spec/**`, `docs/adr/**`, `docs/notes/**`, `scripts/gen-index.mjs`, `TASKS.md`, `STATE.md`
 - Spec: `docs/spec/AUDIT.md`
-- Do: load the `spec-change` skill. Apply **all 48 items** in nine commits, in this order:
+- Do: load the `spec-change` skill.
+  **Step 0 — the decision gate.** Before editing anything, list these eight items with the audit's proposed default and stop for a yes/no. Do not decide them:
+  1. `C13` — index on startup? Default: add `onStartupFinished` to the manifest.
+  2. `C4` — diff panes? Default: virtual documents in the built-in diff editor; the in-map ghost overlay stays the only webview-side diff surface.
+  3. `G5` — second window? Default: delete the coordination file; the second window runs `--read-only` and re-indexes in memory.
+  4. `G8` — telemetry? Default: three events (`index`, `render`, `failure`) with a property allowlist and a "show what would be sent" command. Proposed alternative: ship zero telemetry in v1.
+  5. `G9` — localization? Default: English-only, but externalize every user-visible string from day one.
+  6. `C16` — AI off? Default: add `none` to the provider union; Explain disabled, cached overlays readable.
+  7. `C18` — schedule? Default: 3 weeks for Phase 0, 41 weeks total.
+  8. `G3` — daemon transport? Default: Unix socket / Windows named pipe at `<workspaceStorage>/tessera/daemon.sock`, mode `0600`, same JSON-RPC framing, per-workspace token.
+  **Then apply all 48 items in nine commits, in this order:**
   1. `C1, I2` — one LOD table, one numeric source
   2. `C2, C3, C14, C15, C16, C19` — type shapes, before the index describes them
   3. `G2, I1` — the type index
   4. `G1` — the webview protocol
-  5. `C9, C10, I9, C19-naming` — one rename sweep
-  6. `C20, I4, C18, I3, C11` — doc hygiene; ledger before deleting decided rows
-  7. `C5, C6, C7, C8` — chrome placement, motion, token prefix
+  5. `C9, C10, I9` — one rename sweep
+  6. `C20, I4, C18, I3, C11` — doc hygiene; ledger before deleting decided rows; `scripts/gen-index.mjs` regenerates `INDEX.md`
+  7. `C5, C6, C7, C8, I5` — chrome placement, motion, token prefix, token parity test
   8. `C4, C12, C13, C17, G3, G4, G5, G6`
-  9. `G7, G10, I6, I7, I8, I10, I11, I12, I13`
-  Each commit: `spec: apply audit <ids> (<topic>)`. Add the changelog table at the top of `AUDIT.md` (`Item | Status | Where | One-line change`, with a reason for every non-applied row). Mark `R1–R5` as converted to `TASK-017…021`, not applied.
-- Tests: `INDEX.md` regenerated from headings; internal links resolve; the audit's cross-reference greps find no surviving contradiction.
-- Done when: every item is applied, rejected-with-reason, or converted; the changelog covers all 48; each batch is a separate reviewable commit.
-- Do not: renumber sections; annotate a contradiction instead of deleting it; decide the eight product questions in `AUDIT.md` §"How to apply" without asking.
-
-### TASK-017 — Spike: 50k visible nodes at 60 fps · TODO
-- Scope: `fixtures/`, `scripts/bench.ts`, `docs/notes/research/**`
-- Spec: 04 §12, 07 §R1
-- Do: generate a synthetic 50k-node scene, render it in a webview on integrated graphics, measure frame time. Falsifying test: a frame-time budget that fails.
-- Done when: `docs/notes/research/<date>-render-budget.md` states the measured number and the pass/fail against 04 §12.
-- Do not: build the real renderer; a throwaway harness is the point.
-
-### TASK-018 — Spike: tree-sitter graph quality · TODO
-- Scope: `fixtures/rust-small/**`, `docs/notes/research/**`
-- Spec: 03 §5.1, 07 §R2
-- Do: parse one small real crate with tree-sitter only, and judge whether the resulting graph is worth looking at. Falsifying test: a fixture where the answer is "no".
-- Done when: the note states how many edges resolve without an LSP, and whether that clear the 03 §7 threshold.
-- Do not: add heuristic edges to make the graph look better.
-
-### TASK-019 — Spike: cross-OS layout determinism · TODO
-- Scope: `crates/tess-layout/**`, `docs/notes/research/**`
-- Spec: 04 §4.2, 07 §R3
-- Do: run the same fixture on two OSes and compare coordinates under the `|Δ| ≤ 0.5` rule from `C17`.
-- Done when: the note reports identical hashes or the exact divergence.
-- Do not: loosen the determinism claim to make the test pass.
-
-### TASK-020 — Spike: Java and Go without build tools · TODO
-- Scope: `fixtures/java-multimodule/**`, `fixtures/go-service/**`, `docs/notes/research/**`
-- Spec: 03 §5.4, §5.5, 07 §R4
-- Do: prove that `pom.xml`/`settings.gradle` and `go.mod`/`go.work` can be read statically into the module graph the spec describes.
-- Done when: the note lists what is unreachable without invoking Maven, Gradle or `go`.
-- Do not: run a build tool.
-
-### TASK-021 — Spike: incremental layout stability · TODO
-- Scope: `crates/tess-layout/**`, `docs/notes/research/**`
-- Spec: 04 §4.3, 07 §R5
-- Do: measure how many positions move after a realistic edit in a mid-size fixture. Falsifying test: pinning rate below the 95% claim.
-- Done when: the note reports the measured rate and the edit shapes tested.
-- Do not: redefine "stable" after seeing the number.
+  9. `G7, G8, G9, G10, I6, I7, I8, I10, I11, I12, I13`
+  Each commit: `spec: apply audit <ids> (<topic>)`. Add the changelog table at the top of `AUDIT.md` (`Item | Status | Where | One-line change`, with a reason for every non-applied row). Mark `R1–R5` as converted to `TASK-017…022`, not applied.
+- Tests: `node scripts/gen-index.mjs` reproduces `INDEX.md` with no diff; internal links resolve; the audit's cross-reference greps find no surviving contradiction.
+- Done when: each of the 48 items is applied, or listed as rejected/converted with a reason; the changelog covers all 48; each batch is its own reviewable commit.
+- Do not: renumber sections; annotate a contradiction instead of deleting it; decide any Step 0 item yourself; add dependencies.
 
 ---
 
@@ -123,7 +98,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-009 — Hover + selection · TODO
 - Scope: `packages/webview/**`
-- Spec: 01 §5; 09 §5.6, §6.3
+- Spec: 01 §6; 09 §5.6, §6.3
 - Do: hover card; selection ring; focus mode; open source on double-click; keyboard equivalents.
 - Tests: interaction test + screenshot.
 - Done when: pointer and keyboard paths both work; no pointer trap.
@@ -188,6 +163,70 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: isolate/open/close restores exact camera and selection.
 - Done when: the state-restore test passes.
 - Do not: change the base layout on isolate.
+
+---
+
+## Risk spikes — 07 §3, S1–S6
+
+These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` applies: a falsifying test, a cited note in `docs/notes/research/`, and no redefining the claim after seeing the number.
+
+### TASK-017 — S1: parse and graph at scale · TODO
+- Scope: `fixtures/rust-small/**`, `crates/tess-lang-rust/**`, `docs/notes/research/**`
+- Blocked by: `TASK-005`
+- Spec: 07 §3 S1; 03 §6, §7
+- Audit: R2
+- Do: parse ripgrep plus one TypeScript monorepo at 100k LOC with tree-sitter and resolution only. Measure index time and how many calls/imports bind.
+- Tests: index time per 100k LOC against the S1 exit criterion; a fixture where the graph is too sparse to be useful.
+- Done when: the note states the measured time, the resolution rate, and whether the 03 §7 precision threshold is reachable without an LSP.
+- Do not: add heuristic edges to make the graph look better.
+
+### TASK-018 — S2: sidecar streams a scene to the webview · TODO
+- Scope: `crates/tess-engine/**`, `packages/webview/**`, `scripts/bench.ts`, `docs/notes/research/**`
+- Blocked by: `TASK-004`, `TASK-008`
+- Spec: 07 §3 S2; 04 §12
+- Audit: R1
+- Do: stream a synthetic 50k-node / 150k-edge scene through the real protocol into a webview on integrated graphics. Measure p95 pan/zoom frame rate and GPU memory.
+- Tests: the S2 exit criterion (≥ 55 fps p95, < 300 MB) as a failing benchmark first.
+- Done when: `docs/notes/research/<date>-render-budget.md` reports the numbers and the pass/fail against 04 §12.
+- Do not: lower the budget to pass; the spec's kill/pivot criteria apply instead.
+
+### TASK-019 — S3: stable and reproducible layout · TODO
+- Scope: `crates/tess-layout/**`, `docs/notes/research/**`
+- Blocked by: `TASK-007`
+- Spec: 07 §3 S3; 04 §4.2, §5
+- Audit: R3, R5
+- Do: edit one function in a mid-size fixture and measure how many positions move; then run the same fixture on a second OS and compare coordinates under the `|Δ| ≤ 0.5` rule from `C17`.
+- Tests: ≥ 95% pinned; identical hash across runs.
+- Done when: the note reports the pinning rate, the edit shapes tested, and either identical cross-OS hashes or the exact divergence.
+- Do not: redefine "stable" after seeing the number, or loosen the determinism claim.
+
+### TASK-020 — S4: semantic precision from LSP/SCIP · TODO
+- Scope: `crates/tess-semantic/**`, `fixtures/rust-small/**`, `docs/notes/research/**`
+- Blocked by: `TASK-006`
+- Spec: 07 §3 S4; 03 §6.4, §7
+- Do: measure precision and recall of edges with tree-sitter only, then with LSP enrichment, on one fixture. Decide the provider strategy the spec left open.
+- Tests: a hand-labelled edge set as the independent source of truth.
+- Done when: the note reports both numbers and the resulting decision, with an ADR if it changes 02 §6.4.
+- Do not: pick the friendlier number; label the set before measuring.
+
+### TASK-021 — S5: VS Code constraints · TODO
+- Scope: `packages/extension/**`, `docs/notes/research/**`
+- Blocked by: `TASK-003`
+- Spec: 07 §3 S5; 06 §1–§4
+- Do: a throwaway extension that opens a webview view and a panel, dispatches a terminal profile with `TESSERA_*`, calls `vscode.lm`, and reads a Git diff.
+- Tests: each assumption passes or fails explicitly.
+- Done when: the note lists which assumptions hold, with the VS Code version.
+- Do not: build product features; this is a probe.
+
+### TASK-022 — S6: JVM and Go semantics without a build · TODO
+- Scope: `fixtures/java-multimodule/**`, `fixtures/go-service/**`, `docs/notes/research/**`
+- Blocked by: `TASK-010`, `TASK-012`
+- Spec: 07 §3 S6; 03 §5.4, §5.5
+- Audit: R4
+- Do: prove that `pom.xml`/Gradle settings and `go.mod`/`go.work` can be read statically into the module graph, and that Java records/sealed types and Go embedding/method sets produce the expected node/edge sets.
+- Tests: the golden fixtures from TASK-010…013 serve as the independent expected value.
+- Done when: the note lists what is unreachable without invoking Maven, Gradle or `go`.
+- Do not: run a build tool.
 
 ---
 
