@@ -164,14 +164,6 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the state-restore test passes.
 - Do not: change the base layout on isolate.
 
-### TASK-023 — Design tokens: parity and completeness test · TODO
-- Scope: `packages/design/**`, `scripts/**`
-- Spec: 09 §10, 09 §3.2
-- Do: turn `tokens.json` into `tokens.css` + `tokens.ts`; assert every token pair resolves to the same value in both outputs, that `nodeKindStyle` is exhaustive over `NodeKind`, and that no token uses a prefix other than `--tessera-*`.
-- Tests: a fixture token added to one output only fails; a missing `NodeKind` entry fails to compile; a `--ep-` token fails the lint.
-- Done when: CI runs the parity test and the prefix grep.
-- Do not: rename tokens by hand; the generator owns both files.
-
 ---
 
 ## Risk spikes — 07 §3, S1–S6
@@ -235,6 +227,14 @@ These retire the audit's risks R1–R5. `.opencode/skills/research/SKILL.md` app
 - Tests: the golden fixtures from TASK-010…013 serve as the independent expected value.
 - Done when: the note lists what is unreachable without invoking Maven, Gradle or `go`.
 - Do not: run a build tool.
+
+### TASK-023 — Design tokens: parity and completeness test · TODO
+- Scope: `packages/design/**`, `scripts/**`
+- Spec: 09 §10, 09 §3.2
+- Do: turn `tokens.json` into `tokens.css` + `tokens.ts`; assert every token pair resolves to the same value in both outputs, that `nodeKindStyle` is exhaustive over `NodeKind`, and that no token uses a prefix other than `--tessera-*`.
+- Tests: a fixture token added to one output only fails; a missing `NodeKind` entry fails to compile; a `--ep-` token fails the lint.
+- Done when: CI runs the parity test and the prefix grep.
+- Do not: rename tokens by hand; the generator owns both files.
 
 ---
 
