@@ -243,7 +243,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: LOD switching, edge aggregation, or renderer label logic.
 
 ### TASK-045 — Aggregate and filter edges per level · TODO
-- Blocked by: `TASK-034`
+- Blocked by: `TASK-034`, `TASK-048`
 - Scope: `crates/tess-layout/**`, `crates/tess-protocol/**`, `packages/protocol/**`, `packages/webview/**`, `docs/design/**`
 - Spec: 04 §7.2, §7.4, §6.4; 03 §3.3, §9.4; 09 §5.3, §5.5
 - Do: at Architecture and Package roll calls, references, imports and re-exports up to container-to-container aggregates (Architecture: crate↔crate; Package: file/module↔file/module), grouped by `(fromContainer, toContainer, kind)` into the existing `GraphScene.aggregates` field with count and weakest confidence; roll hidden endpoints up to their nearest visible container. Never persist aggregates as base graph edges. At Module/Code draw only calls, references, implements, imports and re-exports between visible nodes and drop/fade wires whose screen-space span is tiny (04 §6.4). Renderer draws aggregates as ribbons between container boundaries with width `clamp(1 + log2(1 + count) * 1.5, 1, 14)`, opacity `clamp(0.15 + count / 200, 0.15, 0.6)`, arrowheads, and count labels at Architecture. Viewport-pruned scenes keep aggregates consistent with the loaded containers (aggregate over the full graph for the loaded containers, or include both endpoints' containers).
@@ -268,6 +268,15 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: Code scene of the Tessera repo has `codeLines` on visible declarations and none on workspace/crate/directory/file/module nodes; Module scene has none; Code layout has no sibling overlap; `scene-capture` frame at zoom 1.6 shows code lines; fixture/invariants otherwise unchanged.
 - Done when: the Tessera scene at Code level renders readable source lines at zoom 1.6 with no overlap, and no `codeLines` appear at any other level.
 - Do not: selection/hover (`TASK-009`), diff bars, AI overlays, or syntax highlighting beyond theme foreground.
+
+### TASK-048 — Rust cross-crate import edges · TODO
+- Blocked by: `TASK-031`
+- Scope: `crates/tess-lang-rust/**`, `crates/tess-daemon/**`, `crates/tess-core/**` (only if needed), `fixtures/**`, `docs/notes/loop/task-048.md`
+- Spec: 03 §3.3, §5.1–§5.2, §6; 02 §1
+- Do: after all workspace crates are parsed, collect each file's `use` statements and resolve those naming a workspace crate (Rust crate root = package name with `-` → `_`, or `[lib] name`) to the target crate's module/declaration nodes: simple paths, aliases (`as`), brace groups, nested groups, `self`, and globs. Emit `imports` edges (and `re_exports` for `pub use`) from the importing file node to the deepest known target node with the `use` statement's evidence range and `resolved` confidence. Paths that do not land on a known workspace node (external crates like `serde`, `blake3`, unknown modules/items) are dropped with no fabricated edge; intra-crate resolution and the `rust-small` golden stay unchanged. Merge the cross-crate edges into the daemon graph so index stats, scenes and Architecture dependency counts include them.
+- Tests: a multi-crate fixture (two crates; simple, alias, brace, glob and `pub use` imports; one unresolved external import) golden has the expected cross-crate edges with evidence and confidence; Tessera probe shows real cross-crate `imports` edges (e.g. `tess-layout` → `tess-core`/`tess-graph`/`tess-protocol`, `tess-daemon` → `tess-layout`/`tess-lang-rust`/`tess-workspace`) and none to external crates; `fixtures/rust-small` golden/scene unchanged; Architecture dependency counts in the repo scene are non-zero.
+- Done when: indexing the Tessera repo emits cross-crate import edges matching its real workspace dependencies with evidence and `resolved` confidence, external imports produce none, Architecture dependency counts are non-zero, and tests/CI pass.
+- Do not: cross-crate type or call inference beyond `use` edges, other languages, unresolved diagnostics (`TASK-026`), or edge aggregation (`TASK-045`).
 
 ### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`
