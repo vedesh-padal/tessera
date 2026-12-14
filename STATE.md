@@ -6,10 +6,11 @@
 
 **M1 — foundation. `Tessera: Open Map` opens the editor panel; TASK-031 indexes a real workspace.**
 
-The engine indexes the first workspace folder on `index/start` (bounded, contained Rust walk + `Cargo.toml` workspace/crate/directory discovery), emits one workspace root with crate and directory nodes around the Rust adapter output, shelf-packs every container by actual child size, and serves the 38-visible-block / 12-wire Module fixture scene (workspace -> crate -> src -> files) after `index/ready`; a singleton `WebviewPanel` hosts the same Vite/Pixi canvas with the `06 §10.2` message channel and a nonce-only CSP; the sidebar keeps Scopes, Overlays and Index stubs. The standalone harness still loads the fixture for screenshots.
+The engine indexes the first workspace folder on `index/start` (bounded, contained Rust walk + `Cargo.toml` workspace/crate/directory discovery), emits one workspace root with crate and directory nodes around the Rust adapter output, shelf-packs every container by actual child size, and serves the 38-visible-block / 12-wire Module fixture scene (workspace -> crate -> src -> files) after `index/ready`; a singleton `WebviewPanel` hosts the same Vite/Pixi canvas with the `06 §10.2` message channel and a nonce-only CSP; the sidebar keeps Scopes, Overlays and Index stubs. The standalone harness still loads the fixture for screenshots, and `pnpm scene:capture` loads a real engine scene into the harness for stills/video.
 
 ## Done
 
+- [x] `TASK-046` real-repo harness capture: `node scripts/scene-capture.mjs` (wired as `pnpm scene:capture`) drives the built engine through initialize → initialized → index/start → index/ready → full Module `layout/scene`, serves the built harness bundle + scene over an ephemeral localhost server to Playwright Chromium 1280×800 dark, captures `docs/design/screenshots/repo-fit.png`, `repo-closeup.png` (zoom 0.55 on crate `tess-layout`), `repo-z{0.12,0.40,1.00,1.60}.png`, and records `docs/design/ui/repo-zoom.mp4` (webm fallback without ffmpeg) with real wheel/drag events. Repo scene: 793 visible blocks / 318 wires / 18 crates; fixture: 38/12/1; hosted mode ignores query, no-query harness still imports the fixture. Outputs committed; script is local-only.
 - [x] `TASK-044` shelf packing + label fit: `LayoutTree` and fresh layout place every container's children in deterministic shelves by their actual sizes with `PADDING` gaps and shrink-wrap bounds (workspace/crate/directory/file/module); the forest synthetic root shelf-packs real roots too. Leaf width is `max(120, 44 + 11.5 × name_chars)`, height 36, no 240 cap; conservative 0.62 em mono metric at 9 px proves names up to 32 chars fit inside `w·zoom − 16` at zoom 0.55 and 1. Tessera repo extent dropped to 4246×6084 with adjacent crate gap 10 (18 crates); fixture scene regenerated (38/12) and screenshots regenerated; pinned/update path still preserves positions.
 - [x] `TASK-043` workspace/crate/directory nodes: one workspace root, 18 named crates from Cargo.toml, a src directory per crate, contains chain. CI green at `65b0203` (run 49359136599).
 - [x] `TASK-043` workspace/crate/directory nodes: one `workspace` node per indexed folder (`workspace::<folder>`), one `crate` node per Cargo package (`[package] name`), and workspace-relative `directory` nodes for parsed file paths; only `contains` edges `workspace -> crate -> directory -> file` are added, leaving existing Rust adapter nodes/edges/IDs untouched. A virtual workspace root is the workspace node (not a crate) and its `[workspace] members` scope discovery: the Tessera repo yields 1 workspace, 18 crates, 18 `src` directories; fixture golden gains workspace/crate/src and scene is 38 visible nodes / 12 wires. Tests: fixture golden, repo one-root/18-crate scene, forest fallback unchanged. Fixture scene and screenshots regenerated.
@@ -50,7 +51,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
-- [ ] `TASK-046` — capture the real repo scene in the webview harness.
+- (none)
 
 ## Blocked
 
@@ -60,6 +61,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 - Container headers are sized by their packed children, not their own label: 4 of 149 containers (`OutgoingNotification`, `ClientCapabilities`, `BoundaryDirection`, `tess-lang-typescript`) slightly overflow the conservative 10 px header at zoom 1 and 50 at zoom 0.55. TASK-034 should widen containers to fit header label + count at each band anchor.
 - Fresh `tess-layout` layouts are pure recursive shelf packing (no force/quench); the pinned/update path still runs barycenter, force for levels ≤64 nodes and quench. Deterministic and fast (~255 ms engine index/layout for the Tessera repo).
+- `pnpm scene:capture` is local-only (not in CI); it needs a built engine, built webview, Playwright Chromium, and ffmpeg/ffprobe for the mp4 path. Its output names are fixed `repo-*`, so running it on `fixtures/rust-small` overwrites the committed repo stills/video; run the default repo capture last. The headless WebGL take currently records ~13 s / <1 MB mp4 even though the scripted event sequence is ~3 s.
 - Implementation findings that the spec does not record are tracked in `docs/notes/spec-debt.md` and cleared by `TASK-035`; this section holds only operational notes.
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
 - `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
@@ -115,14 +117,15 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 - **Workspace index:** one canonical root from the first `initialize` workspace folder; `ignore` walk with default excludes and caps, `Cargo.toml` discovery, Rust adapter crate parsing, one merged graph/layout, `index/start` → reply → progress* → ready; scene gated on `-32000` before ready.
 - **Forest layout:** a synthetic workspace root contains all real roots, shelf-packs them deterministically, and is never a scene node.
 - **Shelf packing:** fresh layouts shelf-pack every container by actual child sizes with 10 px gaps and shrink-wrap bounds; leaf widths are `max(120, 44 + 11.5 × chars)` (height 36, no cap) so conservative 9 px mono labels fit at zoom ≥ 0.55.
+- **Scene capture:** standalone harness accepts `?scene=<url>` (and harness-only `?camera=x,y,zoom`) after the hosted branch; `scripts/scene-capture.mjs` serves dist + scene over localhost, captures stills and records a real mouse wheel/drag video.
 - **Workspace scaffold:** one workspace node (`workspace::<folder>`), one crate node per `[package] name` crate, workspace-relative directory nodes for parsed file paths; root virtual workspaces use `[workspace] members` instead of a crate node, and only new nodes/contains edges are added to the Rust adapter output.
 - **Rust edition 2024** (ADR-0006): resolver 3, `unsafe_op_in_unsafe_fn` warn-by-default (moot under `unsafe_code = "forbid"`), `gen` reserved, RPIT captures all in-scope lifetimes. Reversing it is a new ADR.
 
 ## Next 3 tasks
 
-- `TASK-046` — Capture the real repo scene in the webview harness.
 - `TASK-034` — LOD switching: Architecture, Package and Module.
 - `TASK-045` — Aggregate and filter edges per level.
+- `TASK-047` — Code LOD source cards.
 
 ## How to run
 

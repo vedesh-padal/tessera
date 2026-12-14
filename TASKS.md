@@ -251,7 +251,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: Architecture of the Tessera repo has one aggregate per crate pair and kind with correct counts instead of member wires; Package has file/module-level aggregates; Module keeps only visible-node wires; tests above pass.
 - Do not: base-graph changes, hover expansion, or edge bundling (04 §7.3).
 
-### TASK-046 — Capture the real repo scene in the webview harness · TODO
+### TASK-046 — Capture the real repo scene in the webview harness · DONE
 - Blocked by: `TASK-044`
 - Scope: `scripts/**`, `packages/webview/src/main.tsx`, `packages/webview/src/**` (harness-only), `package.json`, `docs/design/**`, `docs/notes/loop/task-046.md`
 - Spec: 04 §6.2, §12; 07 §13

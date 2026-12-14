@@ -13,6 +13,7 @@
     "check:docs": "node scripts/check-refs.mjs && node scripts/gen-index.mjs --check",
     "check:scene": "node scripts/gen-scene-fixture.mjs --check",
     "screenshot": "node scripts/screenshot.ts",
+    "scene:capture": "node scripts/scene-capture.mjs",
     "bench": "node scripts/bench.ts",
     "ui:capture": "cargo build --workspace && pnpm build && node scripts/ui-capture.mjs",
     "dev": "./scripts/dev.sh"

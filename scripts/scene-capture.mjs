@@ -1,0 +1,814 @@
+#!/usr/bin/env node
+// Captures the real engine scene for a folder in the built standalone harness
+// (`04 §6.2`, `04 §12`, `07 §13`).
+//
+//   cargo build --workspace
+//   pnpm -C packages/webview build
+//   node scripts/scene-capture.mjs [folder] [--folder <path>]
+//        [--zooms 0.12,0.40,1.00,1.60] [--focus tess-layout]
+//
+// Writes repo-fit.png, repo-closeup.png, repo-z<zoom>.png under
+// docs/design/screenshots and docs/design/ui/repo-zoom.{mp4,webm}.
+
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+} from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { dirname, extname, join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { chromium } from "playwright";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const binary = join(
+  root,
+  "target",
+  "debug",
+  process.platform === "win32" ? "tessera-engine.exe" : "tessera-engine",
+);
+const dist = join(root, "packages", "webview", "dist");
+const screenshotsDir = join(root, "docs", "design", "screenshots");
+const uiDir = join(root, "docs", "design", "ui");
+const DEFAULT_ZOOMS = "0.12,0.40,1.00,1.60";
+const WIDTH = 1280;
+const HEIGHT = 800;
+
+function parseArgs(argv) {
+  let folder = null;
+  let zoomSpec = DEFAULT_ZOOMS;
+  let focus = "tess-layout";
+  for (let index = 0; index < argv.length; index += 1) {
+    const argument = argv[index];
+    if (argument === "--folder") {
+      folder = argv[++index] ?? null;
+    } else if (argument.startsWith("--folder=")) {
+      folder = argument.slice("--folder=".length);
+    } else if (argument === "--zooms") {
+      zoomSpec = argv[++index] ?? "";
+    } else if (argument.startsWith("--zooms=")) {
+      zoomSpec = argument.slice("--zooms=".length);
+    } else if (argument === "--focus") {
+      focus = argv[++index] ?? "";
+    } else if (argument.startsWith("--focus=")) {
+      focus = argument.slice("--focus=".length);
+    } else if (argument.startsWith("-")) {
+      throw new Error(`unknown option: ${argument}`);
+    } else if (folder === null) {
+      folder = argument;
+    } else {
+      throw new Error(`unexpected argument: ${argument}`);
+    }
+  }
+  if (!focus) {
+    throw new Error("--focus needs a node name");
+  }
+  const zoomTokens = zoomSpec
+    .split(",")
+    .map((token) => token.trim())
+    .filter(Boolean);
+  if (zoomTokens.length === 0) {
+    throw new Error("--zooms needs at least one zoom");
+  }
+  const zooms = [];
+  for (const token of zoomTokens) {
+    if (/^fit$/i.test(token)) {
+      zooms.push({ token: "fit", kind: "fit" });
+      continue;
+    }
+    if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(token)) {
+      throw new Error(`invalid zoom: ${token}`);
+    }
+    const value = Number(token);
+    if (!Number.isFinite(value) || value <= 0) {
+      throw new Error(`invalid zoom: ${token}`);
+    }
+    zooms.push({ token, kind: "zoom", zoom: value });
+  }
+  return {
+    folder: resolve(process.cwd(), folder ?? root),
+    zooms,
+    focus,
+  };
+}
+
+function frame(message) {
+  const body = Buffer.from(JSON.stringify(message), "utf8");
+  return Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`, "ascii"), body]);
+}
+
+async function fetchSceneFromEngine(folder) {
+  if (!existsSync(binary)) {
+    throw new Error(`engine binary not found at ${binary}; run cargo build --workspace`);
+  }
+  const child = spawn(binary, [], {
+    cwd: root,
+    stdio: ["pipe", "pipe", "pipe"],
+  });
+  let buffer = Buffer.alloc(0);
+  let stderr = "";
+  let nextId = 1;
+  let finished = false;
+  const pending = new Map();
+  const notifications = [];
+  const waiters = new Map();
+
+  child.stderr.setEncoding("utf8");
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk;
+  });
+
+  function failAll(error) {
+    for (const waiter of pending.values()) {
+      waiter.reject(error);
+    }
+    pending.clear();
+    for (const waiter of waiters.values()) {
+      waiter.reject(error);
+    }
+    waiters.clear();
+  }
+
+  child.on("error", (error) => failAll(error));
+  child.on("exit", (code) => {
+    if (!finished) {
+      failAll(
+        new Error(
+          `engine exited with code ${code ?? "null"}${stderr.trim() ? `: ${stderr.trim()}` : ""}`,
+        ),
+      );
+    }
+  });
+  child.stdout.on("data", (chunk) => {
+    buffer = Buffer.concat([buffer, chunk]);
+    for (;;) {
+      const headerEnd = buffer.indexOf("\r\n\r\n");
+      if (headerEnd < 0) {
+        return;
+      }
+      const match = /content-length:\s*(\d+)/i.exec(
+        buffer.subarray(0, headerEnd).toString("ascii"),
+      );
+      if (!match) {
+        failAll(new Error("engine reply has no Content-Length"));
+        return;
+      }
+      const length = Number(match[1]);
+      if (buffer.length < headerEnd + 4 + length) {
+        return;
+      }
+      const body = JSON.parse(
+        buffer.subarray(headerEnd + 4, headerEnd + 4 + length).toString("utf8"),
+      );
+      buffer = buffer.subarray(headerEnd + 4 + length);
+      if (body.id === undefined) {
+        if (typeof body.method !== "string") {
+          continue;
+        }
+        if (body.method === "index/error") {
+          const error = new Error(
+            `index/error: ${body.params?.message ?? JSON.stringify(body.params)}`,
+          );
+          for (const [method, waiter] of waiters) {
+            if (method === "index/ready") {
+              waiters.delete(method);
+              waiter.reject(error);
+            }
+          }
+          continue;
+        }
+        const waiter = waiters.get(body.method);
+        if (waiter) {
+          waiters.delete(body.method);
+          waiter.resolve(body.params);
+        } else {
+          notifications.push({ method: body.method, params: body.params });
+        }
+        continue;
+      }
+      const waiter = pending.get(body.id);
+      if (waiter) {
+        pending.delete(body.id);
+        if (body.error) {
+          waiter.reject(new Error(`${body.error.code}: ${body.error.message}`));
+        } else {
+          waiter.resolve(body.result);
+        }
+      }
+    }
+  });
+
+  function send(method, params) {
+    if (child.exitCode !== null) {
+      return Promise.reject(
+        new Error(`engine already exited${stderr.trim() ? `: ${stderr.trim()}` : ""}`),
+      );
+    }
+    const id = nextId++;
+    const message = { jsonrpc: "2.0", id, method };
+    if (params !== undefined) {
+      message.params = params;
+    }
+    child.stdin.write(frame(message));
+    return new Promise((resolvePromise, reject) => {
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`${method} timed out`));
+      }, 60_000);
+      timer.unref();
+      pending.set(id, {
+        resolve: (value) => {
+          clearTimeout(timer);
+          resolvePromise(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
+    });
+  }
+
+  function notify(method) {
+    child.stdin.write(frame({ jsonrpc: "2.0", method }));
+  }
+
+  function waitFor(method) {
+    const index = notifications.findIndex((item) => item.method === method);
+    if (index >= 0) {
+      return Promise.resolve(notifications.splice(index, 1)[0].params);
+    }
+    return new Promise((resolvePromise, reject) => {
+      const timer = setTimeout(() => {
+        waiters.delete(method);
+        reject(new Error(`timed out waiting for ${method}`));
+      }, 60_000);
+      timer.unref();
+      waiters.set(method, {
+        resolve: (value) => {
+          clearTimeout(timer);
+          resolvePromise(value);
+        },
+        reject: (error) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      });
+    });
+  }
+
+  try {
+    const initialized = await send("initialize", {
+      protocolVersion: 1,
+      clientInfo: { name: "scene-capture", version: "0.0.0" },
+      workspaceFolders: [
+        {
+          name: folder.split(sep).pop() || "workspace",
+          uri: pathToFileURL(folder).href,
+        },
+      ],
+      capabilities: { webview: false, lm: false, git: false },
+      settings: {},
+    });
+    if (!initialized || typeof initialized !== "object") {
+      throw new Error(`initialize failed: ${JSON.stringify(initialized)}`);
+    }
+    notify("initialized");
+
+    const started = await send("index/start", { mode: "auto" });
+    if (!started?.jobId) {
+      throw new Error(`index/start failed: ${JSON.stringify(started)}`);
+    }
+    const readyPromise = waitFor("index/ready");
+    const ready = await readyPromise;
+
+    const scene = await send("layout/scene", {
+      canvasId: "canvas_root",
+      level: "module",
+      filters: {
+        kinds: null,
+        edgeKinds: [],
+        visibility: "all",
+        languages: [],
+        tests: true,
+        external: true,
+        diff: "all",
+        heatmap: "none",
+      },
+      margin: 200,
+    });
+    if (!scene || !Array.isArray(scene.nodes) || !Array.isArray(scene.edges)) {
+      throw new Error(`layout/scene failed: ${JSON.stringify(scene)}`);
+    }
+    if (scene.nodes.length === 0) {
+      throw new Error(`indexed scene for ${folder} has 0 nodes`);
+    }
+
+    await send("shutdown");
+    notify("exit");
+    child.stdin.end();
+    await new Promise((resolvePromise) => {
+      const timer = setTimeout(() => {
+        child.kill();
+        resolvePromise();
+      }, 1500);
+      child.once("exit", () => {
+        clearTimeout(timer);
+        resolvePromise();
+      });
+    });
+    finished = true;
+    return { scene, stats: ready?.stats ?? null };
+  } catch (error) {
+    if (stderr.trim()) {
+      console.error(stderr.trim());
+    }
+    throw error;
+  } finally {
+    if (child.exitCode === null) {
+      child.kill();
+    }
+  }
+}
+
+function startServer(scene) {
+  const sceneJson = JSON.stringify(scene);
+  const mime = {
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".wasm": "application/wasm",
+  };
+  const distRoot = resolve(dist);
+  const server = createServer((request, response) => {
+    try {
+      const url = new URL(request.url ?? "/", "http://127.0.0.1");
+      if (url.pathname === "/__tessera_scene__.json") {
+        response.writeHead(200, {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        });
+        response.end(sceneJson);
+        return;
+      }
+      let pathname = decodeURIComponent(url.pathname);
+      if (pathname === "/") {
+        pathname = "/index.html";
+      }
+      const file = resolve(distRoot, `.${pathname}`);
+      if (file !== distRoot && !file.startsWith(`${distRoot}${sep}`)) {
+        response.writeHead(403);
+        response.end("forbidden");
+        return;
+      }
+      if (!existsSync(file) || !statSync(file).isFile()) {
+        response.writeHead(404);
+        response.end("not found");
+        return;
+      }
+      response.writeHead(200, {
+        "content-type": mime[extname(file)] ?? "application/octet-stream",
+        "cache-control": "no-store",
+      });
+      response.end(readFileSync(file));
+    } catch (error) {
+      response.writeHead(500);
+      response.end(String(error));
+    }
+  });
+  return new Promise((resolvePromise, reject) => {
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      if (!address || typeof address === "string") {
+        reject(new Error("could not read capture server port"));
+        return;
+      }
+      resolvePromise({ server, base: `http://127.0.0.1:${address.port}` });
+    });
+  });
+}
+
+function focusFor(scene, focusName) {
+  const crate = scene.nodes.find(
+    (node) => node.kind === "crate" && node.name === focusName,
+  );
+  if (crate) {
+    return {
+      x: crate.x + crate.w / 2,
+      y: crate.y + crate.h / 2,
+      label: `crate ${focusName}`,
+    };
+  }
+  const workspace = scene.nodes.find((node) => node.kind === "workspace");
+  if (workspace) {
+    return {
+      x: workspace.x + workspace.w / 2,
+      y: workspace.y + workspace.h / 2,
+      label: `workspace ${workspace.name} (focus crate ${focusName} not found)`,
+    };
+  }
+  return {
+    x: scene.extent.x + scene.extent.w / 2,
+    y: scene.extent.y + scene.extent.h / 2,
+    label: `workspace centre (focus crate ${focusName} not found)`,
+  };
+}
+
+function harnessUrl(base, camera) {
+  const params = new URLSearchParams({
+    theme: "dark",
+    scene: "/__tessera_scene__.json",
+  });
+  if (camera) {
+    params.set("camera", `${camera.x},${camera.y},${camera.zoom}`);
+  }
+  return `${base}/index.html?${params.toString()}`;
+}
+
+async function openReadyPage(browser, url, viewport = { width: WIDTH, height: HEIGHT }) {
+  const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.goto(url, { waitUntil: "load" });
+  try {
+    await page.waitForFunction(() => window.__TESSERA_READY__ === true, null, {
+      timeout: 30_000,
+    });
+  } catch (error) {
+    await page.close();
+    throw new Error(
+      `harness did not become ready: ${errors.join("; ") || error.message}`,
+    );
+  }
+  return { page, errors };
+}
+
+async function sceneSample(page) {
+  return page.evaluate(() => {
+    const canvas = document.querySelector("canvas");
+    if (!canvas) {
+      return { colors: 0, changed: 0, total: 0, theme: null, stats: null, view: null };
+    }
+    const probe = document.createElement("canvas");
+    probe.width = 160;
+    probe.height = 100;
+    const context = probe.getContext("2d");
+    if (!context) {
+      return {
+        colors: 0,
+        changed: 0,
+        total: 0,
+        theme: document.documentElement.dataset.theme,
+        stats: window.__TESSERA_STATS__ ?? null,
+        view: window.__TESSERA_VIEW__ ?? null,
+      };
+    }
+    context.drawImage(canvas, 0, 0, probe.width, probe.height);
+    const data = context.getImageData(0, 0, probe.width, probe.height).data;
+    const counts = new Map();
+    for (let index = 0; index < data.length; index += 4) {
+      const key = `${data[index]},${data[index + 1]},${data[index + 2]}`;
+      counts.set(key, (counts.get(key) ?? 0) + 1);
+    }
+    const background = [...counts.entries()].sort(
+      (left, right) => right[1] - left[1],
+    )[0]?.[0];
+    const total = probe.width * probe.height;
+    const changed = total - (counts.get(background ?? "") ?? 0);
+    return {
+      colors: counts.size,
+      changed,
+      total,
+      theme: document.documentElement.dataset.theme,
+      stats: window.__TESSERA_STATS__ ?? null,
+      view: window.__TESSERA_VIEW__ ?? null,
+    };
+  });
+}
+
+function assertNotBlank(sample, label) {
+  if (sample.colors < 20) {
+    throw new Error(`${label}: canvas looks blank (${sample.colors} sampled colors)`);
+  }
+  if (sample.total === 0 || sample.changed / sample.total < 0.05) {
+    throw new Error(
+      `${label}: canvas looks blank (${sample.changed}/${sample.total} non-background pixels)`,
+    );
+  }
+}
+
+async function captureStill(browser, base, { file, label, camera, expectedNodes }) {
+  const { page, errors } = await openReadyPage(browser, harnessUrl(base, camera));
+  try {
+    const sample = await sceneSample(page);
+    if (errors.length > 0) {
+      throw new Error(`${label}: page error: ${errors.join("; ")}`);
+    }
+    if (sample.theme !== "dark") {
+      throw new Error(`${label}: expected dark theme, saw ${String(sample.theme)}`);
+    }
+    if (!sample.stats || sample.stats.nodes !== expectedNodes) {
+      throw new Error(
+        `${label}: harness reported ${JSON.stringify(sample.stats)}, expected ${expectedNodes} nodes`,
+      );
+    }
+    assertNotBlank(sample, label);
+    await page.screenshot({ path: file });
+    console.log(
+      `Wrote ${file} (${sample.colors} colors, ${Math.round((sample.changed / sample.total) * 100)}% covered, zoom ${sample.view?.zoom?.toFixed(3) ?? "?"})`,
+    );
+  } finally {
+    await page.close();
+  }
+}
+
+function clamp(value, minimum, maximum) {
+  return Math.min(maximum, Math.max(minimum, value));
+}
+
+function fitCamera(extent, viewport, padding = 40) {
+  const width = Math.max(extent.w, 1);
+  const height = Math.max(extent.h, 1);
+  const zoom = clamp(
+    Math.min((viewport.width - padding * 2) / width, (viewport.height - padding * 2) / height),
+    0.05,
+    3.0,
+  );
+  return {
+    zoom,
+    x: (viewport.width - extent.w * zoom) / 2 - extent.x * zoom,
+    y: (viewport.height - extent.h * zoom) / 2 - extent.y * zoom,
+  };
+}
+
+function delay(ms) {
+  return new Promise((resolvePromise) => setTimeout(resolvePromise, ms));
+}
+
+function probeDuration(path) {
+  const available = spawnSync("ffprobe", ["-version"], { stdio: "ignore" });
+  if (available.status !== 0) {
+    return null;
+  }
+  const output = execFileSync(
+    "ffprobe",
+    [
+      "-v",
+      "error",
+      "-show_entries",
+      "format=duration",
+      "-of",
+      "default=noprint_wrappers=1:nokey=1",
+      path,
+    ],
+    { encoding: "utf8" },
+  ).trim();
+  const duration = Number(output);
+  return Number.isFinite(duration) ? duration : null;
+}
+
+async function recordZoomVideo(browser, base, { scene, focus }) {
+  const tempDir = mkdtempSync(join(tmpdir(), "tessera-scene-capture-"));
+  const context = await browser.newContext({
+    viewport: { width: WIDTH, height: HEIGHT },
+    deviceScaleFactor: 1,
+    recordVideo: { dir: tempDir, size: { width: WIDTH, height: HEIGHT } },
+  });
+  const startedAt = Date.now();
+  let page;
+  try {
+    const url = harnessUrl(base, undefined);
+    page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(url, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__TESSERA_READY__ === true, null, {
+      timeout: 30_000,
+    });
+    const video = page.video();
+    if (!video) {
+      throw new Error("Playwright did not start video recording");
+    }
+    await delay(300);
+
+    const fit = fitCamera(scene.extent, { width: WIDTH, height: HEIGHT - 40 }, 40);
+    const focusX = focus.x * fit.zoom + fit.x;
+    const focusY = 40 + focus.y * fit.zoom + fit.y;
+    const startX = clamp(focusX, 110, WIDTH - 110);
+    const startY = clamp(focusY, 150, HEIGHT - 110);
+    const centerX = WIDTH / 2;
+    const centerY = 40 + (HEIGHT - 40) / 2;
+
+    // Real mouse wheel zooms around the focus crate, keeping it under the cursor.
+    await page.mouse.move(startX, startY);
+    await delay(150);
+    for (let step = 0; step < 10; step += 1) {
+      await page.mouse.wheel(0, -160);
+      await delay(60);
+    }
+    await delay(150);
+
+    // Real drag pans the focus crate to the viewport centre.
+    await page.mouse.move(startX, startY);
+    await page.mouse.down();
+    for (let step = 1; step <= 12; step += 1) {
+      const t = step / 12;
+      await page.mouse.move(
+        startX + (centerX - startX) * t,
+        startY + (centerY - startY) * t,
+      );
+      await delay(35);
+    }
+    await page.mouse.up();
+    await delay(200);
+
+    // A small drag excursion, then back to the focus point.
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
+    await page.mouse.move(centerX - 80, centerY - 45);
+    await delay(90);
+    await page.mouse.move(centerX + 60, centerY + 35);
+    await delay(90);
+    await page.mouse.up();
+    await page.mouse.move(centerX, centerY);
+    await page.mouse.down();
+    for (let step = 1; step <= 12; step += 1) {
+      const t = step / 12;
+      await page.mouse.move(
+        centerX + (startX - centerX) * t,
+        centerY + (startY - centerY) * t,
+      );
+      await delay(35);
+    }
+    await page.mouse.up();
+    await delay(120);
+
+    // Real wheel zooms back out toward the fit view.
+    await page.mouse.move(startX, startY);
+    for (let step = 0; step < 10; step += 1) {
+      await page.mouse.wheel(0, 160);
+      await delay(60);
+    }
+    await delay(300);
+    const elapsed = Date.now() - startedAt;
+    if (elapsed < 2400) {
+      await delay(2400 - elapsed);
+    }
+    if (errors.length > 0) {
+      throw new Error(`page error during video: ${errors.join("; ")}`);
+    }
+    await page.close();
+    await context.close();
+    const tempPath = await video.path();
+    if (!existsSync(tempPath) || statSync(tempPath).size === 0) {
+      throw new Error("Playwright video was not written");
+    }
+
+    const ffmpegAvailable = spawnSync("ffmpeg", ["-version"], { stdio: "ignore" }).status === 0;
+    let output;
+    if (ffmpegAvailable) {
+      output = join(uiDir, "repo-zoom.mp4");
+      try {
+        execFileSync(
+          "ffmpeg",
+          [
+            "-y",
+            "-v",
+            "error",
+            "-i",
+            tempPath,
+            "-an",
+            "-c:v",
+            "libx264",
+            "-preset",
+            "veryfast",
+            "-crf",
+            "28",
+            "-pix_fmt",
+            "yuv420p",
+            "-movflags",
+            "+faststart",
+            output,
+          ],
+          { stdio: "pipe" },
+        );
+      } catch (error) {
+        throw new Error(
+          `ffmpeg conversion failed: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    } else {
+      output = join(uiDir, "repo-zoom.webm");
+      copyFileSync(tempPath, output);
+    }
+    if (!existsSync(output) || statSync(output).size === 0) {
+      throw new Error("video output is missing or empty");
+    }
+    const duration = probeDuration(output);
+    if (duration !== null && duration < 2.0) {
+      throw new Error(`video is too short: ${duration.toFixed(2)}s (need ≥ 2s)`);
+    }
+    if (duration === null && Date.now() - startedAt < 2000) {
+      throw new Error("video recording lasted under 2s");
+    }
+    console.log(
+      `Wrote ${output} (${duration === null ? "≥2.0" : duration.toFixed(2)}s, ${ffmpegAvailable ? "mp4 via ffmpeg" : "webm fallback"})`,
+    );
+    return output;
+  } catch (error) {
+    await context.close().catch(() => {});
+    throw error;
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+}
+
+async function main() {
+  const options = parseArgs(process.argv.slice(2));
+  if (!existsSync(options.folder)) {
+    throw new Error(`folder not found: ${options.folder}`);
+  }
+  if (!existsSync(binary)) {
+    throw new Error(`engine binary not found at ${binary}; run cargo build --workspace`);
+  }
+  if (!existsSync(join(dist, "index.html"))) {
+    throw new Error(`webview bundle not found at ${dist}; run pnpm -C packages/webview build`);
+  }
+
+  const { scene, stats } = await fetchSceneFromEngine(options.folder);
+  const crateCount = scene.nodes.filter((node) => node.kind === "crate").length;
+  if (stats) {
+    const byKind = stats.byKind ?? {};
+    console.log(
+      `indexed ${options.folder}: ${stats.nodes} nodes, ${stats.edges} edges, ${stats.files} files, ${byKind.crate ?? 0} crates, ${byKind.workspace ?? 0} workspace`,
+    );
+  }
+  console.log(
+    `scene: ${scene.nodes.length} visible blocks, ${scene.edges.length} wires, ${crateCount} visible crates`,
+  );
+  const focus = focusFor(scene, options.focus);
+  console.log(`focus: ${focus.label} at (${focus.x.toFixed(1)}, ${focus.y.toFixed(1)})`);
+
+  mkdirSync(screenshotsDir, { recursive: true });
+  mkdirSync(uiDir, { recursive: true });
+  const { server, base } = await startServer(scene);
+  let browser;
+  try {
+    browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+
+    await captureStill(browser, base, {
+      file: join(screenshotsDir, "repo-fit.png"),
+      label: "repo-fit.png",
+      camera: undefined,
+      expectedNodes: scene.nodes.length,
+    });
+    await captureStill(browser, base, {
+      file: join(screenshotsDir, "repo-closeup.png"),
+      label: "repo-closeup.png",
+      camera: { x: focus.x, y: focus.y, zoom: 0.55 },
+      expectedNodes: scene.nodes.length,
+    });
+    for (const item of options.zooms) {
+      const file = join(screenshotsDir, `repo-z${item.token}.png`);
+      if (item.kind === "fit") {
+        await captureStill(browser, base, {
+          file,
+          label: `repo-z${item.token}.png`,
+          camera: undefined,
+          expectedNodes: scene.nodes.length,
+        });
+      } else {
+        await captureStill(browser, base, {
+          file,
+          label: `repo-z${item.token}.png`,
+          camera: { x: focus.x, y: focus.y, zoom: item.zoom },
+          expectedNodes: scene.nodes.length,
+        });
+      }
+    }
+    await recordZoomVideo(browser, base, { scene, focus });
+  } finally {
+    if (browser) {
+      await browser.close().catch(() => {});
+    }
+    server.closeAllConnections?.();
+    await new Promise((resolvePromise) => server.close(() => resolvePromise()));
+  }
+}
+
+main().catch((error) => {
+  console.error(`scene-capture: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+});
