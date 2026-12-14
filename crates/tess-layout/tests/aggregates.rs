@@ -661,7 +661,8 @@ fn the_repository_architecture_has_eleven_import_aggregates_and_package_rolls_up
             .iter()
             .map(|item| item.count)
             .sum::<u32>(),
-        109
+        111,
+        "true base graph sum: 109 cross-crate use edges plus two repeated test-module imports"
     );
     let daemon = crate_id("tess-daemon");
     let protocol = crate_id("tess-protocol");
@@ -669,6 +670,15 @@ fn the_repository_architecture_has_eleven_import_aggregates_and_package_rolls_up
         .expect("tess-daemon -> tess-protocol imports");
     assert_eq!(edge.count, 26);
     assert_eq!(edge.confidence, Confidence::Resolved);
+    let lang_rust = crate_id("tess-lang-rust");
+    let core = crate_id("tess-core");
+    let lang_edge = aggregate(&architecture, &lang_rust, &core, EdgeKind::Imports)
+        .expect("tess-lang-rust -> tess-core imports");
+    assert_eq!(
+        lang_edge.count, 34,
+        "scaffold.rs's #[cfg(test)] module repeats CodeNode/NodeId imports"
+    );
+    assert_eq!(lang_edge.confidence, Confidence::Resolved);
     let architecture_kinds: BTreeMap<&str, NodeKind> = architecture
         .nodes
         .iter()
@@ -705,7 +715,12 @@ fn the_repository_architecture_has_eleven_import_aggregates_and_package_rolls_up
             Some(NodeKind::File | NodeKind::Module)
         ));
     }
+    assert_eq!(package.aggregates.len(), 60);
     let package_count: u32 = package.aggregates.iter().map(|item| item.count).sum();
+    assert_eq!(
+        package_count, 134,
+        "Package counts include the two repeated scaffold test-module imports"
+    );
     let contributing: u32 = graph
         .edges()
         .iter()
