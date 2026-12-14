@@ -47,7 +47,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
-- (none)
+- [ ] `TASK-043` — workspace, crate and directory nodes.
 
 ## Blocked
 
@@ -112,9 +112,9 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Next 3 tasks
 
+- `TASK-043` — Workspace, crate and directory nodes.
+- `TASK-034` — LOD switching (Architecture through Code).
 - `TASK-035` — Spec reconciliation (10 ledger rows).
-- `TASK-009` — Hover + selection.
-- `TASK-015` — Trace / Interaction panel.
 
 ## How to run
 

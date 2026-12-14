@@ -30,3 +30,16 @@ Re-ran the same driver after adding the synthetic workspace root:
 - `node scripts/gen-scene-fixture.mjs --check`: fixtures/scene-module.json is
   current (35 nodes, 12 edges), so the single-root scene and hash are unchanged.
 - `cargo test --workspace`, clippy, fmt and protocol/scene checks pass.
+
+### Race — review (run 38)
+
+**In short**
+- The Tessera repo indexed 782 nodes but the map showed 0 blocks: the layout refused a graph with more than one root, and a Cargo workspace has 20.
+- It fixed it with a synthetic workspace root around all crates; the scene is now 754 blocks and 300 wires.
+- But the workspace fit is 0.023× and labels are hidden below 0.42×, so the first view is a dust strip — the missing piece is LOD, not the layout.
+
+Commits: `1c56013`
+Verified: 56 Rust tests; single-root fixture byte-identical; multi-root scene 754 nodes / 300 edges / extent 53273×17435; fit zoom 0.0225 at 1280×800; CI 49346070676 green.
+Findings: none must-fix for the empty scene. Next: real workspace/crate/directory nodes (`TASK-043`) so Architecture LOD has something to draw, then LOD switching (`TASK-034`).
+Plan delta: TASK-043 added.
+Verdict: done. Next: TASK-043.
