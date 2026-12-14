@@ -10,6 +10,7 @@ use tess_protocol::{
     SceneLevel, SceneMetrics, SceneNode, SceneRequest,
 };
 
+use crate::code::{CodeMap, has_code_kind};
 use crate::{Positions, Rect as LayoutRect};
 
 /// The payload version the scene carries.
@@ -55,6 +56,25 @@ pub fn build_scene(
     revision: u64,
     canvas_id: &str,
     request: &SceneRequest,
+) -> Result<GraphScene, SceneError> {
+    build_scene_with_code(
+        graph,
+        positions,
+        revision,
+        canvas_id,
+        request,
+        &CodeMap::new(),
+    )
+}
+
+/// Builds a scene with optional Code LOD source snippets (`09 §5.3`).
+pub fn build_scene_with_code(
+    graph: &Graph,
+    positions: &Positions,
+    revision: u64,
+    canvas_id: &str,
+    request: &SceneRequest,
+    code: &CodeMap,
 ) -> Result<GraphScene, SceneError> {
     let level = request.level.unwrap_or(SceneLevel::Module);
     let parents = parents(graph);
@@ -133,6 +153,15 @@ pub fn build_scene(
                 None,
             ),
         };
+        let (code_lines, code_start_line) = if level == SceneLevel::Code && has_code_kind(node.kind)
+        {
+            match code.get(id) {
+                Some(snippet) => (Some(snippet.lines.clone()), Some(snippet.start_line)),
+                None => (None, None),
+            }
+        } else {
+            (None, None)
+        };
         nodes.push(SceneNode {
             id: id.as_str().to_owned(),
             kind: node.kind,
@@ -147,7 +176,8 @@ pub fn build_scene(
             flags: node.flags,
             visibility: node.visibility,
             signature: None,
-            code_lines: None,
+            code_lines,
+            code_start_line,
             metrics,
             file_count,
             density,

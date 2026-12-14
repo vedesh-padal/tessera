@@ -152,6 +152,11 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
             return Err(format!("crate is not a workspace child: {krate}"));
         }
     }
+    for node in nodes {
+        if !node["codeLines"].is_null() || !node["codeStartLine"].is_null() {
+            return Err(format!("module scene leaked code lines: {node}"));
+        }
+    }
 
     let scene_request = |id: u64, level: &str| {
         json!({
@@ -223,6 +228,9 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
         if node["density"].as_array().map(Vec::len).unwrap_or(99) > 12 {
             return Err(format!("density strip over 12 ticks: {node}"));
         }
+        if !node["codeLines"].is_null() || !node["codeStartLine"].is_null() {
+            return Err(format!("architecture scene leaked code lines: {node}"));
+        }
     }
     if workspace_count != 1 || crate_count != 18 || directory_count != 18 {
         return Err(format!(
@@ -277,6 +285,9 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
         if node["kind"] == "module" {
             has_module = true;
         }
+        if !node["codeLines"].is_null() || !node["codeStartLine"].is_null() {
+            return Err(format!("package scene leaked code lines: {node}"));
+        }
     }
     if !has_file || !has_module {
         return Err(format!(
@@ -324,10 +335,42 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
     if code_edges != module_edges {
         return Err(format!("code edge set differs from module: {code}"));
     }
-    if code_nodes.iter().any(|node| !node["codeLines"].is_null()) {
-        return Err(format!(
-            "code scene must keep codeLines null for now: {code}"
-        ));
+    let code_kinds = [
+        "function",
+        "method",
+        "constructor",
+        "struct",
+        "enum",
+        "trait",
+        "union",
+        "type_alias",
+    ];
+    let mut code_node_count = 0usize;
+    for node in code_nodes {
+        let kind = node["kind"].as_str().unwrap_or("");
+        if code_kinds.contains(&kind) {
+            let lines = node["codeLines"]
+                .as_array()
+                .ok_or_else(|| format!("code declaration missing codeLines: {node}"))?;
+            if lines.is_empty() || lines.len() > 6 {
+                return Err(format!("bad codeLines length: {node}"));
+            }
+            if lines.iter().any(|line| !line.is_string()) {
+                return Err(format!("non-string code line: {node}"));
+            }
+            let start = node["codeStartLine"]
+                .as_u64()
+                .ok_or_else(|| format!("code declaration missing codeStartLine: {node}"))?;
+            if start < 1 {
+                return Err(format!("codeStartLine must be 1-based: {node}"));
+            }
+            code_node_count += 1;
+        } else if !node["codeLines"].is_null() || !node["codeStartLine"].is_null() {
+            return Err(format!("non-code node leaked code lines: {node}"));
+        }
+    }
+    if code_node_count == 0 {
+        return Err(format!("code scene has no source cards: {code}"));
     }
     check_container_headers(code_result, 1.6)?;
     check_container_headers(&scene["result"], 1.0)?;

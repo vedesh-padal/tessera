@@ -16,7 +16,9 @@ use tess_lang_rust::{
     PackageContext, ParsedFile, ParsedFileSource, RustAdapter, SourceFile, WorkspaceCrate,
     attach_crate, attach_workspace, cross_crate_import_edges, rust_crate_name,
 };
-use tess_layout::{LayoutOptions, Positions};
+use tess_layout::{
+    CodeMap, LayoutOptions, Positions, extract_code_map, layout_for_level_with_code,
+};
 use tess_protocol::{GraphStats, IndexProgress, IndexStage, SceneLevel};
 use tess_workspace::WorkspaceFile;
 
@@ -24,6 +26,7 @@ use tess_workspace::WorkspaceFile;
 pub struct IndexResult {
     pub graph: Graph,
     pub layouts: BTreeMap<SceneLevel, Positions>,
+    pub code: CodeMap,
     pub stats: GraphStats,
 }
 
@@ -212,6 +215,15 @@ pub fn index_workspace(
     let mut seen_edges = BTreeSet::new();
     edges.retain(|edge| seen_edges.insert(edge.id.as_str().to_owned()));
     let graph = Graph::with_edges(nodes, edges);
+    let mut sources_by_path: BTreeMap<&str, &str> = BTreeMap::new();
+    for krate in &crate_sources {
+        for file in &krate.files {
+            sources_by_path
+                .entry(file.path.as_str())
+                .or_insert(file.source.as_str());
+        }
+    }
+    let code = extract_code_map(graph.nodes(), &sources_by_path);
 
     progress(
         IndexStage::Layout,
@@ -227,9 +239,12 @@ pub fn index_workspace(
         layout_version: 1,
     };
     let module_positions = tess_layout::layout(&graph, &BTreeMap::new(), &options).positions;
+    let code_positions =
+        layout_for_level_with_code(&graph, &BTreeMap::new(), &options, SceneLevel::Code, &code)
+            .positions;
     let mut layouts = BTreeMap::new();
-    layouts.insert(SceneLevel::Module, module_positions.clone());
-    layouts.insert(SceneLevel::Code, module_positions);
+    layouts.insert(SceneLevel::Module, module_positions);
+    layouts.insert(SceneLevel::Code, code_positions);
     for level in [SceneLevel::Architecture, SceneLevel::Package] {
         let positions =
             tess_layout::layout_for_level(&graph, &BTreeMap::new(), &options, level).positions;
@@ -259,6 +274,7 @@ pub fn index_workspace(
     Ok(IndexResult {
         graph,
         layouts,
+        code,
         stats,
     })
 }

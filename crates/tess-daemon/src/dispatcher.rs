@@ -38,6 +38,7 @@ enum JobState {
 struct SceneSource {
     graph: Graph,
     layouts: BTreeMap<SceneLevel, Positions>,
+    code: tess_layout::CodeMap,
     canvas_id: String,
     revision: u64,
 }
@@ -276,6 +277,7 @@ impl Engine {
                 self.scene = Some(SceneSource {
                     graph: result.graph,
                     layouts: result.layouts,
+                    code: result.code,
                     canvas_id: CANVAS_ID.to_owned(),
                     revision,
                 });
@@ -369,12 +371,13 @@ impl Engine {
                 RpcError::new(code::INVALID_PARAMS, format!("unknown level {level:?}")),
             );
         };
-        match tess_layout::build_scene(
+        match tess_layout::build_scene_with_code(
             &scene.graph,
             positions,
             scene.revision,
             &scene.canvas_id,
             &params,
+            &scene.code,
         ) {
             Ok(scene) => tess_protocol::Response::result(request.id, json!(scene)),
             Err(_) => tess_protocol::Response::error(

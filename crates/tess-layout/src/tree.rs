@@ -6,6 +6,8 @@ use tess_core::{CodeNode, EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
 use tess_protocol::SceneLevel;
 
+use crate::code::{CodeMap, NodeCode, code_area_height, code_content_width, code_leaf_size};
+
 /// Module/Code container padding and header (`04 §3.2`, `09 §5.1`).
 pub(crate) const PADDING: f64 = 10.0;
 pub(crate) const HEADER: f64 = 24.0;
@@ -152,6 +154,8 @@ pub(crate) struct LayoutTree {
     pub size: BTreeMap<NodeId, (f64, f64)>,
     pub padding: f64,
     pub header: f64,
+    /// Extra header height for containers that also show a Code surface.
+    pub extra_headers: BTreeMap<NodeId, f64>,
     pub shelf_aspect: f64,
     /// Minimum width for containers after header-label fitting.
     pub min_widths: BTreeMap<NodeId, f64>,
@@ -216,6 +220,16 @@ impl LayoutTree {
     /// a synthetic root that contains every real root, shelf-packed from their
     /// bottom-up sizes plus padding; `None` only for an empty/rootless graph.
     pub fn build_for_level(graph: &Graph, level: SceneLevel) -> Option<Self> {
+        Self::build_for_level_with_code(graph, level, &CodeMap::new())
+    }
+
+    /// Builds the containment tree for one level, sizing Code cards from the
+    /// source snippet map at Code LOD. Other levels ignore `code`.
+    pub(crate) fn build_for_level_with_code(
+        graph: &Graph,
+        level: SceneLevel,
+        code: &CodeMap,
+    ) -> Option<Self> {
         let metric = metrics(level);
         let mut by_id: BTreeMap<&NodeId, &CodeNode> = BTreeMap::new();
         for node in graph.nodes() {
@@ -310,6 +324,14 @@ impl LayoutTree {
 
         let mut size: BTreeMap<NodeId, (f64, f64)> = BTreeMap::new();
         let mut min_widths: BTreeMap<NodeId, f64> = BTreeMap::new();
+        let mut extra_headers: BTreeMap<NodeId, f64> = BTreeMap::new();
+        let snippet_for = |id: &NodeId| -> Option<&NodeCode> {
+            if level == SceneLevel::Code {
+                code.get(id)
+            } else {
+                None
+            }
+        };
         let mut order: Vec<(usize, NodeId)> = depth
             .iter()
             .map(|(id, node_depth)| (*node_depth, id.clone()))
@@ -317,6 +339,7 @@ impl LayoutTree {
         // Deepest first, so a child's size is known before its parent's.
         order.sort_by(|left, right| right.0.cmp(&left.0).then(left.1.cmp(&right.1)));
         for (_, id) in order {
+            let snippet = snippet_for(&id);
             let (w, h) = match children.get(&id) {
                 Some(kids) if !kids.is_empty() => {
                     let child_sizes: Vec<(f64, f64)> = kids.iter().map(|kid| size[kid]).collect();
@@ -324,17 +347,29 @@ impl LayoutTree {
                     let header_floor = by_id.get(&id).map_or(MIN_CONTAINER_W, |node| {
                         container_min_width(node, kids.len(), &metric)
                     });
+                    let code_extra = snippet.map(code_area_height).unwrap_or(0.0);
+                    if code_extra > 0.0 {
+                        extra_headers.insert(id.clone(), code_extra);
+                    }
+                    let code_width = snippet.map(code_content_width).unwrap_or(0.0);
                     let width = (pack.width + 2.0 * metric.padding)
                         .max(MIN_CONTAINER_W)
-                        .max(header_floor);
+                        .max(header_floor)
+                        .max(code_width);
                     min_widths.insert(id.clone(), width);
                     (
                         width,
-                        (metric.header + pack.height + 2.0 * metric.padding).max(MIN_CONTAINER_H),
+                        (metric.header + code_extra + pack.height + 2.0 * metric.padding)
+                            .max(MIN_CONTAINER_H),
                     )
                 }
                 _ => match by_id.get(&id) {
-                    Some(node) => leaf_size(node, level),
+                    Some(node) => match snippet {
+                        Some(snippet) if level == SceneLevel::Code => {
+                            code_leaf_size(module_title_width(node), snippet, LEAF_MIN_H)
+                        }
+                        _ => leaf_size(node, level),
+                    },
                     None => continue,
                 },
             };
@@ -350,24 +385,36 @@ impl LayoutTree {
             size,
             padding: metric.padding,
             header: metric.header,
+            extra_headers,
             shelf_aspect: metric.shelf_aspect,
             min_widths,
         })
     }
 
-    pub fn inner(&self, rect: (f64, f64, f64, f64)) -> (f64, f64, f64, f64) {
+    /// Header height for one container, including its Code surface if any.
+    pub fn header_for(&self, id: &NodeId) -> f64 {
+        self.header + self.extra_headers.get(id).copied().unwrap_or(0.0)
+    }
+
+    pub fn inner_for(&self, id: &NodeId, rect: (f64, f64, f64, f64)) -> (f64, f64, f64, f64) {
         let (x, y, w, h) = rect;
+        let header = self.header_for(id);
         (
             x + self.padding,
-            y + self.header,
+            y + header,
             (w - 2.0 * self.padding).max(0.0),
-            (h - self.header - self.padding).max(0.0),
+            (h - header - self.padding).max(0.0),
         )
     }
 
     pub fn child_count(&self, id: &NodeId) -> usize {
         self.children.get(id).map_or(0, Vec::len)
     }
+}
+
+fn module_title_width(node: &CodeNode) -> f64 {
+    let characters = node.name.chars().count() as f64;
+    (LEAF_BASE_WIDTH + characters * LEAF_CHAR_WIDTH).max(LEAF_MIN_W)
 }
 
 /// A deterministic, font-free estimate of the leaf card's size at `level`.
@@ -382,10 +429,9 @@ fn leaf_size(node: &CodeNode, level: SceneLevel) -> (f64, f64) {
             (PACKAGE_LEAF_BASE_WIDTH + characters * PACKAGE_LEAF_CHAR_WIDTH).max(LEAF_MIN_W),
             PACKAGE_LEAF_HEIGHT,
         ),
-        SceneLevel::Module | SceneLevel::Code => {
-            let width = (LEAF_BASE_WIDTH + characters * LEAF_CHAR_WIDTH).max(LEAF_MIN_W);
-            let height = LEAF_MIN_H.max(TITLE_ROW + LEAF_PADDING);
-            (width, height)
-        }
+        SceneLevel::Module | SceneLevel::Code => (
+            module_title_width(node),
+            LEAF_MIN_H.max(TITLE_ROW + LEAF_PADDING),
+        ),
     }
 }

@@ -661,8 +661,8 @@ fn the_repository_architecture_has_eleven_import_aggregates_and_package_rolls_up
             .iter()
             .map(|item| item.count)
             .sum::<u32>(),
-        111,
-        "true base graph sum: 109 cross-crate use edges plus two repeated test-module imports"
+        117,
+        "true base graph sum of all cross-crate use imports, including test modules"
     );
     let daemon = crate_id("tess-daemon");
     let protocol = crate_id("tess-protocol");
@@ -715,11 +715,11 @@ fn the_repository_architecture_has_eleven_import_aggregates_and_package_rolls_up
             Some(NodeKind::File | NodeKind::Module)
         ));
     }
-    assert_eq!(package.aggregates.len(), 60);
+    assert_eq!(package.aggregates.len(), 64);
     let package_count: u32 = package.aggregates.iter().map(|item| item.count).sum();
     assert_eq!(
-        package_count, 134,
-        "Package counts include the two repeated scaffold test-module imports"
+        package_count, 140,
+        "Package counts include test-module and intra-crate imports/calls on the true graph"
     );
     let contributing: u32 = graph
         .edges()

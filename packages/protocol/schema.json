@@ -920,6 +920,15 @@
             "null"
           ]
         },
+        "codeStartLine": {
+          "description": "Absolute 1-based source line of `code_lines[0]` on Code cards.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
         "density": {
           "description": "Up to 12 dominant declaration kinds for the density strip (Architecture).",
           "items": {

@@ -197,6 +197,9 @@ pub struct SceneNode {
     pub visibility: Visibility,
     pub signature: Option<String>,
     pub code_lines: Option<Vec<String>>,
+    /// Absolute 1-based source line of `code_lines[0]` on Code cards.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub code_start_line: Option<u32>,
     pub metrics: SceneMetrics,
     /// Indexed files under this node; set on Architecture cards only.
     #[serde(default, skip_serializing_if = "Option::is_none")]

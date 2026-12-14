@@ -214,6 +214,7 @@ export interface SceneMetrics {
 
 export interface SceneNode {
   codeLines?: string[] | null;
+  codeStartLine?: number | null;
   density?: NodeKind[] | null;
   depth: number;
   diff?: DiffState | null;

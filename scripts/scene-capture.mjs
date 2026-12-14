@@ -343,7 +343,7 @@ async function fetchScenesFromEngine(folder, focusName) {
     const moduleAnchorScene = await requestScene("module", moduleCamera);
 
     const codeBase = await requestScene("code", undefined);
-    const codeFocus = focusFor(codeBase, focusName);
+    const codeFocus = codeFocusFor(codeBase, focusName);
     const codeCamera = cameraAt(codeFocus, 1.60);
     const codeScene = await requestScene("code", codeCamera);
 
@@ -487,6 +487,57 @@ function focusFor(scene, focusName) {
     x: scene.extent.x + scene.extent.w / 2,
     y: scene.extent.y + scene.extent.h / 2,
     label: `workspace centre (focus crate ${focusName} not found)`,
+  };
+}
+
+function codeFocusFor(scene, focusName) {
+  const byId = new Map(scene.nodes.map((node) => [node.id, node]));
+  const crate = scene.nodes.find(
+    (node) => node.kind === "crate" && node.name === focusName,
+  );
+  const inCrate = (node) => {
+    if (!crate) {
+      return true;
+    }
+    let current = node;
+    while (current) {
+      if (current.id === crate.id) {
+        return true;
+      }
+      current = current.parentId ? byId.get(current.parentId) : undefined;
+    }
+    return false;
+  };
+  const candidates = scene.nodes.filter(
+    (node) =>
+      Array.isArray(node.codeLines) && node.codeLines.length > 0 && inCrate(node),
+  );
+  if (candidates.length === 0) {
+    return focusFor(scene, focusName);
+  }
+  const leafCode = candidates.filter((node) =>
+    ["function", "method", "constructor", "type_alias"].includes(node.kind),
+  );
+  const pool = leafCode.length > 0 ? leafCode : candidates;
+  const center = crate
+    ? { x: crate.x + crate.w / 2, y: crate.y + crate.h / 2 }
+    : {
+        x: scene.extent.x + scene.extent.w / 2,
+        y: scene.extent.y + scene.extent.h / 2,
+      };
+  const maxLines = Math.max(...pool.map((node) => node.codeLines.length));
+  const best = pool
+    .filter((node) => node.codeLines.length === maxLines)
+    .map((node) => ({
+      node,
+      distance: Math.hypot(node.x + node.w / 2 - center.x, node.y + node.h / 2 - center.y),
+    }))
+    .sort((left, right) => left.distance - right.distance || left.node.id.localeCompare(right.node.id))[0]
+    .node;
+  return {
+    x: best.x + best.w / 2,
+    y: best.y + best.h / 2,
+    label: `code ${best.kind} ${best.name}`,
   };
 }
 
@@ -963,8 +1014,11 @@ async function main() {
   const focusPoint = focusFor(scene, options.focus);
   console.log(`focus: ${focusPoint.label} at (${focusPoint.x.toFixed(1)}, ${focusPoint.y.toFixed(1)})`);
   const aggregateCount = (entry) => entry.scene.aggregates?.length ?? 0;
+  const codeCardCount = lod.code.scene.nodes.filter(
+    (node) => Array.isArray(node.codeLines) && node.codeLines.length > 0,
+  ).length;
   console.log(
-    `LOD scenes: architecture ${lod.architecture.scene.nodes.length} blocks / ${lod.architecture.scene.edges.length} wires / ${aggregateCount(lod.architecture)} aggregates, package ${lod.package.scene.nodes.length} blocks / ${lod.package.scene.edges.length} wires / ${aggregateCount(lod.package)} aggregates, module ${lod.module.scene.nodes.length} blocks / ${lod.module.scene.edges.length} wires, code ${lod.code.scene.nodes.length} blocks / ${lod.code.scene.edges.length} wires`,
+    `LOD scenes: architecture ${lod.architecture.scene.nodes.length} blocks / ${lod.architecture.scene.edges.length} wires / ${aggregateCount(lod.architecture)} aggregates, package ${lod.package.scene.nodes.length} blocks / ${lod.package.scene.edges.length} wires / ${aggregateCount(lod.package)} aggregates, module ${lod.module.scene.nodes.length} blocks / ${lod.module.scene.edges.length} wires, code ${lod.code.scene.nodes.length} blocks / ${lod.code.scene.edges.length} wires / ${codeCardCount} code cards`,
   );
 
   mkdirSync(screenshotsDir, { recursive: true });
@@ -1001,6 +1055,15 @@ async function main() {
           label: `repo-z${item.token}.png`,
           camera: undefined,
           expectedNodes: scene.nodes.length,
+        });
+      } else if (item.zoom >= 1.1) {
+        // Code band zoom stills use the Code LOD scene/code cards.
+        await captureStill(browser, base, {
+          file,
+          label: `repo-z${item.token}.png`,
+          camera: { x: lod.code.camera.x, y: lod.code.camera.y, zoom: item.zoom },
+          expectedNodes: lod.code.scene.nodes.length,
+          sceneKey: "code",
         });
       } else {
         await captureStill(browser, base, {

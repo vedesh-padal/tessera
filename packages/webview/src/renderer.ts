@@ -32,6 +32,16 @@ import {
   zoomAt,
   type Camera,
 } from "./camera.js";
+import {
+  CODE_GUTTER_GAP_WORLD,
+  CODE_PADDING_X_WORLD,
+  CODE_PADDING_Y_WORLD,
+  CODE_TITLE_ROW_WORLD,
+  codeFontPx,
+  codeLineHeightPx,
+  codeLinesVisible,
+  gutterWidthWorld,
+} from "./code.js";
 import { cssVar, hueColor, themeOf, type Theme } from "./palette.js";
 
 declare global {
@@ -138,6 +148,34 @@ function fitText(label: Text, full: string, maxWidth: number): void {
     }
   }
   label.text = low > 0 ? `${full.slice(0, low)}…` : "";
+}
+
+/** Clips a code line to the card width without adding an ellipsis. */
+function clipText(label: Text, full: string, maxWidth: number): void {
+  if (maxWidth <= 0) {
+    label.text = "";
+    return;
+  }
+  if (label.text === full && label.width <= maxWidth) {
+    return;
+  }
+  label.text = full;
+  if (label.width <= maxWidth) {
+    return;
+  }
+  const glyphs = Array.from(full);
+  let low = 0;
+  let high = glyphs.length;
+  while (low < high) {
+    const mid = Math.ceil((low + high) / 2);
+    label.text = glyphs.slice(0, mid).join("");
+    if (label.width <= maxWidth) {
+      low = mid;
+    } else {
+      high = mid - 1;
+    }
+  }
+  label.text = low > 0 ? glyphs.slice(0, low).join("") : "";
 }
 
 interface Curve {
@@ -508,6 +546,70 @@ export async function mountCanvas(
     }
   }
 
+  interface CodeEntry {
+    node: SceneNode;
+    gutter: Text[];
+    code: Text[];
+    font: number;
+    lineHeight: number;
+    zoom: number;
+    visible: boolean;
+  }
+  const codeEntries: CodeEntry[] = [];
+  if (scene.level === "code") {
+    const resolution = Math.min(window.devicePixelRatio || 1, 2);
+    for (const node of ordered) {
+      const lines = node.codeLines ?? [];
+      if (lines.length === 0) {
+        continue;
+      }
+      const gutter: Text[] = [];
+      const code: Text[] = [];
+      const startLine = node.codeStartLine ?? 1;
+      for (let index = 0; index < lines.length; index += 1) {
+        const gutterText = new Text({
+          text: String(startLine + index),
+          resolution,
+          anchor: { x: 1, y: 0 },
+          style: {
+            fontFamily: mono,
+            fontSize: 9,
+            fontWeight: "400",
+            fill: muted,
+            lineHeight: 10,
+          },
+        });
+        gutterText.visible = false;
+        labelLayer.addChild(gutterText);
+        gutter.push(gutterText);
+        const codeText = new Text({
+          text: "",
+          resolution,
+          anchor: { x: 0, y: 0 },
+          style: {
+            fontFamily: mono,
+            fontSize: 9,
+            fontWeight: "400",
+            fill: foreground,
+            lineHeight: 10,
+          },
+        });
+        codeText.visible = false;
+        labelLayer.addChild(codeText);
+        code.push(codeText);
+      }
+      codeEntries.push({
+        node,
+        gutter,
+        code,
+        font: 0,
+        lineHeight: 0,
+        zoom: 0,
+        visible: false,
+      });
+    }
+  }
+
   const drawNode = (
     graphics: Graphics,
     node: SceneNode,
@@ -809,6 +911,79 @@ export async function mountCanvas(
     }
   };
 
+  const updateCodeLabels = (): void => {
+    if (codeEntries.length === 0) {
+      return;
+    }
+    const zoom = camera.zoom;
+    const width = app.screen.width;
+    const height = app.screen.height;
+    const font = codeFontPx(zoom);
+    const lineHeight = codeLineHeightPx(zoom);
+    const showCode = codeLinesVisible(zoom) && width > 0 && height > 0;
+    for (const entry of codeEntries) {
+      const { node } = entry;
+      const left = node.x * zoom + camera.x;
+      const top = node.y * zoom + camera.y;
+      const right = left + node.w * zoom;
+      const bottom = top + node.h * zoom;
+      const onScreen = right > 0 && left < width && bottom > 0 && top < height;
+      const visible = showCode && onScreen;
+      if (!visible) {
+        if (entry.visible) {
+          for (const text of entry.gutter) {
+            text.visible = false;
+          }
+          for (const text of entry.code) {
+            text.visible = false;
+          }
+          entry.visible = false;
+        }
+        continue;
+      }
+      entry.visible = true;
+      const metricsChanged = entry.font !== font || entry.lineHeight !== lineHeight;
+      const zoomChanged = entry.zoom !== zoom;
+      if (metricsChanged) {
+        entry.font = font;
+        entry.lineHeight = lineHeight;
+        for (const text of entry.gutter) {
+          text.style.fontSize = font;
+          text.style.lineHeight = lineHeight;
+        }
+        for (const text of entry.code) {
+          text.style.fontSize = font;
+          text.style.lineHeight = lineHeight;
+        }
+      }
+      if (zoomChanged) {
+        entry.zoom = zoom;
+      }
+      const lines = node.codeLines ?? [];
+      const startLine = node.codeStartLine ?? 1;
+      const padding = CODE_PADDING_X_WORLD * zoom;
+      const gutterWidth = gutterWidthWorld(startLine, lines.length) * zoom;
+      const gap = CODE_GUTTER_GAP_WORLD * zoom;
+      const gutterRight = left + padding + gutterWidth;
+      const codeLeft = gutterRight + gap;
+      const maxCodeWidth = right - padding - codeLeft;
+      const firstY = top + (CODE_TITLE_ROW_WORLD + CODE_PADDING_Y_WORLD) * zoom;
+      const updateText = zoomChanged || metricsChanged;
+      for (let index = 0; index < entry.code.length; index += 1) {
+        const y = firstY + index * lineHeight;
+        const gutterText = entry.gutter[index];
+        gutterText.visible = true;
+        gutterText.position.set(gutterRight, y);
+        const codeText = entry.code[index];
+        codeText.visible = true;
+        codeText.position.set(codeLeft, y);
+        if (updateText) {
+          clipText(codeText, lines[index] ?? "", maxCodeWidth);
+        }
+      }
+    }
+  };
+
   const render = (): void => {
     if (Math.abs(camera.zoom - drawnZoom) > 1e-9) {
       drawNodes(camera.zoom);
@@ -824,6 +999,7 @@ export async function mountCanvas(
     }
     updateLabels();
     updateAggregateLabels();
+    updateCodeLabels();
     app.render();
     window.__TESSERA_VIEW__ = { zoom: camera.zoom, level: scene.level };
 
