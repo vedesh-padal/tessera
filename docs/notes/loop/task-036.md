@@ -15,3 +15,14 @@ Verified: host suite 1 passing locally on `DISPLAY=:0` and in CI under xvfb; 13 
 Findings: the agent shell exports `ELECTRON_RUN_AS_NODE=1`, so the launcher clears it before spawning VS Code; without that, VS Code ran as Node and tried to require the workspace. `TabInputWebview.viewType` is `mainThreadWebview-tessera.map`, so the test checks the suffix. Local `xvfb-run` is absent; the same suite ran on the existing display, and CI uses xvfb.
 Plan delta: direct devDeps are exactly the four named packages; mocha is 11.7.5 rather than 12 because 12 is ESM-only.
 Verdict: done. Next: TASK-031.
+
+### Cycle 1 — review (run 34)
+
+**In short**
+- The extension is now smoke-tested inside a real VS Code, not only in unit tests.
+- I verified the runner, the four dependencies, the CI step and the tab assertion.
+
+Commits: `fc9df51`, `713975e`
+Verified: `test:host` runs `dist/host-test/run.js`; `@vscode/test-electron` 3.1, mocha 11.7.5, glob, @types/mocha; CI runs `timeout 8m xvfb-run -a pnpm -C packages/extension test:host`; `.vscode-test/` ignored; CI 49312623682 green including the host step.
+Findings: none must-fix. The `ELECTRON_RUN_AS_NODE` clear is a real environment fix. The suite checks the surface only, as scoped.
+Verdict: done. Next: TASK-031.
