@@ -50,7 +50,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
-- [ ] `TASK-044` — pack crates and size blocks from labels.
+- [ ] `TASK-046` — capture the real repo scene in the webview harness.
 
 ## Blocked
 
@@ -58,6 +58,8 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Known issues
 
+- Container headers are sized by their packed children, not their own label: 4 of 149 containers (`OutgoingNotification`, `ClientCapabilities`, `BoundaryDirection`, `tess-lang-typescript`) slightly overflow the conservative 10 px header at zoom 1 and 50 at zoom 0.55. TASK-034 should widen containers to fit header label + count at each band anchor.
+- Fresh `tess-layout` layouts are pure recursive shelf packing (no force/quench); the pinned/update path still runs barycenter, force for levels ≤64 nodes and quench. Deterministic and fast (~255 ms engine index/layout for the Tessera repo).
 - Implementation findings that the spec does not record are tracked in `docs/notes/spec-debt.md` and cleared by `TASK-035`; this section holds only operational notes.
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
 - `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
@@ -118,9 +120,9 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Next 3 tasks
 
-- `TASK-044` — Pack containers by size and fit labels.
 - `TASK-046` — Capture the real repo scene in the webview harness.
 - `TASK-034` — LOD switching: Architecture, Package and Module.
+- `TASK-045` — Aggregate and filter edges per level.
 
 ## How to run
 
