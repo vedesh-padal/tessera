@@ -1,15 +1,19 @@
-import type { GraphScene } from "@tessera/protocol";
+import type { CameraState, GraphScene } from "@tessera/protocol";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 
-import sceneJson from "../../../fixtures/scene-module.json";
 import { sceneSummary } from "./palette.js";
 import { mountCanvas, type RendererHandle } from "./renderer.js";
 
-const scene = sceneJson as unknown as GraphScene;
+export interface AppProps {
+  scene: GraphScene;
+  onCameraChanged?: (camera: CameraState) => void;
+}
 
-export function App(): ReactElement {
+export function App({ scene, onCameraChanged }: AppProps): ReactElement {
   const host = useRef<HTMLDivElement>(null);
+  const camera = useRef(onCameraChanged);
   const [summary, setSummary] = useState("");
+  camera.current = onCameraChanged;
 
   useEffect(() => {
     if (!host.current) {
@@ -18,7 +22,9 @@ export function App(): ReactElement {
     let handle: RendererHandle | undefined;
     let cancelled = false;
 
-    mountCanvas(host.current, scene).then((mounted) => {
+    mountCanvas(host.current, scene, {
+      onCameraChanged: (state) => camera.current?.(state),
+    }).then((mounted) => {
       if (cancelled) {
         mounted.destroy();
         return;
@@ -31,7 +37,7 @@ export function App(): ReactElement {
       cancelled = true;
       handle?.destroy();
     };
-  }, []);
+  }, [scene]);
 
   return (
     <div className="shell">

@@ -2,17 +2,21 @@ import type { Readable, Writable } from "node:stream";
 
 import {
   PROTOCOL_VERSION,
+  type GraphScene,
   type HealthResult,
   type InitializeParams,
   type InitializeResult,
+  type SceneRequest,
   type ShutdownResult,
 } from "@tessera/protocol";
 
 export {
   PROTOCOL_VERSION,
+  type GraphScene,
   type HealthResult,
   type InitializeParams,
   type InitializeResult,
+  type SceneRequest,
   type ShutdownResult,
 } from "@tessera/protocol";
 
@@ -84,6 +88,11 @@ export class EngineClient {
 
   health(): Promise<HealthResult> {
     return this.request("health");
+  }
+
+  /** `layout/scene`: the extension's only graph read for TASK-030 (`04 §11`). */
+  scene(request: SceneRequest): Promise<GraphScene> {
+    return this.request("layout/scene", request);
   }
 
   shutdown(): Promise<ShutdownResult> {

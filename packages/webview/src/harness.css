@@ -135,6 +135,14 @@ body {
   font-size: var(--tessera-fs-xs);
 }
 
+.hosted-status {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  color: var(--tessera-fg-muted);
+  font-size: var(--tessera-fs-md);
+}
+
 .canvas {
   position: relative;
   flex: 1;

@@ -1,5 +1,13 @@
 import { nodeKindStyle } from "@tessera/design";
-import type { Confidence, GraphScene, SceneEdge, SceneNode } from "@tessera/protocol";
+import type {
+  CameraState,
+  Confidence,
+  GraphScene,
+  SceneEdge,
+  SceneNode,
+} from "@tessera/protocol";
+// Install Pixi's no-eval polyfills before the renderer: the webview CSP forbids eval.
+import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Text, Texture, TilingSprite } from "pixi.js";
 
 import { fitCamera, zoomAt, type Camera } from "./camera.js";
@@ -16,6 +24,11 @@ declare global {
 
 export interface RendererHandle {
   destroy(): void;
+}
+
+export interface RendererOptions {
+  /** Hosted mode forwards the camera to the extension (`06 §10.2`). */
+  onCameraChanged?: (camera: CameraState) => void;
 }
 
 /** World units reserved for a container header (`tess-layout` uses the same value). */
@@ -212,7 +225,11 @@ function drawArrow(
 }
 
 /** Mounts the Module-LOD canvas: blocks, containers, wires, labels, pan and zoom. */
-export async function mountCanvas(host: HTMLElement, scene: GraphScene): Promise<RendererHandle> {
+export async function mountCanvas(
+  host: HTMLElement,
+  scene: GraphScene,
+  options: RendererOptions = {},
+): Promise<RendererHandle> {
   const theme = themeOf();
   const app = new Application();
   await app.init({
@@ -380,6 +397,15 @@ export async function mountCanvas(host: HTMLElement, scene: GraphScene): Promise
     40,
   );
   let drawnZoom = camera.zoom;
+  let lastCameraKey = "";
+
+  const cameraState = (): CameraState => ({
+    x: (app.screen.width / 2 - camera.x) / camera.zoom,
+    y: (app.screen.height / 2 - camera.y) / camera.zoom,
+    zoom: camera.zoom,
+    viewport: { width: app.screen.width, height: app.screen.height },
+    dpr: window.devicePixelRatio || 1,
+  });
 
   const updateLabels = (): void => {
     const zoom = camera.zoom;
@@ -440,6 +466,13 @@ export async function mountCanvas(host: HTMLElement, scene: GraphScene): Promise
     updateLabels();
     app.render();
     window.__TESSERA_VIEW__ = { zoom: camera.zoom };
+
+    const state = cameraState();
+    const key = `${state.x},${state.y},${state.zoom},${state.viewport.width},${state.viewport.height}`;
+    if (key !== lastCameraKey) {
+      lastCameraKey = key;
+      options.onCameraChanged?.(state);
+    }
   };
 
   const resize = (): void => {

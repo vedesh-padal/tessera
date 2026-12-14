@@ -6,8 +6,10 @@ import {
   EngineClient,
   EngineError,
   PROTOCOL_VERSION,
+  type GraphScene,
   type InitializeParams,
   type InitializeResult,
+  type SceneRequest,
 } from "./client.js";
 
 function frame(value: unknown): Buffer {
@@ -114,6 +116,56 @@ test("initialize sends protocol version 1 and resolves with the engine result", 
   toClient.write(frame({ jsonrpc: "2.0", id: request.id, result }));
 
   assert.deepEqual(await reply, result);
+});
+
+test("scene sends layout/scene with the Module request", async (t) => {
+  const { client, reader, toClient } = harness(t);
+  const request: SceneRequest = {
+    canvasId: "canvas_root",
+    camera: {
+      x: 0,
+      y: 0,
+      zoom: 1,
+      viewport: { width: 800, height: 600 },
+      dpr: 1,
+    },
+    level: "module",
+    filters: {
+      kinds: null,
+      edgeKinds: [],
+      visibility: "all",
+      languages: [],
+      tests: true,
+      external: true,
+      diff: "all",
+      heatmap: "none",
+    },
+    margin: 200,
+  };
+  const scene: GraphScene = {
+    apiVersion: 1,
+    canvasId: "canvas_root",
+    level: "module",
+    camera: request.camera,
+    nodes: [],
+    edges: [],
+    aggregates: [],
+    boundaries: [],
+    extent: { x: 0, y: 0, w: 0, h: 0 },
+    revision: 1,
+  };
+
+  const reply = client.scene(request);
+  const sent = JSON.parse(await reader.next()) as {
+    id: number;
+    method: string;
+    params: SceneRequest;
+  };
+  assert.equal(sent.method, "layout/scene");
+  assert.deepEqual(sent.params, request);
+
+  toClient.write(frame({ jsonrpc: "2.0", id: sent.id, result: scene }));
+  assert.deepEqual(await reply, scene);
 });
 
 test("a JSON-RPC error rejects with the engine code", async (t) => {

@@ -14,8 +14,11 @@ export interface EngineProcess {
 }
 
 /** Spawns the engine. Stdio is the only transport for the extension link (`06 §8`). */
-export function spawnEngine(binary: string): EngineProcess {
-  const child: ChildProcessWithoutNullStreams = spawn(binary, [], { stdio: "pipe" });
+export function spawnEngine(
+  binary: string,
+  env: NodeJS.ProcessEnv = process.env,
+): EngineProcess {
+  const child: ChildProcessWithoutNullStreams = spawn(binary, [], { stdio: "pipe", env });
   const client = new EngineClient({ readable: child.stdout, writable: child.stdin });
 
   const errorListeners: ((error: Error) => void)[] = [];

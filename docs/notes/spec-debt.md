@@ -14,6 +14,7 @@ A row leaves this file only when the **spec text or the code changed** — not w
 | 6 | 06 §8 / §12 | The client request timeout has no error code; the client uses `-32003`. | Add the code to §8. |
 | 7 | 02 §7.1 | "CI generates TypeScript types and zod validators"; only types are generated. | Amend to "types now; validators when an untrusted input lands", and keep the shortcut. |
 | 8 | 03 §9.4 | `SceneEdge.points` is a tuple; codegen emits `number[][]`. | Accept the shape and say so, or teach the renderer tuples. |
+| 9 | 06 §10.2 | The webview channel unions are hand-written in `packages/protocol/src/webview.ts`; §10.2 says both are generated from the same schema. | Add the channel to the schema/codegen, or amend §10.2 to allow a hand-written second channel. |
 
 ## Not spec debt
 

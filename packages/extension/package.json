@@ -15,7 +15,8 @@
   "main": "./dist/extension.js",
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "node --test dist"
+    "test": "node --test dist",
+    "package:webview": "node scripts/copy-webview.mjs"
   },
   "extensionKind": ["workspace"],
   "capabilities": {
@@ -55,7 +56,13 @@
         { "id": "tessera.index", "name": "Index" }
       ]
     },
-    "commands": [],
+    "commands": [
+      {
+        "command": "tessera.openMap",
+        "title": "Open Map",
+        "category": "Tessera"
+      }
+    ],
     "menus": {},
     "keybindings": [],
     "configuration": {},
