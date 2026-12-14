@@ -302,6 +302,15 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: caching, incremental scene patches, or LOD work.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49321918986>
 
+### TASK-042 — Lay out a workspace with several crate roots · TODO
+- Blocked by: `TASK-031`
+- Scope: `crates/tess-layout/**`, `crates/tess-daemon/**`, `docs/notes/loop/**`
+- Spec: 04 §3.1, §4.1, §4.4
+- Do: `LayoutTree::build` returns `None` unless there is exactly one containment root, so a Cargo workspace with 20 crate roots yields no positions and an empty scene. Build a synthetic workspace root that contains every root, lay the roots out inside it in a deterministic grid or spiral, and keep the synthetic root out of the scene. Leave the single-root path and its hash unchanged.
+- Tests: a two-crate graph positions every node, deterministic and order-independent; a multi-root graph returns a non-empty scene; the single-root fixture still matches its golden scene.
+- Done when: opening the tessera repo from VS Code shows its map, not 0 blocks.
+- Do not: multi-root workspaces, directory or package nodes, or LOD work.
+
 ---
 
 ## Risk spikes — 07 §3, S1–S6
