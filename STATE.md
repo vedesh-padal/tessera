@@ -10,6 +10,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## Done
 
+- [x] `TASK-038` real-window capture: `pnpm ui:capture` runs ExTester on VS Code 1.96.0, opens `fixtures/rust-small`, waits for 35 blocks, selects dark/light/HC through `workbench.colorTheme` + `Developer: Reload Window`, writes `docs/design/ui/{dark,light,hc}.png`, and records a 4s `pan.mp4` from WebDriver frames through ffmpeg. Local only; not in CI.
 - [x] `TASK-041` first scene: `SceneRequest.camera` is optional; the extension's first load omits it, the engine returns all 35 nodes plus the full extent, the webview fits and posts its camera, and later pans request a filtered scene only when the viewport leaves the loaded window, debounced 150 ms. CI green at `60e29ee` (run 49321918986).
 - [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI green at `fc9df51` (run 49312623682).
 - [x] `TASK-039` editor tab: `Tessera: Open Map` opens/reveals one `WebviewPanel` in the active column through the shared `MapWebview` session; `tessera.map` leaves the sidebar; Scopes/Overlays/Index have one-item stub providers; the narrow header hides stats/hint below 700 px with a 480×800 dark capture; Rust workspace is 0.1.0. CI green at `df3e48c` (run 49309663401).
@@ -73,6 +74,9 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - The host smoke test only covers activation, command registration and the `Tessera Map` tab. It deliberately does not read the webview DOM or assert the CSP; those stay unit/harness tests. The panel's rendering is still manual.
 - The host test pins VS Code 1.96.0 and downloads ~142 MB into `.vscode-test/` on first run; CI does not cache it yet. Locally it ran on `DISPLAY=:0` because `xvfb-run` is not installed; CI uses `xvfb-run -a`.
 - Mocha is pinned to 11.7.5 (CommonJS) because VS Code 1.96's extension host runs Node 20; Mocha 12 is ESM-only.
+- `pnpm ui:capture` is local-only and not in CI. It downloads VS Code + ChromeDriver into `test-resources/` (ignored) and writes `docs/design/ui/{dark,light,hc}.png` plus `pan.mp4`.
+- The UI capture switches themes through `workbench.colorTheme` in the test instance's user settings followed by `Developer: Reload Window`, not the theme quick pick (the picker reordered its recent items under WebDriver). `hc` uses `Default High Contrast`.
+- `pan.mp4` is encoded from WebDriver screenshots (8 fps, 4 s) through ffmpeg because x11grab recorded a black occluded root on the shared display. `@vscode/vsce-sign` is allowed in `pnpm-workspace.yaml` via `allowBuilds` because ExTester depends on `vsce`.
 - The first scene is requested without a camera, so it is the whole 35-node scene. Filtered scenes are full replacements, not patches, and the webview keeps its camera via `initialCamera`; there is no caching or LOD work yet.
 - Camera `x/y` is treated as the viewport centre everywhere in this path; the centre-vs-top-left ambiguity is spec-debt row 10. The fixture generator still sends an explicit camera, so `fixtures/scene-module.json` is byte-identical.
 - Quench conflict: 04 §4.2 says 60 quench iterations, 04 §4.6 says one pass plus up to three. `tess-layout` now runs four area-sorted displacement passes with 0.5 snapping and bottom-up bounds, then a step-6 repeat that spreads or packs a parent whose children still overlap. The optional edge-alignment pass is the only quench step still missing (`shortcut:` in `lib.rs`); tests assert no sibling overlap on the synthetic graph and the fixture. Settle the spec conflict before visual tuning.
@@ -97,6 +101,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - **Map surface:** `Tessera: Open Map` owns one editor-tab `WebviewPanel`; the sidebar keeps the Tessera container with Scopes, Overlays and Index stubs instead of a map view.
 - **Host smoke test:** real VS Code 1.96.0 on `fixtures/rust-small`, command + singleton tab only; no webview DOM and no CSP assertion. Mocha 11 CJS is pinned for the host's Node 20.
 - **First scene:** `layout/scene` without a camera means the whole scene. The webview fits the returned extent, then its camera is the loaded-window baseline; filtered requests fire only when the new world window leaves that baseline, debounced 150 ms.
+- **UI capture:** local-only ExTester script; themes by user-setting + reload, video by WebDriver frames + ffmpeg. It is deliberately not a CI gate until stable.
 - **Rust edition 2024** (ADR-0006): resolver 3, `unsafe_op_in_unsafe_fn` warn-by-default (moot under `unsafe_code = "forbid"`), `gen` reserved, RPIT captures all in-scope lifetimes. Reversing it is a new ADR.
 
 ## Next 3 tasks
@@ -141,3 +146,4 @@ Local visuals (not CI): `node scripts/screenshot.ts`, `node scripts/bench.ts 120
 - `dist/host-test` is deliberately `.spec.js`, so `node --test dist` does not try to run the Mocha suite.
 - `SceneRequest.camera` is optional. `scene-request.ts` owns the no-camera first request, the 200-unit world window, containment and the 150 ms debouncer; its unit tests cover the burst and cancel paths.
 - On a filtered scene, `HostedApp` passes the latest camera to `App`/`mountCanvas` as `initialCamera`; the renderer uses `cameraFromState` instead of refitting, so the camera does not jump.
+- `pnpm ui:capture` builds the workspace, runs `scripts/ui-capture.mjs`, and writes `docs/design/ui/{dark,light,hc}.png` and `pan.mp4`; the three images are 1280×800 and the video is 4 s. It needs a display and `ffmpeg`/`ffprobe`; `test-resources/` holds ExTester's downloads and ignores all of it.

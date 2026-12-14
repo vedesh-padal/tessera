@@ -14,9 +14,11 @@
     "check:scene": "node scripts/gen-scene-fixture.mjs --check",
     "screenshot": "node scripts/screenshot.ts",
     "bench": "node scripts/bench.ts",
+    "ui:capture": "cargo build --workspace && pnpm build && node scripts/ui-capture.mjs",
     "dev": "./scripts/dev.sh"
   },
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.0",
+    "vscode-extension-tester": "^8.32.0"
   }
 }

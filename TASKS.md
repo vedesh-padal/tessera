@@ -261,7 +261,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: opening two folders shows both graphs under one workspace root.
 - Do not: cross-folder edges beyond what the resolver can prove.
 
-### TASK-038 — Real-window screenshots and video · TODO
+### TASK-038 — Real-window screenshots and video · DONE
 - Blocked by: `TASK-036`, `TASK-041`
 - Scope: `scripts/**`, `package.json`, `pnpm-lock.yaml`, `docs/design/ui/**`, `.gitignore`
 - Spec: 09 §9; 06 §22.3
@@ -270,6 +270,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: the script exits non-zero if the webview never reports 35 blocks; the images are not blank; the video is at least three seconds.
 - Done when: one command produces the three images and the video from a clean checkout.
 - Do not: a CI gate until it is stable; no test hooks in production code.
+- Local: `pnpm ui:capture` (not in CI).
 
 ### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`
