@@ -117,7 +117,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: hover, trace, diff, AI, or a CI gate on frame rate.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49148498642>
 
-### TASK-030 — Embed the map in VS Code · TODO
+### TASK-030 — Embed the map in VS Code · DONE
 - Blocked by: `TASK-029`
 - Scope: `packages/extension/**`, `packages/webview/**`, `packages/protocol/**`, `media/**`
 - Spec: 06 §1, §2, §10.2; 04 §11
@@ -125,6 +125,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: unit-test the HTML/CSP builder and the hosted message handling. The view itself is a manual F5 check; say so instead of pretending it is automated.
 - Done when: `Tessera: Open Map` shows the fixture scene inside VS Code and the activity bar icon resolves.
 - Do not: indexing, hover, trace, diff, AI.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49302664134>
 
 ### TASK-031 — Index a real workspace · TODO
 - Blocked by: `TASK-030`
