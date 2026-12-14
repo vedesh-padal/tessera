@@ -10,6 +10,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## Done
 
+- [x] `TASK-038` real-window capture: `pnpm ui:capture` launches VS Code via ExTester, asserts 35 blocks / 12 wires inside the webview, and writes `docs/design/ui/{dark,light,hc}.png` plus a 4 s `pan.mp4`. Local-only, not a CI gate.
 - [x] `TASK-038` real-window capture: `pnpm ui:capture` runs ExTester on VS Code 1.96.0, opens `fixtures/rust-small`, waits for 35 blocks, selects dark/light/HC through `workbench.colorTheme` + `Developer: Reload Window`, writes `docs/design/ui/{dark,light,hc}.png`, and records a 4s `pan.mp4` from WebDriver frames through ffmpeg. Local only; not in CI.
 - [x] `TASK-041` first scene: `SceneRequest.camera` is optional; the extension's first load omits it, the engine returns all 35 nodes plus the full extent, the webview fits and posts its camera, and later pans request a filtered scene only when the viewport leaves the loaded window, debounced 150 ms. CI green at `60e29ee` (run 49321918986).
 - [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI green at `fc9df51` (run 49312623682).
