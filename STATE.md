@@ -110,9 +110,9 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Next 3 tasks
 
+- `TASK-035` — Spec reconciliation (10 ledger rows).
 - `TASK-009` — Hover + selection.
-- `TASK-010` — Java adapter: Maven/Gradle modules.
-- `TASK-011` — Java declarations.
+- `TASK-015` — Trace / Interaction panel.
 
 ## How to run
 
