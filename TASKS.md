@@ -128,13 +128,14 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49302664134>
 
 ### TASK-031 — Index a real workspace · TODO
-- Blocked by: `TASK-030`
-- Scope: `crates/tess-daemon/**`, `crates/tess-workspace/**`, `crates/tess-lang-rust/**`, `packages/extension/**`
-- Spec: 03 §6; 06 §5; 02 §5.1
-- Do: `index/start` walks the workspace, parses Rust files with the adapter, builds the graph, runs layout, and emits `index/progress` and `index/ready`; the extension requests it on open. Remove the `TESSERA_FIXTURE` shortcut.
-- Tests: the fixture workspace indexes to the golden node and edge counts; a second start is a no-op; progress notifications are emitted.
-- Done when: opening a small Rust repo shows its real map.
-- Do not: watchers, incremental re-index, other languages.
+- Blocked by: `TASK-030`, `TASK-041`
+- Scope: `crates/tess-workspace/**`, `crates/tess-daemon/**`, `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-graph/**`, `crates/tess-lang-rust/**`, `packages/protocol/**`, `packages/extension/**`, `Cargo.toml`, `Cargo.lock`
+- Spec: 03 §6; 06 §5, §14; 02 §5.1
+- Deps: `ignore` (0.4) for .gitignore rules. Nothing else.
+- Do: walk one workspace folder with `ignore`, skipping `target/`, hidden files and ignored paths; cap at 5,000 files and 2 MB each; canonicalize the root and refuse any path that escapes it or is a symlink out. Discover each `Cargo.toml` under the root, parse its crate roots (`src/lib.rs`, `src/main.rs`) with the existing adapter, merge into one graph, run layout and build the scene. Add `index/start` (returns `{jobId}`), `index/progress` and `index/ready` notifications, written in order after the reply. `EngineClient` handles notifications; the extension calls `index/start` when the map opens, updates the status bar, and requests the scene on `index/ready`. Remove `TESSERA_FIXTURE` from the daemon and the extension.
+- Tests: the fixture workspace indexes to the golden node and edge counts; a second `index/start` is a no-op; progress notifications arrive in order; a symlink pointing outside the root is refused; an oversized file is skipped and reported.
+- Done when: opening `fixtures/rust-small` from VS Code shows its map with no `TESSERA_FIXTURE`, and the host smoke test still passes.
+- Do not: watchers, incremental re-index, other languages, multi-root.
 
 ### TASK-009 — Hover + selection · TODO
 - Blocked by: `TASK-030` (test the interaction in the real host, not the harness)
