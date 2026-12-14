@@ -597,8 +597,8 @@ mod tests {
                 .all(|reply| reply["params"]["jobId"] == first_job.as_str())
         );
         assert_eq!(replies[ready_at]["params"]["revision"], 1);
-        assert_eq!(replies[ready_at]["params"]["stats"]["nodes"], 36);
-        assert_eq!(replies[ready_at]["params"]["stats"]["edges"], 69);
+        assert_eq!(replies[ready_at]["params"]["stats"]["nodes"], 39);
+        assert_eq!(replies[ready_at]["params"]["stats"]["edges"], 72);
         assert_eq!(replies[ready_at]["params"]["cached"], false);
 
         let second = replies

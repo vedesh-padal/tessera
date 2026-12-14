@@ -6,7 +6,9 @@ use std::path::PathBuf;
 
 use tess_core::{CodeEdge, CodeNode, Confidence, EdgeKind, NodeKind, Visibility};
 use tess_graph::Graph;
-use tess_lang_rust::{PackageContext, ParseError, ParsedFile, RustAdapter, SourceFile};
+use tess_lang_rust::{
+    PackageContext, ParseError, ParsedFile, RustAdapter, SourceFile, attach_crate, attach_workspace,
+};
 
 fn fixture_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rust-small")
@@ -112,7 +114,7 @@ fn parse_fixture() -> ParsedFile {
         manifest: "fixtures/rust-small/Cargo.toml",
         name: "rust-small",
     };
-    adapter
+    let mut parsed = adapter
         .parse_crate(
             &SourceFile {
                 path: "src/lib.rs",
@@ -121,7 +123,10 @@ fn parse_fixture() -> ParsedFile {
             &package,
             |path| fs::read_to_string(root.join(path)).ok(),
         )
-        .expect("the fixture parses")
+        .expect("the fixture parses");
+    attach_crate(&mut parsed, &package, "");
+    attach_workspace(&mut parsed, "rust-small");
+    parsed
 }
 
 #[test]
@@ -367,8 +372,10 @@ fn every_non_root_node_has_exactly_one_incoming_contains() {
     let root = parsed
         .nodes
         .iter()
-        .find(|node| node.kind == NodeKind::File && node.qualified_name == "src/lib.rs")
-        .expect("the crate-root file");
+        .find(|node| node.kind == NodeKind::Workspace)
+        .expect("the workspace root");
+    assert_eq!(root.name, "rust-small");
+    assert_eq!(root.qualified_name, "workspace::rust-small");
 
     for node in &parsed.nodes {
         let incoming = parsed
@@ -377,7 +384,7 @@ fn every_non_root_node_has_exactly_one_incoming_contains() {
             .filter(|edge| edge.kind == EdgeKind::Contains && edge.to == node.id)
             .count();
         if node.id == root.id {
-            assert_eq!(incoming, 0, "the root has no parent");
+            assert_eq!(incoming, 0, "the workspace root has no parent");
         } else {
             assert_eq!(
                 incoming, 1,
@@ -386,6 +393,49 @@ fn every_non_root_node_has_exactly_one_incoming_contains() {
             );
         }
     }
+}
+
+#[test]
+fn the_fixture_gains_workspace_crate_directory_and_file_containment() {
+    let parsed = parse_fixture();
+    let by_kind = |kind: NodeKind| {
+        parsed
+            .nodes
+            .iter()
+            .find(|node| node.kind == kind)
+            .unwrap_or_else(|| panic!("missing {kind:?} node"))
+    };
+    let workspace = by_kind(NodeKind::Workspace);
+    let crate_node = by_kind(NodeKind::Crate);
+    let directory = by_kind(NodeKind::Directory);
+    let file = parsed
+        .nodes
+        .iter()
+        .find(|node| node.kind == NodeKind::File && node.qualified_name == "src/lib.rs")
+        .expect("crate root file");
+
+    assert_eq!(workspace.name, "rust-small");
+    assert_eq!(crate_node.name, "rust-small");
+    assert_eq!(directory.name, "src");
+    assert_eq!(directory.qualified_name, "src");
+
+    let has_contains = |from: &tess_core::NodeId, to: &tess_core::NodeId| {
+        parsed
+            .edges
+            .iter()
+            .any(|edge| edge.kind == EdgeKind::Contains && &edge.from == from && &edge.to == to)
+    };
+    assert!(has_contains(&workspace.id, &crate_node.id));
+    assert!(has_contains(&crate_node.id, &directory.id));
+    assert!(has_contains(&directory.id, &file.id));
+    assert!(
+        parsed
+            .edges
+            .iter()
+            .filter(|edge| edge.kind == EdgeKind::Contains)
+            .count()
+            >= 4
+    );
 }
 
 #[test]

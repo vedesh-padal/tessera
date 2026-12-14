@@ -12,7 +12,9 @@ use std::path::Path;
 use std::time::Instant;
 
 use tess_graph::Graph;
-use tess_lang_rust::{PackageContext, RustAdapter, SourceFile};
+use tess_lang_rust::{
+    PackageContext, ParsedFile, RustAdapter, SourceFile, attach_crate, attach_workspace,
+};
 use tess_layout::{LayoutOptions, Positions};
 use tess_protocol::{GraphStats, IndexProgress, IndexStage};
 use tess_workspace::WorkspaceFile;
@@ -69,15 +71,18 @@ pub fn index_workspace(
         Some(format!("discovered {discovered} files")),
     )?;
 
-    let crates = tess_workspace::crate_roots(&walk);
+    let manifests = tess_workspace::scan_workspace(&walk);
+    let crates = manifests.crates;
     let files_by_path: BTreeMap<&str, &WorkspaceFile> = walk
         .files
         .iter()
         .map(|file| (file.path.as_str(), file))
         .collect();
     let mut adapter = RustAdapter::new().map_err(|error| io::Error::other(error.to_string()))?;
-    let mut nodes = Vec::new();
-    let mut edges = Vec::new();
+    let mut parsed_all = ParsedFile {
+        nodes: Vec::new(),
+        edges: Vec::new(),
+    };
     let mut parse_errors = 0u32;
     let total_crates = crates.len() as u64;
 
@@ -86,70 +91,77 @@ pub fn index_workspace(
             IndexStage::Parse,
             0,
             0,
-            Some("no Rust crate roots found".to_owned()),
+            Some("no Rust crate packages found".to_owned()),
         )?;
     }
 
     for (index, krate) in crates.iter().enumerate() {
         let current = index as u64 + 1;
-        let Some(file) = files_by_path.get(krate.root.as_str()) else {
-            parse_errors += 1;
-            progress(
-                IndexStage::Parse,
-                current,
-                total_crates,
-                Some(format!("crate root was not discovered: {}", krate.root)),
-            )?;
-            continue;
-        };
-        let source = match fs::read_to_string(&file.absolute) {
-            Ok(source) => source,
-            Err(error) => {
-                parse_errors += 1;
-                progress(
-                    IndexStage::Parse,
-                    current,
-                    total_crates,
-                    Some(format!("cannot read {}: {error}", krate.root)),
-                )?;
-                continue;
-            }
-        };
         let package = PackageContext {
             manifest: &krate.manifest,
             name: &krate.name,
         };
-        let source_file = SourceFile {
-            path: &krate.root,
-            source: &source,
+        let mut parsed_package = ParsedFile {
+            nodes: Vec::new(),
+            edges: Vec::new(),
         };
-        let load = |module: &str| -> Option<String> {
-            files_by_path
-                .get(module)
-                .and_then(|file| fs::read_to_string(&file.absolute).ok())
-        };
-        match adapter.parse_crate(&source_file, &package, load) {
-            Ok(parsed) => {
-                nodes.extend(parsed.nodes);
-                edges.extend(parsed.edges);
-                progress(
-                    IndexStage::Parse,
-                    current,
-                    total_crates,
-                    Some(format!("parsed {}", krate.root)),
-                )?;
-            }
-            Err(error) => {
+        let mut errors: Vec<String> = Vec::new();
+
+        for root in &krate.roots {
+            let Some(file) = files_by_path.get(root.as_str()) else {
                 parse_errors += 1;
-                progress(
-                    IndexStage::Parse,
-                    current,
-                    total_crates,
-                    Some(format!("parse error in {}: {error}", krate.root)),
-                )?;
+                errors.push(format!("crate root was not discovered: {root}"));
+                continue;
+            };
+            let source = match fs::read_to_string(&file.absolute) {
+                Ok(source) => source,
+                Err(error) => {
+                    parse_errors += 1;
+                    errors.push(format!("cannot read {root}: {error}"));
+                    continue;
+                }
+            };
+            let source_file = SourceFile {
+                path: root,
+                source: &source,
+            };
+            let load = |module: &str| -> Option<String> {
+                files_by_path
+                    .get(module)
+                    .and_then(|file| fs::read_to_string(&file.absolute).ok())
+            };
+            match adapter.parse_crate(&source_file, &package, load) {
+                Ok(parsed) => {
+                    parsed_package.nodes.extend(parsed.nodes);
+                    parsed_package.edges.extend(parsed.edges);
+                }
+                Err(error) => {
+                    parse_errors += 1;
+                    errors.push(format!("parse error in {root}: {error}"));
+                }
             }
         }
+
+        // 03 §2.1 / 04 §3.1: crate and directory nodes wrap the adapter output.
+        attach_crate(&mut parsed_package, &package, &krate.directory);
+        parsed_all.nodes.extend(parsed_package.nodes);
+        parsed_all.edges.extend(parsed_package.edges);
+        let message = if errors.is_empty() {
+            format!("parsed {}", krate.manifest)
+        } else {
+            format!(
+                "{} ({} parse errors: {})",
+                krate.manifest,
+                errors.len(),
+                errors.join("; ")
+            )
+        };
+        progress(IndexStage::Parse, current, total_crates, Some(message))?;
     }
+
+    attach_workspace(&mut parsed_all, &manifests.workspace_name);
+    let mut nodes = parsed_all.nodes;
+    let mut edges = parsed_all.edges;
 
     // 03 §6.8: one graph per revision, deterministic order, duplicate ids
     // dropped if two crate roots reach the same file.

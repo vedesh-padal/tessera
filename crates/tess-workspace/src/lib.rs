@@ -109,10 +109,34 @@ pub struct WorkspaceWalk {
 pub struct CrateRoot {
     /// Manifest path, workspace-relative POSIX.
     pub manifest: String,
-    /// `[package] name`, or a directory-derived fallback.
+    /// `[package] name`.
     pub name: String,
     /// Crate root file, workspace-relative POSIX (`src/lib.rs` or `src/main.rs`).
     pub root: String,
+}
+
+/// One Cargo package (a `Cargo.toml` with `[package] name`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CratePackage {
+    /// Manifest path, workspace-relative POSIX.
+    pub manifest: String,
+    /// Crate directory, workspace-relative POSIX (`""` for the workspace root).
+    pub directory: String,
+    /// Package name from `[package] name`.
+    pub name: String,
+    /// Existing crate roots under the package, in `src/lib.rs`, `src/main.rs` order.
+    pub roots: Vec<String>,
+}
+
+/// Workspace and package manifests discovered in one walk.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WorkspaceManifests {
+    /// Indexed folder basename, used by the workspace node.
+    pub workspace_name: String,
+    /// Root virtual workspace manifest (`Cargo.toml`) when it has no package.
+    pub virtual_root: Option<String>,
+    /// Cargo packages belonging to this workspace, sorted by manifest path.
+    pub crates: Vec<CratePackage>,
 }
 
 /// Parses a `file://` URI (with percent-encoding) into a filesystem path.
@@ -392,32 +416,61 @@ fn relative_posix(root: &Path, path: &Path) -> Option<String> {
     Some(parts.join("/"))
 }
 
-/// Finds each `Cargo.toml` in the walk and its existing crate roots.
+/// Parses manifests in the walk, respecting a root virtual workspace's members.
 ///
-/// Roots are resolved from the workspace-relative walk list, so a crate root
-/// that was ignored, oversized, or refused can never be parsed here.
-pub fn crate_roots(walk: &WorkspaceWalk) -> Vec<CrateRoot> {
+/// A root `Cargo.toml` with `[workspace]` and no `[package] name` is the
+/// indexed folder's virtual workspace, covered by the workspace node rather
+/// than a crate. Its `[workspace] members` list scopes which packages belong
+/// to the workspace (`*` matches one path segment). Without a root virtual
+/// workspace every package manifest in the walk is included.
+pub fn scan_workspace(walk: &WorkspaceWalk) -> WorkspaceManifests {
     let files: BTreeMap<&str, &WorkspaceFile> = walk
         .files
         .iter()
         .map(|file| (file.path.as_str(), file))
         .collect();
-    let mut out = Vec::new();
+    let workspace_name = walk
+        .root
+        .file_name()
+        .and_then(OsStr::to_str)
+        .filter(|name| !name.is_empty())
+        .unwrap_or("workspace")
+        .to_owned();
+
+    let root_info = files
+        .get("Cargo.toml")
+        .and_then(|file| fs::read_to_string(&file.absolute).ok())
+        .map(|text| manifest_info(&text));
+    let virtual_root = root_info
+        .as_ref()
+        .filter(|info| info.has_workspace && info.package_name.is_none())
+        .map(|_| "Cargo.toml".to_owned());
+    let members = root_info
+        .as_ref()
+        .map(|info| info.members.clone())
+        .unwrap_or_default();
+
+    let mut crates = Vec::new();
     for file in &walk.files {
         if file.path.rsplit('/').next() != Some("Cargo.toml") {
             continue;
         }
+        let Some(text) = fs::read_to_string(&file.absolute).ok() else {
+            continue;
+        };
+        let info = manifest_info(&text);
+        let Some(name) = info.package_name else {
+            continue;
+        };
         let directory = file.path.rsplit_once('/').map_or("", |(dir, _)| dir);
-        let fallback = directory
-            .rsplit('/')
-            .next()
-            .filter(|name| !name.is_empty())
-            .unwrap_or("workspace")
-            .to_owned();
-        let name = fs::read_to_string(&file.absolute)
-            .ok()
-            .and_then(|manifest| package_name(&manifest))
-            .unwrap_or(fallback);
+        if virtual_root.is_some()
+            && !members
+                .iter()
+                .any(|member| member_matches(member, directory))
+        {
+            continue;
+        }
+        let mut roots = Vec::new();
         for candidate in ["src/lib.rs", "src/main.rs"] {
             let root = if directory.is_empty() {
                 candidate.to_owned()
@@ -425,12 +478,35 @@ pub fn crate_roots(walk: &WorkspaceWalk) -> Vec<CrateRoot> {
                 format!("{directory}/{candidate}")
             };
             if files.contains_key(root.as_str()) {
-                out.push(CrateRoot {
-                    manifest: file.path.clone(),
-                    name: name.clone(),
-                    root,
-                });
+                roots.push(root);
             }
+        }
+        crates.push(CratePackage {
+            manifest: file.path.clone(),
+            directory: directory.to_owned(),
+            name,
+            roots,
+        });
+    }
+    crates.sort_by(|left, right| left.manifest.cmp(&right.manifest));
+
+    WorkspaceManifests {
+        workspace_name,
+        virtual_root,
+        crates,
+    }
+}
+
+/// Flattens [`scan_workspace`] into one entry per existing crate root.
+pub fn crate_roots(walk: &WorkspaceWalk) -> Vec<CrateRoot> {
+    let mut out = Vec::new();
+    for package in scan_workspace(walk).crates {
+        for root in package.roots {
+            out.push(CrateRoot {
+                manifest: package.manifest.clone(),
+                name: package.name.clone(),
+                root,
+            });
         }
     }
     out.sort_by(|left, right| {
@@ -442,6 +518,22 @@ pub fn crate_roots(walk: &WorkspaceWalk) -> Vec<CrateRoot> {
     out
 }
 
+fn member_matches(member: &str, directory: &str) -> bool {
+    let member = member.trim().trim_start_matches("./").trim_end_matches('/');
+    if member == directory {
+        return true;
+    }
+    let member_parts: Vec<&str> = member.split('/').collect();
+    let directory_parts: Vec<&str> = directory.split('/').collect();
+    if member_parts.len() != directory_parts.len() {
+        return false;
+    }
+    member_parts
+        .iter()
+        .zip(directory_parts)
+        .all(|(pattern, part)| *pattern == "*" || pattern == &part)
+}
+
 fn root_order(root: &str) -> u8 {
     if root.ends_with("/src/lib.rs") || root == "src/lib.rs" {
         0
@@ -450,37 +542,94 @@ fn root_order(root: &str) -> u8 {
     }
 }
 
-/// Extracts `[package] name = "..."` without a TOML dependency.
-fn package_name(manifest: &str) -> Option<String> {
-    let mut in_package = false;
+struct ManifestInfo {
+    package_name: Option<String>,
+    has_workspace: bool,
+    members: Vec<String>,
+}
+
+/// Extracts `[package] name`, `[workspace]` presence and `members` without a TOML dependency.
+fn manifest_info(manifest: &str) -> ManifestInfo {
+    let mut package_name = None;
+    let mut has_workspace = false;
+    let mut members = Vec::new();
+    let mut section = "";
+    let mut collecting_members = false;
+
     for raw in manifest.lines() {
         let line = strip_comment(raw).trim();
         if line.is_empty() {
+            continue;
+        }
+        if collecting_members {
+            members.extend(quoted_values(line));
+            if line.contains(']') {
+                collecting_members = false;
+            }
             continue;
         }
         if let Some(header) = line
             .strip_prefix('[')
             .and_then(|rest| rest.strip_suffix(']'))
         {
-            in_package = header.trim() == "package";
-            continue;
-        }
-        if !in_package {
+            section = header.trim();
+            if section == "workspace" {
+                has_workspace = true;
+            }
             continue;
         }
         let Some((key, value)) = line.split_once('=') else {
             continue;
         };
-        if key.trim() != "name" {
+        let key = key.trim();
+        let value = value.trim();
+        if section == "package" && key == "name" && package_name.is_none() {
+            package_name = quoted_scalar(value);
+        } else if section == "workspace" && key == "members" && value.starts_with('[') {
+            members.extend(quoted_values(value));
+            if !value.contains(']') {
+                collecting_members = true;
+            }
+        }
+    }
+
+    ManifestInfo {
+        package_name,
+        has_workspace,
+        members,
+    }
+}
+
+fn quoted_scalar(value: &str) -> Option<String> {
+    quoted_values(value).into_iter().next()
+}
+
+fn quoted_values(text: &str) -> Vec<String> {
+    let mut values = Vec::new();
+    let mut chars = text.chars().peekable();
+    while let Some(character) = chars.next() {
+        if character != '"' && character != '\'' {
             continue;
         }
-        let value = value.trim();
-        let quote = value.chars().next().filter(|c| *c == '"' || *c == '\'')?;
-        let rest = &value[quote.len_utf8()..];
-        let end = rest.find(quote)?;
-        return Some(rest[..end].to_owned());
+        let quote = character;
+        let mut value = String::new();
+        while let Some(next) = chars.next() {
+            if next == quote {
+                break;
+            }
+            if next == '\\' {
+                if let Some(escaped) = chars.next() {
+                    value.push(escaped);
+                }
+            } else {
+                value.push(next);
+            }
+        }
+        if !value.is_empty() {
+            values.push(value);
+        }
     }
-    None
+    values
 }
 
 fn strip_comment(line: &str) -> &str {
@@ -643,6 +792,88 @@ mod tests {
     }
 
     #[test]
+    fn virtual_workspace_members_scope_crates_and_cover_the_root() {
+        let root = temp_workspace();
+        fs::write(
+            root.join("Cargo.toml"),
+            "[workspace]\nresolver = \"3\"\nmembers = [\n    \"crates/*\",\n    \"tools/extra\",\n]\n",
+        )
+        .unwrap();
+        for (dir, name) in [("crates/a", "a"), ("crates/b", "b")] {
+            fs::create_dir_all(root.join(dir).join("src")).unwrap();
+            fs::write(
+                root.join(dir).join("Cargo.toml"),
+                format!("[package]\nname = \"{name}\"\nversion = \"0.1.0\"\n"),
+            )
+            .unwrap();
+            fs::write(root.join(dir).join("src/lib.rs"), "pub fn f() {}\n").unwrap();
+        }
+        fs::create_dir_all(root.join("fixtures/extra/src")).unwrap();
+        fs::write(
+            root.join("fixtures/extra/Cargo.toml"),
+            "[package]\nname = \"extra\"\n\n[workspace]\n",
+        )
+        .unwrap();
+        fs::write(root.join("fixtures/extra/src/lib.rs"), "pub fn f() {}\n").unwrap();
+
+        let walk = walk_workspace(&root).expect("walk");
+        let manifests = scan_workspace(&walk);
+        assert_eq!(manifests.virtual_root.as_deref(), Some("Cargo.toml"));
+        assert_eq!(
+            manifests
+                .crates
+                .iter()
+                .map(|package| (
+                    package.manifest.as_str(),
+                    package.name.as_str(),
+                    package.directory.as_str(),
+                    package.roots.as_slice()
+                ))
+                .collect::<Vec<_>>(),
+            [
+                (
+                    "crates/a/Cargo.toml",
+                    "a",
+                    "crates/a",
+                    ["crates/a/src/lib.rs".to_owned()].as_slice()
+                ),
+                (
+                    "crates/b/Cargo.toml",
+                    "b",
+                    "crates/b",
+                    ["crates/b/src/lib.rs".to_owned()].as_slice()
+                ),
+            ]
+        );
+        assert_eq!(
+            crate_roots(&walk)
+                .into_iter()
+                .map(|root| root.name)
+                .collect::<Vec<_>>(),
+            ["a", "b"]
+        );
+
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_fixture_is_one_package_crate_under_its_workspace() {
+        let walk = walk_workspace(&fixture_root()).expect("walk");
+        let manifests = scan_workspace(&walk);
+        assert_eq!(manifests.workspace_name, "rust-small");
+        assert_eq!(manifests.virtual_root, None);
+        assert_eq!(
+            manifests.crates,
+            [CratePackage {
+                manifest: "Cargo.toml".to_owned(),
+                directory: String::new(),
+                name: "rust-small".to_owned(),
+                roots: vec!["src/lib.rs".to_owned()],
+            }]
+        );
+    }
+
+    #[test]
     fn manifest_name_parsing_ignores_other_sections_and_comments() {
         let manifest = r#"
 # name = "wrong"
@@ -652,6 +883,9 @@ name = "also-wrong"
 name = "right" # trailing
 version = "0.1.0"
 "#;
-        assert_eq!(package_name(manifest).as_deref(), Some("right"));
+        assert_eq!(
+            manifest_info(manifest).package_name.as_deref(),
+            Some("right")
+        );
     }
 }

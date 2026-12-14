@@ -1,4 +1,5 @@
 # kind	qualifiedName	visibility	isTest	startByte	endByte
+crate	rust-small	public	false	0	0
 type_alias	rust_small::Alias	public	false	1593	1616
 union	rust_small::Bits	public	false	1535	1591
 field	rust_small::Bits::part	public	false	1576	1588
@@ -33,5 +34,7 @@ function	rust_small::private_helper	module	false	1808	1830
 function	rust_small::sample	public	false	1193	1493
 module	rust_small::tests	module	true	1911	2002
 function	rust_small::tests::doubles_again	module	true	1939	2000
+directory	src	public	false	0	0
 file	src/lib.rs	public	false	0	2003
 file	src/other.rs	public	false	0	158
+workspace	workspace::rust-small	public	false	0	0

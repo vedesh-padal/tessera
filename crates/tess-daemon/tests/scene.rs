@@ -173,10 +173,10 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, fixture: &Path) -> Result<()
             if params["cached"].as_bool() != Some(false) {
                 return Err(format!("ready cached: {frame}"));
             }
-            if params["stats"]["nodes"].as_u64() != Some(36) {
+            if params["stats"]["nodes"].as_u64() != Some(39) {
                 return Err(format!("golden node count mismatch: {frame}"));
             }
-            if params["stats"]["edges"].as_u64() != Some(69) {
+            if params["stats"]["edges"].as_u64() != Some(72) {
                 return Err(format!("golden edge count mismatch: {frame}"));
             }
             break;
@@ -190,7 +190,7 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, fixture: &Path) -> Result<()
     if result["level"] != "module" {
         return Err(format!("level: {scene}"));
     }
-    if result["nodes"].as_array().map(Vec::len) != Some(35) {
+    if result["nodes"].as_array().map(Vec::len) != Some(38) {
         return Err(format!("node count: {scene}"));
     }
     let has_childless_file = result["nodes"]
@@ -205,9 +205,9 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, fixture: &Path) -> Result<()
 
     send(stdin, &scene_request(5, "canvas_root", false))?;
     let whole = receive(&mut reader)?;
-    if whole["result"]["nodes"].as_array().map(Vec::len) != Some(35) {
+    if whole["result"]["nodes"].as_array().map(Vec::len) != Some(38) {
         return Err(format!(
-            "a camera-less request should return 35 nodes: {whole}"
+            "a camera-less request should return 38 nodes: {whole}"
         ));
     }
 

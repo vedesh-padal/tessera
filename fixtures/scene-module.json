@@ -22,20 +22,20 @@
       "kind": "references",
       "points": [
         [
-          1344.0212464589235,
-          626.5
+          1399.4816753926702,
+          703
         ],
         [
-          1329.3227254429735,
-          653.5730364419742
+          1388.1895059753313,
+          735.3400757184303
         ],
         [
-          1336.7687594373078,
-          671.3930364419741
+          1398.607830582661,
+          757.4500757184303
         ],
         [
-          1366.584985835694,
-          680.5
+          1431.0523560209424,
+          770
         ]
       ],
       "to": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
@@ -49,20 +49,20 @@
       "kind": "imports",
       "points": [
         [
-          759.25,
-          683.5
+          784.5,
+          761.5
         ],
         [
-          804.825156008425,
-          686.3026293633009
+          825.743145913936,
+          760.067883077139
         ],
         [
-          839.0626560084249,
-          667.952066148775
+          852.3596153221607,
+          739.607883077139
         ],
         [
-          863,
-          627.8922326832549
+          865.1559679037111,
+          699.5
         ]
       ],
       "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
@@ -76,20 +76,20 @@
       "kind": "re_exports",
       "points": [
         [
-          759.25,
-          683.5
+          784.5,
+          761.5
         ],
         [
-          804.825156008425,
-          686.3026293633009
+          825.743145913936,
+          760.067883077139
         ],
         [
-          839.0626560084249,
-          667.952066148775
+          852.3596153221607,
+          739.607883077139
         ],
         [
-          863,
-          627.8922326832549
+          865.1559679037111,
+          699.5
         ]
       ],
       "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
@@ -103,20 +103,20 @@
       "kind": "calls",
       "points": [
         [
-          1209,
-          615.3
+          1263.5,
+          685
         ],
         [
-          1232.5531834299877,
-          638.0779393122679
+          1285.775,
+          709
         ],
         [
-          1254.8281834299876,
-          636.8899393122679
+          1308.05,
+          709
         ],
         [
-          1276.5,
-          611.7
+          1331,
+          685
         ]
       ],
       "to": "n_4W9HTBEN7QF9Q04FB2R50CCPE0",
@@ -130,20 +130,20 @@
       "kind": "calls",
       "points": [
         [
-          1183.657894736842,
-          636.5
+          1219.8940520446097,
+          703
         ],
         [
-          1219.1786842105264,
-          689.2731578947369
+          1247.9839776951671,
+          818.0881412639405
         ],
         [
-          1268.7394736842107,
-          715.0131578947369
+          1318.0139033457249,
+          894.9781412639405
         ],
         [
-          1333.842105263158,
-          714.5
+          1432.1059479553903,
+          936
         ]
       ],
       "to": "n_GQE1K0KAM262JVM0EDX8VBB2RR",
@@ -157,20 +157,20 @@
       "kind": "calls",
       "points": [
         [
-          1167.58407079646,
-          636.5
+          1232.9963503649635,
+          703
         ],
         [
-          1189.0385840707966,
-          705.3647345132744
+          1269.4337591240876,
+          766.1213138686131
         ],
         [
-          1234.5230973451328,
-          749.4197345132744
+          1324.0511678832115,
+          799.451313868613
         ],
         [
-          1305.41592920354,
-          770
+          1398.5036496350365,
+          804
         ]
       ],
       "to": "n_YS8S3DFXTGVDDRD3NK5E1AGQ4C",
@@ -184,20 +184,20 @@
       "kind": "calls",
       "points": [
         [
-          1089,
-          635.169588080631
+          1143.5,
+          701.8510638297872
         ],
         [
-          917.8060517090272,
-          595.3826599474145
+          965.5913829787235,
+          661.0293617021276
         ],
         [
-          769.1410517090271,
-          636.685731814198
+          811.3163829787235,
+          704.3576595744681
         ],
         [
-          638.5,
-          760.330411919369
+          676,
+          833.1489361702128
         ]
       ],
       "to": "n_ZG34YWNA1T7DY6XMDW862V24ZC",
@@ -211,20 +211,20 @@
       "kind": "references",
       "points": [
         [
-          1089,
-          628.5064143681848
+          1143.5,
+          695.9546539379475
         ],
         [
-          1007.6356510583707,
-          600.2643874278384
+          1050.788257756563,
+          665.3586813842481
         ],
         [
-          933.0556510583708,
-          612.702360487492
+          966.4732577565633,
+          680.7527088305488
         ],
         [
-          863,
-          666.1972418216806
+          888,
+          742.6032219570405
         ]
       ],
       "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
@@ -238,20 +238,20 @@
       "kind": "references",
       "points": [
         [
-          1177.2432432432433,
-          636.5
+          1229.651832460733,
+          703
         ],
         [
-          1187.1273321550982,
-          671.2590986482346
+          1248.1677277921005,
+          744.8797279460322
         ],
         [
-          1209.910215037981,
-          685.7790986482346
+          1280.2908953313674,
+          766.9897279460322
         ],
         [
-          1246.2822822822823,
-          680.5
+          1326.9947643979058,
+          770
         ]
       ],
       "to": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
@@ -265,20 +265,20 @@
       "kind": "implements",
       "points": [
         [
-          1356.7189141856393,
-          680.5
+          1403.3402777777778,
+          770
         ],
         [
-          1358.263493870403,
-          620.9688616462347
+          1394.5688194444444,
+          704.41375
         ],
         [
-          1334.4280735551665,
-          574.4388616462347
+          1360.237361111111,
+          657.55375
         ],
         [
-          1284.4903677758318,
-          539.5
+          1299.3055555555557,
+          628
         ]
       ],
       "to": "n_HWAMYPA9HARTNDV6XMMDDXA5EM",
@@ -292,20 +292,20 @@
       "kind": "references",
       "points": [
         [
-          613.2967914438502,
-          759
+          650.271186440678,
+          832
         ],
         [
-          638.2508024054606,
-          773.1124931923097
+          671.5714152845693,
+          847.9215794501627
         ],
         [
-          652.17786122899,
-          765.9081778396126
+          681.7119237591456,
+          842.5955557112903
         ],
         [
-          655.5,
-          737.1687413554633
+          681,
+          815.8605341246291
         ]
       ],
       "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
@@ -319,20 +319,20 @@
       "kind": "references",
       "points": [
         [
-          1633.6486486486488,
-          261
+          1562.9054054054054,
+          350.5
         ],
         [
-          1605.4440463682217,
-          271.65071356600885
+          1532.896503498855,
+          357.64887834459574
         ],
         [
-          1600.244316638492,
-          289.14071356600886
+          1524.5454224177738,
+          375.13887834459575
         ],
         [
-          1617.8918918918919,
-          314
+          1537.599099099099,
+          403.5
         ]
       ],
       "to": "n_7EV3GHCCDSB5Q80GZ7K87VF48C",
@@ -340,16 +340,56 @@
     }
   ],
   "extent": {
-    "h": 830.5,
-    "w": 1265,
-    "x": 498.5,
-    "y": 69
+    "h": 1091.5,
+    "w": 1205.5,
+    "x": 506,
+    "y": -69.5
   },
   "level": "module",
   "nodes": [
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 1003.5,
+      "id": "n_09N9S7FAGMCCV4V2D8P63BFP10",
+      "kind": "directory",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "src",
+      "overlay": null,
+      "parentId": "n_AC2Z478NNPG71C0VCKZTDAP934",
+      "qualifiedName": "src",
+      "signature": null,
+      "visibility": "public",
+      "w": 1165.5,
+      "x": 526,
+      "y": -1.5
+    },
+    {
+      "codeLines": null,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -383,13 +423,13 @@
       "qualifiedName": "rust_small::external",
       "signature": null,
       "visibility": "public",
-      "w": 227.5,
-      "x": 1526,
-      "y": 191
+      "w": 233,
+      "x": 1438.5,
+      "y": 280.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -424,12 +464,12 @@
       "signature": null,
       "visibility": "crate",
       "w": 120,
-      "x": 1579,
-      "y": 225
+      "x": 1511.5,
+      "y": 314.5
     },
     {
       "codeLines": null,
-      "depth": 3,
+      "depth": 6,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -464,12 +504,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1546,
-      "y": 348
+      "x": 1458.5,
+      "y": 437.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -504,12 +544,12 @@
       "signature": null,
       "visibility": "crate",
       "w": 120,
-      "x": 983,
-      "y": 276
+      "x": 1045.5,
+      "y": 344
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -544,12 +584,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1204.5,
-      "y": 814
+      "x": 1325.5,
+      "y": 892
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -584,12 +624,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1276.5,
-      "y": 590.5
+      "x": 1331,
+      "y": 667
     },
     {
       "codeLines": null,
-      "depth": 0,
+      "depth": 3,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -608,7 +648,7 @@
         "isStatic": false,
         "isTest": false
       },
-      "h": 830.5,
+      "h": 959.5,
       "id": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
       "kind": "file",
       "metrics": {
@@ -619,17 +659,17 @@
       },
       "name": "lib.rs",
       "overlay": null,
-      "parentId": null,
+      "parentId": "n_09N9S7FAGMCCV4V2D8P63BFP10",
       "qualifiedName": "src/lib.rs",
       "signature": null,
       "visibility": "public",
-      "w": 1265,
-      "x": 498.5,
-      "y": 69
+      "w": 1145.5,
+      "x": 536,
+      "y": 32.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -664,12 +704,12 @@
       "signature": null,
       "visibility": "module",
       "w": 142,
-      "x": 970.5,
-      "y": 467
+      "x": 981,
+      "y": 533.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -703,13 +743,13 @@
       "qualifiedName": "rust_small::Bits",
       "signature": null,
       "visibility": "public",
-      "w": 208,
-      "x": 1065.5,
-      "y": 103
+      "w": 207,
+      "x": 1286.5,
+      "y": 66.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -744,12 +784,12 @@
       "signature": null,
       "visibility": "public",
       "w": 140,
-      "x": 1536,
-      "y": 314
+      "x": 1448.5,
+      "y": 403.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -784,12 +824,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1089,
-      "y": 600.5
+      "x": 1143.5,
+      "y": 667
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -824,12 +864,52 @@
       "signature": null,
       "visibility": "module",
       "w": 121,
-      "x": 1185,
-      "y": 320
+      "x": 1162,
+      "y": 426
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 1047.5,
+      "id": "n_AC2Z478NNPG71C0VCKZTDAP934",
+      "kind": "crate",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "rust-small",
+      "overlay": null,
+      "parentId": "n_XYKP3WDQHA8HE9KY5YDC58TVHW",
+      "qualifiedName": "rust-small",
+      "signature": null,
+      "visibility": "public",
+      "w": 1185.5,
+      "x": 516,
+      "y": -35.5
+    },
+    {
+      "codeLines": null,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -864,12 +944,12 @@
       "signature": null,
       "visibility": "module",
       "w": 120,
-      "x": 1392,
-      "y": 779
+      "x": 1436,
+      "y": 848
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -904,12 +984,12 @@
       "signature": null,
       "visibility": "crate",
       "w": 120,
-      "x": 541.5,
-      "y": 536.5
+      "x": 580.5,
+      "y": 626.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -928,7 +1008,7 @@
         "isStatic": false,
         "isTest": false
       },
-      "h": 367,
+      "h": 344,
       "id": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
       "kind": "module",
       "metrics": {
@@ -943,13 +1023,13 @@
       "qualifiedName": "rust_small::inner",
       "signature": null,
       "visibility": "public",
-      "w": 364.5,
-      "x": 508.5,
-      "y": 502.5
+      "w": 352,
+      "x": 546,
+      "y": 592.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -984,12 +1064,12 @@
       "signature": null,
       "visibility": "crate",
       "w": 120,
-      "x": 617.5,
-      "y": 823.5
+      "x": 644.5,
+      "y": 890.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1024,12 +1104,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1308.5,
-      "y": 714.5
+      "x": 1388.5,
+      "y": 936
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1064,12 +1144,12 @@
       "signature": null,
       "visibility": "public",
       "w": 140,
-      "x": 1194,
-      "y": 459.5
+      "x": 1200,
+      "y": 548
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1104,12 +1184,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1075.5,
-      "y": 137
+      "x": 1296.5,
+      "y": 100.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1144,12 +1224,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1047,
-      "y": 340.5
+      "x": 1008,
+      "y": 598
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1183,13 +1263,13 @@
       "qualifiedName": "rust_small::inner::Mode",
       "signature": null,
       "visibility": "public",
-      "w": 207.5,
-      "x": 655.5,
-      "y": 621.5
+      "w": 207,
+      "x": 681,
+      "y": 699.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1224,12 +1304,12 @@
       "signature": null,
       "visibility": "module",
       "w": 120,
-      "x": 1002,
-      "y": 531.5
+      "x": 1079,
+      "y": 749.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1264,12 +1344,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 961,
-      "y": 596
+      "x": 951,
+      "y": 427.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1304,12 +1384,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1204,
-      "y": 493.5
+      "x": 1210,
+      "y": 582
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1344,12 +1424,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1270.5,
-      "y": 385
+      "x": 1437,
+      "y": 564.5
     },
     {
       "codeLines": null,
-      "depth": 3,
+      "depth": 6,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1384,12 +1464,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 733,
-      "y": 699.5
+      "x": 758,
+      "y": 777.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1424,12 +1504,12 @@
       "signature": null,
       "visibility": "module",
       "w": 141,
-      "x": 1175,
-      "y": 286
+      "x": 1152,
+      "y": 392
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1464,12 +1544,12 @@
       "signature": null,
       "visibility": "module",
       "w": 128,
-      "x": 1073,
-      "y": 385
+      "x": 1141.5,
+      "y": 279.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1504,12 +1584,52 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1143.5,
-      "y": 181
+      "x": 1363.5,
+      "y": 144.5
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 0,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 1091.5,
+      "id": "n_XYKP3WDQHA8HE9KY5YDC58TVHW",
+      "kind": "workspace",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "rust-small",
+      "overlay": null,
+      "parentId": null,
+      "qualifiedName": "workspace::rust-small",
+      "signature": null,
+      "visibility": "public",
+      "w": 1205.5,
+      "x": 506,
+      "y": -69.5
+    },
+    {
+      "codeLines": null,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1544,12 +1664,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1496,
-      "y": 714.5
+      "x": 1516.5,
+      "y": 804
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1584,12 +1704,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1264,
-      "y": 770
+      "x": 1368,
+      "y": 804
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1624,12 +1744,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1428.5,
-      "y": 843.5
+      "x": 1470.5,
+      "y": 892
     },
     {
       "codeLines": null,
-      "depth": 3,
+      "depth": 6,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1664,12 +1784,12 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 665.5,
-      "y": 655.5
+      "x": 691,
+      "y": 733.5
     },
     {
       "codeLines": null,
-      "depth": 1,
+      "depth": 4,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1688,7 +1808,7 @@
         "isStatic": false,
         "isTest": false
       },
-      "h": 209,
+      "h": 212,
       "id": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
       "kind": "struct",
       "metrics": {
@@ -1703,13 +1823,13 @@
       "qualifiedName": "rust_small::Point",
       "signature": null,
       "visibility": "public",
-      "w": 431.5,
-      "x": 1194.5,
-      "y": 680.5
+      "w": 331,
+      "x": 1315.5,
+      "y": 770
     },
     {
       "codeLines": null,
-      "depth": 2,
+      "depth": 5,
       "diff": null,
       "flags": {
         "isAbstract": false,
@@ -1744,8 +1864,8 @@
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 518.5,
-      "y": 759
+      "x": 556,
+      "y": 832
     }
   ],
   "revision": 1

@@ -161,7 +161,12 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, root: &Path) -> Result<(), S
     if stats["parseErrors"].as_u64() != Some(0) {
         return Err(format!("no parse errors expected: {ready}"));
     }
-    if stats["byKind"]["function"].as_u64() != Some(1) || stats["nodes"].as_u64() != Some(2) {
+    if stats["byKind"]["function"].as_u64() != Some(1)
+        || stats["byKind"]["workspace"].as_u64() != Some(1)
+        || stats["byKind"]["crate"].as_u64() != Some(1)
+        || stats["byKind"]["directory"].as_u64() != Some(1)
+        || stats["nodes"].as_u64() != Some(5)
+    {
         return Err(format!("unexpected graph for lib.rs: {ready}"));
     }
 

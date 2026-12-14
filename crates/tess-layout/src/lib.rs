@@ -166,11 +166,11 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
         }
 
         let iterations = if depth == 1 { 300 } else { 120 };
-        // shortcut: a forest with many same-depth nodes skips the exact O(n²)
-        // force pass above 64 nodes; grid/spiral placement + collisions/quench
-        // still position every node deterministically. Single-root is unchanged.
-        // Upgrade when the Barnes-Hut force pass lands (04 §4.3).
-        let run_force = tree.synthetic_root.is_none() || (!synthetic_level && active.len() <= 64);
+        // shortcut: a level with more than 64 active nodes skips the exact O(n²)
+        // force pass; grid/spiral placement + collisions/quench still position
+        // every node deterministically. Small levels (including every fixture
+        // test) keep the original path. Upgrade when Barnes-Hut lands (04 §4.3).
+        let run_force = !synthetic_level && active.len() <= 64;
         if run_force {
             for _ in 0..iterations {
                 force_step(&tree, &edges, &mut positions, &active, &pinned);

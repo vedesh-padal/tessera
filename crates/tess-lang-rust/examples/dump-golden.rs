@@ -10,7 +10,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use tess_core::{CodeEdge, CodeNode};
-use tess_lang_rust::{PackageContext, RustAdapter, SourceFile};
+use tess_lang_rust::{PackageContext, RustAdapter, SourceFile, attach_crate, attach_workspace};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/rust-small");
@@ -21,7 +21,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         manifest: "fixtures/rust-small/Cargo.toml",
         name: "rust-small",
     };
-    let parsed = adapter.parse_crate(
+    let mut parsed = adapter.parse_crate(
         &SourceFile {
             path: "src/lib.rs",
             source: &source,
@@ -29,6 +29,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &package,
         |path| fs::read_to_string(root.join(path)).ok(),
     )?;
+    attach_crate(&mut parsed, &package, "");
+    attach_workspace(&mut parsed, "rust-small");
 
     if std::env::args().nth(1).as_deref() == Some("edges") {
         print!("{}", render_edges(&parsed.nodes, &parsed.edges));

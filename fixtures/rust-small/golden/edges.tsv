@@ -1,4 +1,5 @@
 # from	kind	to	confidence	evidenceStart	evidenceEnd
+rust-small	contains	src	resolved	0	0
 rust_small::Bits	contains	rust_small::Bits::part	resolved	1576	1588
 rust_small::Bits	contains	rust_small::Bits::whole	resolved	1556	1570
 rust_small::Point	contains	rust_small::Point::area	resolved	1032	1097
@@ -36,6 +37,7 @@ rust_small::sample	references	rust_small::Point	syntactic	1211	1216
 rust_small::sample	references	rust_small::inner::Mode	syntactic	1225	1229
 rust_small::tests	contains	rust_small::tests::doubles_again	resolved	1939	2000
 rust_small::tests	declares	rust_small::tests::doubles_again	resolved	1939	2000
+src	contains	src/lib.rs	resolved	0	2003
 src/lib.rs	contains	rust_small::Alias	resolved	1593	1616
 src/lib.rs	contains	rust_small::Bits	resolved	1535	1591
 src/lib.rs	contains	rust_small::LIMIT	resolved	1618	1645
@@ -68,3 +70,4 @@ src/lib.rs	declares	rust_small::sample	resolved	1193	1493
 src/lib.rs	declares	rust_small::tests	resolved	1911	2002
 src/lib.rs	imports	rust_small::inner::Mode	resolved	154	177
 src/lib.rs	re_exports	rust_small::inner::Mode	resolved	179	220
+workspace::rust-small	contains	rust-small	resolved	0	0

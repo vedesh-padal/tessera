@@ -289,7 +289,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: opening the tessera repo from VS Code shows its map, not 0 blocks.
 - Do not: multi-root workspaces, directory or package nodes, or LOD work.
 
-### TASK-043 — Workspace, crate and directory nodes · TODO
+### TASK-043 — Workspace, crate and directory nodes · DONE
 - Blocked by: `TASK-042`
 - Scope: `crates/tess-workspace/**`, `crates/tess-lang-rust/**`, `crates/tess-core/**`, `crates/tess-daemon/**`, `fixtures/rust-small/**`, `fixtures/scene-module.json`, `docs/design/screenshots/**`
 - Spec: 03 §2.1, §6; 04 §3.1
