@@ -8,6 +8,7 @@ node_modules/
 dist/
 **/dist/
 .vite/
+.vscode-test/
 *.tsbuildinfo
 .pnpm-store/
 

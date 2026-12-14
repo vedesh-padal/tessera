@@ -20,7 +20,7 @@ export class MapPanel implements vscode.Disposable {
 
     this.panel = vscode.window.createWebviewPanel(
       "tessera.map",
-      "Tessera — Map",
+      "Tessera Map",
       vscode.ViewColumn.Active,
       {
         ...this.webview.options(),

@@ -16,6 +16,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "node --test dist",
+    "test:host": "node dist/host-test/run.js",
     "package:webview": "node scripts/copy-webview.mjs"
   },
   "extensionKind": ["workspace"],
@@ -71,8 +72,12 @@
     "customEditors": []
   },
   "devDependencies": {
+    "@types/mocha": "^10.0.10",
     "@types/node": "^26.6.12",
     "@types/vscode": "^1.96.0",
+    "@vscode/test-electron": "^3.1.0",
+    "glob": "^15.0.3",
+    "mocha": "11.7.5",
     "typescript": "^5.9.3"
   },
   "dependencies": {

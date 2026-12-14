@@ -10,6 +10,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## Done
 
+- [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI pending.
 - [x] `TASK-039` editor tab: `Tessera: Open Map` opens/reveals one `WebviewPanel` in the active column through the shared `MapWebview` session; `tessera.map` leaves the sidebar; Scopes/Overlays/Index have one-item stub providers; the narrow header hides stats/hint below 700 px with a 480×800 dark capture; Rust workspace is 0.1.0. CI green at `df3e48c` (run 49309663401).
 - [x] `TASK-030` embed: `tessera.map` view + `Tessera: Open Map`, hosted webview mode, CSP matching 04 §11.2 with a per-load nonce, `EngineClient.scene()`, dev/packaged bundle discovery, activity-bar icon. CI green at `69d25d5` (run 49302664134).
 - [x] `TASK-029` canvas: Vite + React + PixiJS webview, Module-LOD scene with content-sized blocks, bottom-up container bounds, four-pass quench with no sibling overlap, pan/zoom, three committed screenshots, a bench and a generated scene fixture. CI green at `2bf6b63` (run 49148498642).
@@ -41,7 +42,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## In progress
 
-- (none)
+- [ ] `TASK-036` CI green on push (local host test passed on DISPLAY=:0; the host downloads VS Code 1.96.0 into `.vscode-test/`).
 
 ## Blocked
 
@@ -68,6 +69,9 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - The manual F5 check opens `fixtures/rust-small` as the workspace because `TESSERA_FIXTURE` is the workspace root for now; the extension finds `target/debug/tessera-engine` by walking up from that folder.
 - `Tessera: Open Map` is a singleton per activation but has no `WebviewPanelSerializer`; closing the tab or reloading the window loses camera/selection. Multi-column/multi-panel behavior is deferred.
 - Scopes, Overlays and Index are one-item stubs. Overlays points at a forward `TASK-040`, which is not in `TASKS.md` yet; TASK-015 and TASK-031 cover the other two.
+- The host smoke test only covers activation, command registration and the `Tessera Map` tab. It deliberately does not read the webview DOM or assert the CSP; those stay unit/harness tests. The panel's rendering is still manual.
+- The host test pins VS Code 1.96.0 and downloads ~142 MB into `.vscode-test/` on first run; CI does not cache it yet. Locally it ran on `DISPLAY=:0` because `xvfb-run` is not installed; CI uses `xvfb-run -a`.
+- Mocha is pinned to 11.7.5 (CommonJS) because VS Code 1.96's extension host runs Node 20; Mocha 12 is ESM-only.
 - Quench conflict: 04 §4.2 says 60 quench iterations, 04 §4.6 says one pass plus up to three. `tess-layout` now runs four area-sorted displacement passes with 0.5 snapping and bottom-up bounds, then a step-6 repeat that spreads or packs a parent whose children still overlap. The optional edge-alignment pass is the only quench step still missing (`shortcut:` in `lib.rs`); tests assert no sibling overlap on the synthetic graph and the fixture. Settle the spec conflict before visual tuning.
 - `tess-layout` is deterministic but not fast: repulsion is exact O(n²) (Barnes-Hut deferred), there is no persistence, leaf sizes come from a font-free name heuristic rather than metrics, and incremental relaxation is simplified to pinned previous positions plus a barycenter for new nodes.
 - Childless file nodes are hidden in the scene (`shortcut:` in `scene.rs`); `TASK-027` should parent module-body declarations to the file. The layout still allocates a slot for the hidden file, so its container can have a gap.
@@ -88,6 +92,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - **Strict webview CSP:** the 04 §11.2 nonce policy. Vite emits one bundle because dynamic script chunks have no nonce; Pixi's `pixi.js/unsafe-eval` entry installs no-eval polyfills, so the CSP needs no `'unsafe-eval'`.
 - **Lazy engine:** activation registers the panel command and the three stub views only; the engine starts when `Tessera: Open Map` opens the panel, not on `workspaceContains`.
 - **Map surface:** `Tessera: Open Map` owns one editor-tab `WebviewPanel`; the sidebar keeps the Tessera container with Scopes, Overlays and Index stubs instead of a map view.
+- **Host smoke test:** real VS Code 1.96.0 on `fixtures/rust-small`, command + singleton tab only; no webview DOM and no CSP assertion. Mocha 11 CJS is pinned for the host's Node 20.
 - **Rust edition 2024** (ADR-0006): resolver 3, `unsafe_op_in_unsafe_fn` warn-by-default (moot under `unsafe_code = "forbid"`), `gen` reserved, RPIT captures all in-scope lifetimes. Reversing it is a new ADR.
 
 ## Next 3 tasks
@@ -110,6 +115,7 @@ node scripts/gen-scene-fixture.mjs --check
 pnpm test
 node scripts/check-refs.mjs
 node scripts/gen-index.mjs --check
+pnpm -C packages/extension test:host   # CI wraps this in xvfb-run -a
 ./scripts/dev.sh
 ```
 
@@ -127,3 +133,5 @@ Local visuals (not CI): `node scripts/screenshot.ts`, `node scripts/bench.ts 120
 - The extension and the Rust workspace are both 0.1.0, so the status bar's engine version matches `package.json`.
 - Hosted mode is selected by `acquireVsCodeApi`; it posts `ready`, waits for `scene`, applies `theme/changed`, and posts `camera/changed`. The fixture is imported only by the standalone branch in `main.tsx`.
 - Package the bundle with `pnpm -C packages/extension package:webview` before a VSIX; development reads `../webview/dist`.
+- Host test: `pnpm -C packages/extension test:host` (CI: `timeout 8m xvfb-run -a ...`). It downloads VS Code 1.96.0 to `.vscode-test/`, opens `fixtures/rust-small`, runs Mocha from `dist/host-test/suite`, and exits when the suite finishes. `run.ts` clears `ELECTRON_RUN_AS_NODE` so agent shells do not launch VS Code as Node.
+- `dist/host-test` is deliberately `.spec.js`, so `node --test dist` does not try to run the Mocha suite.

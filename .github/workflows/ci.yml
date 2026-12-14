@@ -70,3 +70,7 @@ jobs:
 
       - name: Test (pnpm)
         run: pnpm test
+
+      - name: Extension host smoke test
+        timeout-minutes: 10
+        run: timeout 8m xvfb-run -a pnpm -C packages/extension test:host
