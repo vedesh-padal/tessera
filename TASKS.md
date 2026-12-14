@@ -281,6 +281,15 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: indexing, hover, trace, diff, AI.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49309663401>
 
+### TASK-040 — Overlays tree · TODO
+- Blocked by: the overlay store (M4)
+- Scope: `packages/extension/**`
+- Spec: 01 §9; 05 §10
+- Do: list local explain and walkthrough overlays in the Overlays tree, with the node or range each anchors to and an open action.
+- Tests: a fixture overlay directory lists its files; an invalid overlay is marked.
+- Done when: the tree lists real overlays and opens them.
+- Do not: generate overlays or call a model.
+
 ---
 
 ## Risk spikes — 07 §3, S1–S6
