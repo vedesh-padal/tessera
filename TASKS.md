@@ -231,6 +231,15 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: four levels render from the same scene request and the screenshots exist.
 - Do not: animation or camera history (`TASK-016`).
 
+### TASK-035 — Spec reconciliation · TODO
+- Blocked by: nothing; run at the end of Phase A and at each milestone
+- Scope: `docs/spec/**`, `docs/notes/spec-debt.md`, `docs/adr/**`
+- Spec: every row in `docs/notes/spec-debt.md`
+- Do: for each open row, decide whether the spec or the code is wrong, apply the smaller change, update cross-references, `INDEX.md` and the acceptance criteria, and add an ADR for anything expensive to reverse. Remove a row only when the text changed.
+- Tests: `check-refs`, `gen-index --check`, and a re-read of each changed section.
+- Done when: every row is applied, or rejected with a reason still in the ledger.
+- Do not: renumber sections or bundle unrelated rewrites.
+
 ---
 
 ## Risk spikes — 07 §3, S1–S6

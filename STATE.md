@@ -47,6 +47,7 @@ The workspace builds; the engine parses the fixture, lays it out and serves a 35
 
 ## Known issues
 
+- Implementation findings that the spec does not record are tracked in `docs/notes/spec-debt.md` and cleared by `TASK-035`; this section holds only operational notes.
 - The spec is intentionally more precise than the public etchpad site in places; where behavior is unknown it chooses a defensible default and marks it as a design decision.
 - `02 §10` decision IDs are `D1–D10` (they collided with `docs/adr/NNNN`); the ledger at `02 §10.1` records the mapping.
 - `tess-mcp` is a library today; the binary that exposes it is `tessera mcp` in `tess-cli` (`02 §7.1`, `05 §23.1`). Nothing links it yet.

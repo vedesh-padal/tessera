@@ -1,0 +1,26 @@
+# Spec debt
+
+Decisions that implementation forced but the spec does not record, or records contradictorily. The loop reviews and `STATE.md` produce these; `TASK-035` clears them at a milestone boundary.
+
+A row leaves this file only when the **spec text or the code changed** — not when someone decided it was fine. Rejected rows stay, with the reason.
+
+| # | Where | What | Proposed resolution |
+|---|---|---|---|
+| 1 | 04 §4.2 vs §4.6 | §4.2 says 60 quench iterations, §4.6 says one pass plus up to three. | Amend §4.2 to "up to four passes per §4.6"; the code runs four. |
+| 2 | 03 §9.4 | `protocolVersion` and `apiVersion` are literals; codegen emits `number`. | Emit a `const` for both in the schema. |
+| 3 | 03 §2.3 | `pub(super)` and `pub(in path)` cannot be expressed by the union; the adapter maps them to `crate`, which overstates reach. | Add `restricted` to `Visibility`, or map to `unknown`. Pick one and say why. |
+| 4 | 03 §5.1 / 04 §3.1 | Module-body file parenting is unspecified. The file is a leaf child of its module; the declarations hang off the module. | Specify it in 03 §5.1, and say whether that file card renders. |
+| 5 | 04 §3.2 | The size formula needs `loc`/`memberCount`; the code uses a font-free name heuristic. | Amend to "first pass: name heuristic; metrics replace it when node metrics land". |
+| 6 | 06 §8 / §12 | The client request timeout has no error code; the client uses `-32003`. | Add the code to §8. |
+| 7 | 02 §7.1 | "CI generates TypeScript types and zod validators"; only types are generated. | Amend to "types now; validators when an untrusted input lands", and keep the shortcut. |
+| 8 | 03 §9.4 | `SceneEdge.points` is a tuple; codegen emits `number[][]`. | Accept the shape and say so, or teach the renderer tuples. |
+
+## Not spec debt
+
+These are deferred features, not disagreements. They belong in `TASKS.md`.
+
+- Wires crossing containers: `04 §7.1`'s detour is unimplemented (`TASK-034` or later).
+- Four LODs specified, Module LOD built: `TASK-034`.
+- `exact` confidence needs LSP/SCIP: `TASK-020`, then a provider task.
+- 50k-node scale needs Barnes-Hut: after `TASK-018`.
+- `tess-mcp` has no binary: `02 §7.1` already names `tessera mcp`; the binary is unbuilt.

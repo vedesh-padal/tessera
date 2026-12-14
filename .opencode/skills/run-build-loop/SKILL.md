@@ -81,6 +81,7 @@ The rest is evidence. A finding without a command or a `file:line` is an opinion
 - Never send into a running turn.
 - A dead turn resumes from the last log entry.
 - The loop ends on the task's `Done when`, not on the reviewer's mood.
+- A `spec:` finding is appended to `docs/notes/spec-debt.md`; it does not stay in `STATE.md`.
 - Nits never extend the loop.
 
 ## Failure handling
