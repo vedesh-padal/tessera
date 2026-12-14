@@ -9,12 +9,12 @@ authors.workspace = true
 repository.workspace = true
 
 [dev-dependencies]
-tess-lang-rust = { path = "../tess-lang-rust" }
+tess-lang-rust = { version = "0.0.0", path = "../tess-lang-rust" }
 
 [dependencies]
-tess-core = { path = "../tess-core" }
-tess-graph = { path = "../tess-graph" }
-tess-protocol = { path = "../tess-protocol" }
+tess-core = { version = "0.0.0", path = "../tess-core" }
+tess-graph = { version = "0.0.0", path = "../tess-graph" }
+tess-protocol = { version = "0.0.0", path = "../tess-protocol" }
 blake3.workspace = true
 rand_chacha.workspace = true
 
