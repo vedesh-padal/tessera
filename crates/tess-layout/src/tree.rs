@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use tess_core::{CodeNode, EdgeKind, NodeId};
+use tess_core::{CodeNode, EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
 
 /// Container padding and header (`04 §3.2`, `09 §5.1`).
@@ -22,6 +22,8 @@ const GLYPH_WIDTH: f64 = 14.0;
 
 pub(crate) struct LayoutTree {
     pub root: NodeId,
+    /// Present when the graph is a forest; never a graph node and never in the scene.
+    pub synthetic_root: Option<NodeId>,
     pub parent: BTreeMap<NodeId, NodeId>,
     pub children: BTreeMap<NodeId, Vec<NodeId>>,
     pub depth: BTreeMap<NodeId, usize>,
@@ -29,7 +31,11 @@ pub(crate) struct LayoutTree {
 }
 
 impl LayoutTree {
-    /// Builds the tree from `contains` edges. `None` when the graph has no single root.
+    /// Builds the tree from `contains` edges.
+    ///
+    /// A single-root graph uses that node as the root, unchanged. A forest gets
+    /// a synthetic root that contains every real root and is sized as a grid of
+    /// their bottom-up sizes plus padding; `None` only for an empty/rootless graph.
     pub fn build(graph: &Graph) -> Option<Self> {
         let mut by_id: BTreeMap<&NodeId, &CodeNode> = BTreeMap::new();
         for node in graph.nodes() {
@@ -55,10 +61,42 @@ impl LayoutTree {
             .filter(|id| !parent.contains_key(**id))
             .copied()
             .collect();
-        if roots.len() != 1 {
+        if roots.is_empty() {
             return None;
         }
-        let root = roots.pop()?.clone();
+        roots.sort_by(|left, right| {
+            let a = by_id[left];
+            let b = by_id[right];
+            (a.kind, a.name.as_str(), a.id.as_str()).cmp(&(b.kind, b.name.as_str(), b.id.as_str()))
+        });
+
+        let synthetic_root = if roots.len() == 1 {
+            None
+        } else {
+            let mut disambiguator = String::new();
+            let synthetic = loop {
+                let candidate = NodeId::derive(
+                    "tessera",
+                    "__workspace__",
+                    "__workspace_root__",
+                    NodeKind::Workspace,
+                    &disambiguator,
+                );
+                if !by_id.contains_key(&candidate) {
+                    break candidate;
+                }
+                disambiguator.push('_');
+            };
+            for real_root in &roots {
+                parent.insert((*real_root).clone(), synthetic.clone());
+            }
+            children.insert(
+                synthetic.clone(),
+                roots.iter().map(|real_root| (*real_root).clone()).collect(),
+            );
+            Some(synthetic)
+        };
+        let root = synthetic_root.clone().unwrap_or_else(|| roots[0].clone());
 
         for ids in children.values_mut() {
             ids.sort_by(|left, right| {
@@ -93,7 +131,6 @@ impl LayoutTree {
         // Deepest first, so a child's size is known before its parent's.
         order.sort_by(|left, right| right.0.cmp(&left.0).then(left.1.cmp(&right.1)));
         for (_, id) in order {
-            let node = by_id[&id];
             let (w, h) = match children.get(&id) {
                 Some(kids) if !kids.is_empty() => {
                     let mut max_w: f64 = 0.0;
@@ -111,13 +148,17 @@ impl LayoutTree {
                         HEADER + rows * max_h + (rows + 1.0) * PADDING,
                     )
                 }
-                _ => leaf_size(node),
+                _ => match by_id.get(&id) {
+                    Some(node) => leaf_size(node),
+                    None => continue,
+                },
             };
             size.insert(id, (w, h));
         }
 
         Some(Self {
             root,
+            synthetic_root,
             parent,
             children,
             depth,

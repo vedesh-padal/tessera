@@ -107,6 +107,11 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
             .collect();
         active.sort();
 
+        let synthetic_level = tree.synthetic_root.as_ref().is_some_and(|synthetic| {
+            tree.children
+                .get(synthetic)
+                .is_some_and(|kids| !active.is_empty() && active.iter().all(|id| kids.contains(id)))
+        });
         for id in &active {
             if let Some(previous_rect) = previous.get(id) {
                 positions.insert(id.clone(), *previous_rect);
@@ -116,6 +121,30 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
             let parent = &tree.parent[id];
             let (px, py, pw, ph) = rect_tuple(&positions[parent]);
             let (ix, iy, iw, ih) = tree.inner((px, py, pw, ph));
+            if tree.synthetic_root.as_ref() == Some(parent) {
+                // A deterministic grid inside the synthetic workspace root; the
+                // real roots' own subtrees still refine by force below.
+                let kids = &tree.children[parent];
+                let count = kids.len().max(1);
+                let columns = (count as f64).sqrt().ceil().max(1.0) as usize;
+                let mut max_w: f64 = 0.0;
+                let mut max_h: f64 = 0.0;
+                for kid in kids {
+                    let (kid_w, kid_h) = tree.size[kid];
+                    max_w = max_w.max(kid_w);
+                    max_h = max_h.max(kid_h);
+                }
+                let sibling_index = kids.iter().position(|kid| kid == id).unwrap_or(0);
+                let column = sibling_index % columns;
+                let row = sibling_index / columns;
+                let cell_x = ix + column as f64 * (max_w + PADDING);
+                let cell_y = iy + row as f64 * (max_h + PADDING);
+                let x = cell_x + (max_w - w) / 2.0;
+                let y = cell_y + (max_h - h) / 2.0;
+                positions.insert(id.clone(), Rect::new(x, y, w, h));
+                clamp_to_parent(&tree, &mut positions, id);
+                continue;
+            }
             let (offset_x, offset_y) = if fresh {
                 let sibling_index = tree.children[parent]
                     .iter()
@@ -137,8 +166,15 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
         }
 
         let iterations = if depth == 1 { 300 } else { 120 };
-        for _ in 0..iterations {
-            force_step(&tree, &edges, &mut positions, &active, &pinned);
+        // shortcut: a forest with many same-depth nodes skips the exact O(n²)
+        // force pass above 64 nodes; grid/spiral placement + collisions/quench
+        // still position every node deterministically. Single-root is unchanged.
+        // Upgrade when the Barnes-Hut force pass lands (04 §4.3).
+        let run_force = tree.synthetic_root.is_none() || (!synthetic_level && active.len() <= 64);
+        if run_force {
+            for _ in 0..iterations {
+                force_step(&tree, &edges, &mut positions, &active, &pinned);
+            }
         }
         resolve_collisions(&tree, &mut positions, &pinned);
     }
@@ -147,6 +183,11 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
     // below follows 04 §4.6 steps 1–6.
     quench(&tree, &mut positions, &pinned);
 
+    // The synthetic forest root is a layout aid only; scene and positions
+    // consumers see graph nodes, and the single-root map has no synthetic id.
+    if let Some(synthetic) = &tree.synthetic_root {
+        positions.remove(synthetic);
+    }
     let hash = hash_positions(&positions);
     Layout { positions, hash }
 }

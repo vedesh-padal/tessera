@@ -302,7 +302,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: caching, incremental scene patches, or LOD work.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49321918986>
 
-### TASK-042 — Lay out a workspace with several crate roots · TODO
+### TASK-042 — Lay out a workspace with several crate roots · DONE
 - Blocked by: `TASK-031`
 - Scope: `crates/tess-layout/**`, `crates/tess-daemon/**`, `docs/notes/loop/**`
 - Spec: 04 §3.1, §4.1, §4.4

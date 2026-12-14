@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::PathBuf;
 
-use tess_core::{EdgeKind, NodeKind};
+use tess_core::{EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
 use tess_lang_rust::{PackageContext, RustAdapter, SourceFile};
 use tess_layout::{LayoutOptions, SceneError, build_scene, layout};
@@ -36,6 +36,30 @@ fn fixture() -> Graph {
         )
         .expect("fixture parses");
     Graph::with_edges(parsed.nodes, parsed.edges)
+}
+
+fn two_crate_fixture() -> Graph {
+    let root = fixture_root();
+    let source = fs::read_to_string(root.join("src/lib.rs")).expect("fixture source");
+    let mut adapter = RustAdapter::new().expect("grammar");
+    let mut nodes = Vec::new();
+    let mut edges = Vec::new();
+    for (manifest, name) in [("crates/a/Cargo.toml", "a"), ("crates/b/Cargo.toml", "b")] {
+        let package = PackageContext { manifest, name };
+        let parsed = adapter
+            .parse_crate(
+                &SourceFile {
+                    path: "src/lib.rs",
+                    source: &source,
+                },
+                &package,
+                |module| fs::read_to_string(root.join(module)).ok(),
+            )
+            .expect("fixture parses");
+        nodes.extend(parsed.nodes);
+        edges.extend(parsed.edges);
+    }
+    Graph::with_edges(nodes, edges)
 }
 
 fn positions(graph: &Graph) -> BTreeMap<tess_core::NodeId, tess_layout::Rect> {
@@ -297,5 +321,44 @@ fn a_level_other_than_module_is_an_error() {
     assert_eq!(
         error,
         SceneError::UnsupportedLevel(SceneLevel::Architecture)
+    );
+}
+
+#[test]
+fn a_multi_root_graph_returns_a_non_empty_scene_with_null_root_parents() {
+    let graph = two_crate_fixture();
+    let positions = positions(&graph);
+    assert_eq!(positions.len(), graph.nodes().len());
+
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request("canvas_root", None, None),
+    )
+    .expect("multi-root scene");
+
+    assert_eq!(scene.nodes.len(), 70, "35 visible nodes per crate");
+    assert_eq!(scene.edges.len(), 24, "12 reference wires per crate");
+    assert!(scene.extent.w > 0.0 && scene.extent.h > 0.0);
+    let roots: Vec<_> = scene
+        .nodes
+        .iter()
+        .filter(|node| node.parent_id.is_none())
+        .collect();
+    assert_eq!(roots.len(), 2, "one visible root per crate");
+    assert!(roots.iter().all(|node| node.depth == 0));
+    let synthetic = NodeId::derive(
+        "tessera",
+        "__workspace__",
+        "__workspace_root__",
+        NodeKind::Workspace,
+        "",
+    );
+    assert!(!positions.contains_key(&synthetic));
+    assert!(
+        scene.nodes.iter().all(|node| node.id != synthetic.as_str()),
+        "the synthetic root must never appear in the scene"
     );
 }
