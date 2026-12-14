@@ -1,5 +1,5 @@
-import type { GraphScene } from "@tessera/protocol";
-import { useEffect, useState, type ReactElement } from "react";
+import type { CameraState, GraphScene } from "@tessera/protocol";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 
 import { App } from "./App.js";
 import {
@@ -19,6 +19,7 @@ export interface HostedAppProps {
 export function HostedApp({ postMessage }: HostedAppProps): ReactElement {
   const [scene, setScene] = useState<GraphScene | null>(null);
   const [themeVersion, setThemeVersion] = useState(0);
+  const camera = useRef<CameraState | undefined>(undefined);
 
   useEffect(() => {
     applyTheme(themeKindFromBody());
@@ -60,7 +61,11 @@ export function HostedApp({ postMessage }: HostedAppProps): ReactElement {
     <App
       key={themeVersion}
       scene={scene}
-      onCameraChanged={(camera) => postMessage(cameraMessage(scene.canvasId, camera))}
+      initialCamera={camera.current}
+      onCameraChanged={(state) => {
+        camera.current = state;
+        postMessage(cameraMessage(scene.canvasId, state));
+      }}
     />
   );
 }

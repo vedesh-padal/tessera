@@ -146,7 +146,7 @@ test("scene sends layout/scene with the Module request", async (t) => {
     apiVersion: 1,
     canvasId: "canvas_root",
     level: "module",
-    camera: request.camera,
+    camera: request.camera!,
     nodes: [],
     edges: [],
     aggregates: [],

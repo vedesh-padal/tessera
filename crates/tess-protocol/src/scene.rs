@@ -102,7 +102,9 @@ pub struct SceneRequest {
     pub canvas_id: String,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub revision: Option<u64>,
-    pub camera: CameraState,
+    /// Absent means "the whole scene": all visible nodes and the full extent.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub camera: Option<CameraState>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub level: Option<SceneLevel>,
     pub filters: CanvasFilters,

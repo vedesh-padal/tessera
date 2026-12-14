@@ -47,6 +47,19 @@ export function screenToWorld(camera: Camera, px: number, py: number): { x: numb
   return { x: (px - camera.x) / camera.zoom, y: (py - camera.y) / camera.zoom };
 }
 
+/** Rebuilds the renderer camera from a world-centre `CameraState` (`04 §2`). */
+export function cameraFromState(
+  state: { x: number; y: number; zoom: number },
+  viewport: Viewport,
+): Camera {
+  const zoom = clampZoom(state.zoom);
+  return {
+    zoom,
+    x: viewport.width / 2 - state.x * zoom,
+    y: viewport.height / 2 - state.y * zoom,
+  };
+}
+
 /** Zooms around a screen point, keeping the world point under it fixed. */
 export function zoomAt(camera: Camera, px: number, py: number, factor: number): Camera {
   const zoom = clampZoom(camera.zoom * factor);

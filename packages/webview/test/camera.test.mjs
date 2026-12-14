@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { clampZoom, fitCamera, screenToWorld, zoomAt } from "../src/camera.ts";
+import { cameraFromState, clampZoom, fitCamera, screenToWorld, zoomAt } from "../src/camera.ts";
 
 const extent = { x: 10, y: 20, w: 200, h: 100 };
 const viewport = { width: 1280, height: 800 };
@@ -29,6 +29,15 @@ test("zoomAt keeps the world point under the cursor fixed", () => {
   assert.ok(Math.abs(before.x - after.x) < 1e-9, `x drifted ${before.x} → ${after.x}`);
   assert.ok(Math.abs(before.y - after.y) < 1e-9, `y drifted ${before.y} → ${after.y}`);
   assert.ok(zoomed.zoom > camera.zoom);
+});
+
+test("cameraFromState keeps the world centre under the viewport centre", () => {
+  const camera = cameraFromState({ x: 120, y: 80, zoom: 0.8 }, viewport);
+  const centre = screenToWorld(camera, viewport.width / 2, viewport.height / 2);
+
+  assert.ok(Math.abs(centre.x - 120) < 1e-9);
+  assert.ok(Math.abs(centre.y - 80) < 1e-9);
+  assert.equal(camera.zoom, 0.8);
 });
 
 test("the camera clamps to the 0.05–3.0 range", () => {

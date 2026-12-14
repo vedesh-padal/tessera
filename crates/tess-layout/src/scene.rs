@@ -5,8 +5,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use tess_core::{EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
 use tess_protocol::{
-    AggregateEdge, BoundaryStub, CameraState, GraphScene, Rect, SceneEdge, SceneLevel,
-    SceneMetrics, SceneNode, SceneRequest,
+    AggregateEdge, BoundaryStub, CameraState, CameraViewport, GraphScene, Rect, SceneEdge,
+    SceneLevel, SceneMetrics, SceneNode, SceneRequest,
 };
 
 use crate::{Positions, Rect as LayoutRect};
@@ -51,7 +51,9 @@ pub fn build_scene(
     let parents = parents(graph);
     let has_children: BTreeSet<NodeId> = parents.values().cloned().collect();
     let depths = depths(graph, &parents);
-    let viewport = world_viewport(&request.camera, request.margin.unwrap_or(DEFAULT_MARGIN));
+    let viewport = request
+        .camera
+        .map(|camera| world_viewport(&camera, request.margin.unwrap_or(DEFAULT_MARGIN)));
 
     let mut nodes = Vec::new();
     let mut included: BTreeSet<NodeId> = BTreeSet::new();
@@ -76,7 +78,9 @@ pub fn build_scene(
             None => *rect,
         });
 
-        if !intersects(*rect, viewport) {
+        if let Some(viewport) = viewport
+            && !intersects(*rect, viewport)
+        {
             continue;
         }
         included.insert(id.clone());
@@ -145,12 +149,23 @@ pub fn build_scene(
         },
     );
 
+    let camera = request.camera.unwrap_or_else(|| CameraState {
+        x: extent.x + extent.w / 2.0,
+        y: extent.y + extent.h / 2.0,
+        zoom: 1.0,
+        viewport: CameraViewport {
+            width: extent.w.max(1.0),
+            height: extent.h.max(1.0),
+        },
+        dpr: 1.0,
+    });
+
     Ok(GraphScene {
         api_version: API_VERSION,
         revision,
         canvas_id: canvas_id.to_owned(),
         level,
-        camera: request.camera,
+        camera,
         nodes,
         edges,
         aggregates: Vec::<AggregateEdge>::new(),

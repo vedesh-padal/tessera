@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 
-import type { CameraState, SceneRequest } from "@tessera/protocol";
+import type { CameraState } from "@tessera/protocol";
 import {
   WEBVIEW_PROTOCOL_VERSION,
   parseWebviewMessage,
@@ -11,14 +11,24 @@ import * as vscode from "vscode";
 
 import type { EngineProcess } from "../engine/stdio.js";
 import { buildWebviewHtml, getNonce } from "./html.js";
+import {
+  Debouncer,
+  SCENE_DEBOUNCE_MS,
+  contains,
+  sceneRequest,
+  worldWindow,
+  type WorldWindow,
+} from "./scene-request.js";
 
-const DEFAULT_CAMERA: CameraState = {
-  x: 0,
-  y: 0,
-  zoom: 1,
-  viewport: { width: 1280, height: 800 },
-  dpr: 1,
-};
+interface Session {
+  camera: CameraState | undefined;
+  loadedWindow: WorldWindow | undefined;
+  hasScene: boolean;
+  generation: number;
+  requestId: number;
+  debouncer: Debouncer<CameraState>;
+  messages: vscode.Disposable;
+}
 
 /**
  * The one place a map surface gets its HTML, CSP, scene and channel
@@ -26,10 +36,7 @@ const DEFAULT_CAMERA: CameraState = {
  * attach a `vscode.Webview` to this session.
  */
 export class MapWebview implements vscode.Disposable {
-  private readonly sessions = new Map<
-    vscode.Webview,
-    { camera: CameraState | undefined; messages: vscode.Disposable }
-  >();
+  private readonly sessions = new Map<vscode.Webview, Session>();
   private themeVersion = 1;
 
   constructor(
@@ -71,8 +78,27 @@ export class MapWebview implements vscode.Disposable {
     const messages = webview.onDidReceiveMessage((message: unknown) => {
       void this.receive(webview, message);
     });
-    this.sessions.set(webview, { camera: undefined, messages });
+    const debouncer = new Debouncer<CameraState>(SCENE_DEBOUNCE_MS, () => {
+      const session = this.sessions.get(webview);
+      if (!session || !session.hasScene || !session.camera) {
+        return;
+      }
+      if (session.loadedWindow && contains(session.loadedWindow, worldWindow(session.camera))) {
+        return;
+      }
+      void this.requestScene(webview, session.camera);
+    });
+    this.sessions.set(webview, {
+      camera: undefined,
+      loadedWindow: undefined,
+      hasScene: false,
+      generation: 0,
+      requestId: 0,
+      debouncer,
+      messages,
+    });
     return new vscode.Disposable(() => {
+      debouncer.cancel();
       messages.dispose();
       this.sessions.delete(webview);
     });
@@ -87,6 +113,7 @@ export class MapWebview implements vscode.Disposable {
 
   dispose(): void {
     for (const session of this.sessions.values()) {
+      session.debouncer.cancel();
       session.messages.dispose();
     }
     this.sessions.clear();
@@ -106,6 +133,19 @@ export class MapWebview implements vscode.Disposable {
 
     if (message.type === "camera/changed") {
       session.camera = message.camera;
+      if (!session.hasScene) {
+        return;
+      }
+      const window = worldWindow(message.camera);
+      if (!session.loadedWindow) {
+        session.loadedWindow = window;
+        return;
+      }
+      if (contains(session.loadedWindow, window)) {
+        session.debouncer.cancel();
+        return;
+      }
+      session.debouncer.schedule(message.camera);
       return;
     }
 
@@ -116,38 +156,48 @@ export class MapWebview implements vscode.Disposable {
       return;
     }
 
+    session.generation += 1;
+    session.hasScene = false;
+    session.loadedWindow = undefined;
+    session.camera = undefined;
+    session.debouncer.cancel();
+
     this.postTheme(webview);
+    await this.requestScene(webview, undefined);
+  }
+
+  private async requestScene(
+    webview: vscode.Webview,
+    camera: CameraState | undefined,
+  ): Promise<void> {
+    const session = this.sessions.get(webview);
+    if (!session) {
+      return;
+    }
+    const generation = session.generation;
+    const requestId = ++session.requestId;
     const engine = await this.ensureEngine();
     if (!engine) {
       return;
     }
     try {
-      const scene = await engine.client.scene(this.sceneRequest(session.camera));
+      const scene = await engine.client.scene(sceneRequest(camera));
+      const current = this.sessions.get(webview);
+      if (!current || current.generation !== generation || current.requestId !== requestId) {
+        return;
+      }
+      current.hasScene = true;
+      current.loadedWindow = camera
+        ? worldWindow(camera)
+        : current.camera
+          ? worldWindow(current.camera)
+          : undefined;
       await webview.postMessage({ type: "scene", scene });
     } catch (error) {
       const text = error instanceof Error ? error.message : String(error);
       this.output.appendLine(`layout/scene: ${text}`);
       void vscode.window.showErrorMessage(`Tessera: ${text}`);
     }
-  }
-
-  private sceneRequest(camera: CameraState | undefined): SceneRequest {
-    return {
-      canvasId: "canvas_root",
-      camera: camera ?? DEFAULT_CAMERA,
-      level: "module",
-      filters: {
-        kinds: null,
-        edgeKinds: [],
-        visibility: "all",
-        languages: [],
-        tests: true,
-        external: true,
-        diff: "all",
-        heatmap: "none",
-      },
-      margin: 200,
-    };
   }
 
   private postTheme(webview: vscode.Webview): void {

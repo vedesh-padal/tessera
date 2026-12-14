@@ -6,10 +6,11 @@ import { mountCanvas, type RendererHandle } from "./renderer.js";
 
 export interface AppProps {
   scene: GraphScene;
+  initialCamera?: CameraState;
   onCameraChanged?: (camera: CameraState) => void;
 }
 
-export function App({ scene, onCameraChanged }: AppProps): ReactElement {
+export function App({ scene, initialCamera, onCameraChanged }: AppProps): ReactElement {
   const host = useRef<HTMLDivElement>(null);
   const camera = useRef(onCameraChanged);
   const [summary, setSummary] = useState("");
@@ -23,6 +24,7 @@ export function App({ scene, onCameraChanged }: AppProps): ReactElement {
     let cancelled = false;
 
     mountCanvas(host.current, scene, {
+      initialCamera,
       onCameraChanged: (state) => camera.current?.(state),
     }).then((mounted) => {
       if (cancelled) {

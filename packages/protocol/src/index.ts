@@ -197,7 +197,7 @@ export interface SceneNode {
 }
 
 export interface SceneRequest {
-  camera: CameraState;
+  camera?: CameraState | null;
   canvasId: string;
   filters: CanvasFilters;
   level?: SceneLevel | null;

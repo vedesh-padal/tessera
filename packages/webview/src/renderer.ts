@@ -10,7 +10,7 @@ import type {
 import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Text, Texture, TilingSprite } from "pixi.js";
 
-import { fitCamera, zoomAt, type Camera } from "./camera.js";
+import { cameraFromState, fitCamera, zoomAt, type Camera } from "./camera.js";
 import { cssVar, hueColor, themeOf, type Theme } from "./palette.js";
 
 declare global {
@@ -27,6 +27,8 @@ export interface RendererHandle {
 }
 
 export interface RendererOptions {
+  /** Preserve the camera when a filtered scene replaces the first one. */
+  initialCamera?: CameraState;
   /** Hosted mode forwards the camera to the extension (`06 §10.2`). */
   onCameraChanged?: (camera: CameraState) => void;
 }
@@ -391,11 +393,10 @@ export async function mountCanvas(
     }
   };
 
-  let camera: Camera = fitCamera(
-    scene.extent,
-    { width: app.screen.width, height: app.screen.height },
-    40,
-  );
+  const initial = options.initialCamera;
+  let camera: Camera = initial
+    ? cameraFromState(initial, { width: app.screen.width, height: app.screen.height })
+    : fitCamera(scene.extent, { width: app.screen.width, height: app.screen.height }, 40);
   let drawnZoom = camera.zoom;
   let lastCameraKey = "";
 

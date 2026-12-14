@@ -74,7 +74,7 @@ fn camera(x: f64, y: f64, width: f64, height: f64) -> CameraState {
     }
 }
 
-fn request(canvas: &str, camera: CameraState, margin: Option<f64>) -> SceneRequest {
+fn request(canvas: &str, camera: Option<CameraState>, margin: Option<f64>) -> SceneRequest {
     SceneRequest {
         canvas_id: canvas.to_owned(),
         revision: None,
@@ -100,7 +100,7 @@ fn module_scene_has_every_visible_node_and_every_reference_edge() {
         "canvas_root",
         &request(
             "canvas_root",
-            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(camera(0.0, 0.0, 10_000.0, 10_000.0)),
             Some(200.0),
         ),
     )
@@ -140,7 +140,7 @@ fn scene_siblings_do_not_overlap() {
         "canvas_root",
         &request(
             "canvas_root",
-            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(camera(0.0, 0.0, 10_000.0, 10_000.0)),
             Some(200.0),
         ),
     )
@@ -184,7 +184,7 @@ fn a_childless_file_is_hidden_but_its_siblings_remain() {
         "canvas_root",
         &request(
             "canvas_root",
-            camera(0.0, 0.0, 10_000.0, 10_000.0),
+            Some(camera(0.0, 0.0, 10_000.0, 10_000.0)),
             Some(200.0),
         ),
     )
@@ -208,6 +208,30 @@ fn a_childless_file_is_hidden_but_its_siblings_remain() {
 }
 
 #[test]
+fn a_request_without_a_camera_returns_the_whole_scene() {
+    let graph = fixture();
+    let positions = positions(&graph);
+    let scene = build_scene(
+        &graph,
+        &positions,
+        1,
+        "canvas_root",
+        &request("canvas_root", None, None),
+    )
+    .expect("whole scene");
+
+    assert_eq!(scene.nodes.len(), 35);
+    assert_eq!(scene.edges.len(), 12);
+    assert!(scene.extent.w > 0.0 && scene.extent.h > 0.0);
+    assert_eq!(
+        scene.camera.x,
+        scene.extent.x + scene.extent.w / 2.0,
+        "the whole-scene camera is centred on the extent"
+    );
+    assert_eq!(scene.camera.zoom, 1.0);
+}
+
+#[test]
 fn a_small_viewport_returns_only_blocks_that_intersect_it() {
     let graph = fixture();
     let positions = positions(&graph);
@@ -227,7 +251,7 @@ fn a_small_viewport_returns_only_blocks_that_intersect_it() {
         "canvas_root",
         &request(
             "canvas_root",
-            camera(center.0, center.1, 120.0, 80.0),
+            Some(camera(center.0, center.1, 120.0, 80.0)),
             Some(margin),
         ),
     )
@@ -266,7 +290,7 @@ fn a_small_viewport_returns_only_blocks_that_intersect_it() {
 fn a_level_other_than_module_is_an_error() {
     let graph = fixture();
     let positions = positions(&graph);
-    let mut request = request("canvas_root", camera(0.0, 0.0, 1000.0, 1000.0), None);
+    let mut request = request("canvas_root", Some(camera(0.0, 0.0, 1000.0, 1000.0)), None);
     request.level = Some(SceneLevel::Architecture);
 
     let error = build_scene(&graph, &positions, 1, "canvas_root", &request).unwrap_err();

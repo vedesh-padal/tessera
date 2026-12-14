@@ -93,7 +93,18 @@ fn drive(stdin: &mut impl Write, stdout: impl Read) -> Result<(), String> {
 
     send(
         stdin,
-        r#"{"jsonrpc":"2.0","id":3,"method":"layout/scene","params":{"canvasId":"nope","camera":{"x":0,"y":0,"zoom":1,"viewport":{"width":100,"height":100},"dpr":1},"filters":{"kinds":null,"edgeKinds":[],"visibility":"all","languages":[],"tests":true,"external":true,"diff":"all","heatmap":"none"}}}"#,
+        r#"{"jsonrpc":"2.0","id":3,"method":"layout/scene","params":{"canvasId":"canvas_root","level":"module","filters":{"kinds":null,"edgeKinds":[],"visibility":"all","languages":[],"tests":true,"external":true,"diff":"all","heatmap":"none"}}}"#,
+    )?;
+    let whole = receive(&mut reader)?;
+    if whole["result"]["nodes"].as_array().map(Vec::len) != Some(35) {
+        return Err(format!(
+            "a camera-less request should return 35 nodes: {whole}"
+        ));
+    }
+
+    send(
+        stdin,
+        r#"{"jsonrpc":"2.0","id":4,"method":"layout/scene","params":{"canvasId":"nope","camera":{"x":0,"y":0,"zoom":1,"viewport":{"width":100,"height":100},"dpr":1},"filters":{"kinds":null,"edgeKinds":[],"visibility":"all","languages":[],"tests":true,"external":true,"diff":"all","heatmap":"none"}}}"#,
     )?;
     let unknown = receive(&mut reader)?;
     if unknown["error"]["code"].as_i64() != Some(-32602) {
@@ -109,7 +120,7 @@ fn drive(stdin: &mut impl Write, stdout: impl Read) -> Result<(), String> {
         return Err(format!("unknown canvas message: {unknown}"));
     }
 
-    send(stdin, r#"{"jsonrpc":"2.0","id":4,"method":"shutdown"}"#)?;
+    send(stdin, r#"{"jsonrpc":"2.0","id":5,"method":"shutdown"}"#)?;
     let _ = receive(&mut reader)?;
     send(stdin, r#"{"jsonrpc":"2.0","method":"exit"}"#)?;
     Ok(())

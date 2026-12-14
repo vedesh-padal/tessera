@@ -15,6 +15,7 @@ A row leaves this file only when the **spec text or the code changed** — not w
 | 7 | 02 §7.1 | "CI generates TypeScript types and zod validators"; only types are generated. | Amend to "types now; validators when an untrusted input lands", and keep the shortcut. |
 | 8 | 03 §9.4 | `SceneEdge.points` is a tuple; codegen emits `number[][]`. | Accept the shape and say so, or teach the renderer tuples. |
 | 9 | 06 §10.2 | The webview channel unions are hand-written in `packages/protocol/src/webview.ts`; §10.2 says both are generated from the same schema. | Add the channel to the schema/codegen, or amend §10.2 to allow a hand-written second channel. |
+| 10 | 04 §2 vs 03 §9.4 | `CameraState.x/y` is the viewport centre in 04 §2, but the field names and some consumers read as a top-left origin. The scene request, scene builder and webview treat it as centre. | State the centre convention in 03 §9.4 and add a doc comment on the type; audit every camera producer. |
 
 ## Not spec debt
 

@@ -861,7 +861,15 @@
       "description": "`layout/scene` params (`03 §9.4`).",
       "properties": {
         "camera": {
-          "$ref": "#/$defs/CameraState"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CameraState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Absent means \"the whole scene\": all visible nodes and the full extent."
         },
         "canvasId": {
           "type": "string"
@@ -897,7 +905,6 @@
       },
       "required": [
         "canvasId",
-        "camera",
         "filters"
       ],
       "type": "object"
