@@ -21,6 +21,9 @@ test-resources/
 .env.*
 !.env.example
 
+# Dev host profile used by scripts/dev.sh
+.vscode-dev/
+
 # Local Tessera overlays (opt-in for commit; uncomment to ignore)
 # .tessera/
 
