@@ -270,7 +270,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: one command produces the three images and the video from a clean checkout.
 - Do not: make it a CI gate until it is stable; record locally first.
 
-### TASK-039 — Open the map as an editor tab · TODO
+### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`
 - Scope: `packages/extension/**`, `packages/webview/**`, `scripts/screenshot.ts`, `Cargo.toml`, `Cargo.lock`, `docs/design/screenshots/**`
 - Spec: 01 §3.1, §4.1; 09 §5.9, §7
@@ -278,6 +278,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: the panel and view share one HTML builder (unit-tested); a 480×800 dark screenshot proves the narrow header; the manifest has no view without a provider.
 - Done when: `Tessera: Open Map` opens a full-width editor tab with the fixture map, and no Tessera view shows the missing-provider message.
 - Do not: indexing, hover, trace, diff, AI.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49309663401>
 
 ---
 
