@@ -14,3 +14,16 @@ Verified: `cargo test --workspace` (15 tess-lang-rust golden tests, tess-workspa
 Findings: a module-body file (`src/other.rs`) already has an incoming `contains` from its module, so only unattached crate-root files get the directory parent to keep the one-parent containment invariant. The Tessera repo's nested `fixtures/rust-small` is excluded by the root virtual workspace's `members`, yielding the expected 18 crates. Adding the workspace root made the repo graph single-root, which re-entered the exact O(n²) force pass (~43 s); the TASK-042 >64-active-node shortcut now applies to every level (small fixture levels unchanged), bringing repo index/layout to ~1.1 s. Out-of-scope but required: `scripts/screenshot.ts` and `packages/webview/test/harness.test.mjs` expected 35 fixture nodes and now expect 38.
 Plan delta: layout shortcut broadened to all levels; scene fixture and four standalone screenshots regenerated. No new dependencies.
 Verdict: done. Next: TASK-044.
+
+### Cycle 1 — review (run 39)
+
+**In short**
+- It was asked to give the workspace, crates and directories real nodes.
+- It did: one workspace root named tessera, 18 crates named from Cargo.toml, a src directory per crate; the fixture golden gains the same chain.
+- The floating `lib.rs` boxes are now named crates, though the workspace view is still zoomed far out.
+
+Commits: `65b0203`
+Verified: 61 Rust tests; golden has workspace/crate/directory rows; Tessera probe: 1 root `workspace tessera`, 18 crates (`tess-lang-typescript`, `tess-mcp`, `tess-cli`, `tess-resolve`, `tess-graph`, `tess-semantic`…), 816 nodes / 1412 edges, scene 787 nodes / 312 wires, extent 22758×18474; CI 49359136599 green.
+Findings: none must-fix. Notes: workspace/crate/directory nodes carry range 0..0 (synthesized, not source); the >64-active-node force skip now applies to every level — a deliberate speed trade-off.
+Plan delta: none.
+Verdict: done. Next: TASK-044.

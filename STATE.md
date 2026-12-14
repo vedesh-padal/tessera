@@ -10,6 +10,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Done
 
+- [x] `TASK-043` workspace/crate/directory nodes: one workspace root, 18 named crates from Cargo.toml, a src directory per crate, contains chain. CI green at `65b0203` (run 49359136599).
 - [x] `TASK-043` workspace/crate/directory nodes: one `workspace` node per indexed folder (`workspace::<folder>`), one `crate` node per Cargo package (`[package] name`), and workspace-relative `directory` nodes for parsed file paths; only `contains` edges `workspace -> crate -> directory -> file` are added, leaving existing Rust adapter nodes/edges/IDs untouched. A virtual workspace root is the workspace node (not a crate) and its `[workspace] members` scope discovery: the Tessera repo yields 1 workspace, 18 crates, 18 `src` directories; fixture golden gains workspace/crate/src and scene is 38 visible nodes / 12 wires. Tests: fixture golden, repo one-root/18-crate scene, forest fallback unchanged. Fixture scene and screenshots regenerated.
 - [x] `TASK-042` forest layout: `LayoutTree::build` accepts multiple containment roots through a synthetic workspace root (deterministic grid for real roots, sized as union+padding, filtered out of positions and scene); real roots keep `parentId: null` / depth 0 in the scene. Opening the tessera repo indexes 783 nodes / 1349 edges and returns 754 scene nodes / 300 wires instead of 0/0. Single-root path/hash unchanged (`fixtures/scene-module.json` byte-identical); forest skips the exact force pass above 64 same-depth nodes. Tests: two-crate positions deterministic/order-independent, multi-root scene non-empty, fixture golden scene unchanged.
 - [x] `TASK-031` workspace index: `ignore` 0.4 walk of one canonical workspace folder (hidden, ignored, `target/` and default excludes skipped; 5,000-file and 2 MB caps with diagnostics; symlink/escape refusal); every `Cargo.toml` with `src/lib.rs`/`src/main.rs` parsed by the Rust adapter, one merged graph, deterministic layout, scene. `index/start` replies `{jobId}` then ordered `index/progress`* and `index/ready` (`revision`, `stats`, `cached:false`); second start is a no-op; `layout/scene` before ready is `-32000`; `TESSERA_FIXTURE` removed from daemon and extension. `EngineClient` handles notifications; extension starts indexing on webview `ready`, reports status-bar progress, requests the scene on `index/ready`. Fixture graph is 36 nodes / 69 edges (scene 35/12); host smoke passes.
@@ -48,7 +49,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
-- [ ] `TASK-043` — workspace, crate and directory nodes.
+- [ ] `TASK-044` — pack crates and size blocks from labels.
 
 ## Blocked
 
