@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 
-import type { CameraState, IndexProgress, IndexReady } from "@tessera/protocol";
+import type { CameraState, IndexProgress, IndexReady, SceneLevel } from "@tessera/protocol";
 import {
   WEBVIEW_PROTOCOL_VERSION,
   parseWebviewMessage,
@@ -13,6 +13,7 @@ import type { EngineClient } from "../engine/client.js";
 import { parseIndexProgress, parseIndexReady } from "../engine/index.js";
 import type { EngineProcess } from "../engine/stdio.js";
 import { buildWebviewHtml, getNonce } from "./html.js";
+import { applyLevelChange } from "./level-change.js";
 import {
   Debouncer,
   SCENE_DEBOUNCE_MS,
@@ -24,6 +25,7 @@ import {
 
 interface Session {
   camera: CameraState | undefined;
+  level: SceneLevel | undefined;
   loadedWindow: WorldWindow | undefined;
   hasScene: boolean;
   generation: number;
@@ -101,10 +103,11 @@ export class MapWebview implements vscode.Disposable {
       if (session.loadedWindow && contains(session.loadedWindow, worldWindow(session.camera))) {
         return;
       }
-      void this.requestScene(webview, session.camera);
+      void this.requestScene(webview, session.camera, session.level);
     });
     this.sessions.set(webview, {
       camera: undefined,
+      level: undefined,
       loadedWindow: undefined,
       hasScene: false,
       generation: 0,
@@ -149,6 +152,15 @@ export class MapWebview implements vscode.Disposable {
       return;
     }
 
+    if (message.type === "level/changed") {
+      session.debouncer.cancel();
+      const change = applyLevelChange(session, message.level);
+      if (change.request) {
+        await this.requestScene(webview, change.request.camera, change.request.level);
+      }
+      return;
+    }
+
     if (message.type === "camera/changed") {
       session.camera = message.camera;
       if (!session.hasScene) {
@@ -178,6 +190,7 @@ export class MapWebview implements vscode.Disposable {
     session.hasScene = false;
     session.loadedWindow = undefined;
     session.camera = undefined;
+    session.level = undefined;
     session.awaitingIndex = false;
     session.indexJobId = undefined;
     session.indexClient = undefined;
@@ -240,7 +253,7 @@ export class MapWebview implements vscode.Disposable {
       after.indexJobId = jobId;
       if (after.awaitingIndex && this.readyByClient.has(engine.client)) {
         after.awaitingIndex = false;
-        await this.requestScene(webview, undefined);
+        await this.requestScene(webview, undefined, undefined);
       }
     } catch (error) {
       const after = this.sessions.get(webview);
@@ -260,13 +273,14 @@ export class MapWebview implements vscode.Disposable {
         continue;
       }
       session.awaitingIndex = false;
-      void this.requestScene(webview, undefined);
+      void this.requestScene(webview, undefined, undefined);
     }
   }
 
   private async requestScene(
     webview: vscode.Webview,
     camera: CameraState | undefined,
+    level: SceneLevel | undefined,
   ): Promise<void> {
     const session = this.sessions.get(webview);
     if (!session) {
@@ -279,12 +293,13 @@ export class MapWebview implements vscode.Disposable {
       return;
     }
     try {
-      const scene = await engine.client.scene(sceneRequest(camera));
+      const scene = await engine.client.scene(sceneRequest(camera, level));
       const current = this.sessions.get(webview);
       if (!current || current.generation !== generation || current.requestId !== requestId) {
         return;
       }
       current.hasScene = true;
+      current.level = scene.level;
       current.loadedWindow = camera
         ? worldWindow(camera)
         : current.camera

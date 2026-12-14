@@ -22,11 +22,29 @@ test("the webview channel carries the ready version", () => {
   });
 });
 
-test("a scene message is accepted and malformed messages are dropped", () => {
-  assert.deepEqual(parseExtensionMessage({ type: "scene", scene }), { type: "scene", scene });
+test("a scene message is accepted for all four levels and malformed messages are dropped", () => {
+  for (const level of ["architecture", "package", "module", "code"]) {
+    const payload = { ...scene, level };
+    assert.deepEqual(parseExtensionMessage({ type: "scene", scene: payload }), {
+      type: "scene",
+      scene: payload,
+    });
+  }
   assert.equal(parseExtensionMessage({ type: "scene", scene: { level: "module" } }), null);
+  assert.equal(parseExtensionMessage({ type: "scene", scene: { ...scene, level: "nope" } }), null);
   assert.equal(parseExtensionMessage({ type: "unknown" }), null);
   assert.equal(parseExtensionMessage(null), null);
+});
+
+test("level/changed accepts only the four scene levels", () => {
+  for (const level of ["architecture", "package", "module", "code"]) {
+    assert.deepEqual(parseWebviewMessage({ type: "level/changed", level }), {
+      type: "level/changed",
+      level,
+    });
+  }
+  assert.equal(parseWebviewMessage({ type: "level/changed", level: "detail" }), null);
+  assert.equal(parseWebviewMessage({ type: "level/changed" }), null);
 });
 
 test("a camera message is validated before the extension stores it", () => {

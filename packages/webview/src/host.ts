@@ -1,4 +1,4 @@
-import type { CameraState } from "@tessera/protocol";
+import type { CameraState, SceneLevel } from "@tessera/protocol";
 import {
   WEBVIEW_PROTOCOL_VERSION,
   parseExtensionMessage,
@@ -29,6 +29,10 @@ export function readyMessage(): WebviewToExtension {
 
 export function cameraMessage(canvasId: string, camera: CameraState): WebviewToExtension {
   return { type: "camera/changed", canvasId, camera };
+}
+
+export function levelMessage(level: SceneLevel): WebviewToExtension {
+  return { type: "level/changed", level };
 }
 
 /** The host injects `vscode-dark` / `vscode-light` / `vscode-high-contrast` on `<body>`. */

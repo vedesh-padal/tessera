@@ -82,7 +82,7 @@ pub struct CanvasFilters {
     pub heatmap: Heatmap,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[cfg_attr(feature = "schema", schemars(rename_all = "snake_case"))]
@@ -198,6 +198,12 @@ pub struct SceneNode {
     pub signature: Option<String>,
     pub code_lines: Option<Vec<String>>,
     pub metrics: SceneMetrics,
+    /// Indexed files under this node; set on Architecture cards only.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub file_count: Option<u32>,
+    /// Up to 12 dominant declaration kinds for the density strip (Architecture).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub density: Option<Vec<NodeKind>>,
     pub diff: Option<DiffState>,
     pub overlay: Option<OverlayAnchorState>,
 }

@@ -45,9 +45,12 @@ function parseArgs(argv) {
   let folder = null;
   let zoomSpec = DEFAULT_ZOOMS;
   let focus = "tess-layout";
+  let checkLevels = false;
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
-    if (argument === "--folder") {
+    if (argument === "--check-levels") {
+      checkLevels = true;
+    } else if (argument === "--folder") {
       folder = argv[++index] ?? null;
     } else if (argument.startsWith("--folder=")) {
       folder = argument.slice("--folder=".length);
@@ -96,6 +99,7 @@ function parseArgs(argv) {
     folder: resolve(process.cwd(), folder ?? root),
     zooms,
     focus,
+    checkLevels,
   };
 }
 
@@ -104,7 +108,7 @@ function frame(message) {
   return Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`, "ascii"), body]);
 }
 
-async function fetchSceneFromEngine(folder) {
+async function fetchScenesFromEngine(folder, focusName) {
   if (!existsSync(binary)) {
     throw new Error(`engine binary not found at ${binary}; run cargo build --workspace`);
   }
@@ -289,27 +293,59 @@ async function fetchSceneFromEngine(folder) {
     const readyPromise = waitFor("index/ready");
     const ready = await readyPromise;
 
-    const scene = await send("layout/scene", {
-      canvasId: "canvas_root",
-      level: "module",
-      filters: {
-        kinds: null,
-        edgeKinds: [],
-        visibility: "all",
-        languages: [],
-        tests: true,
-        external: true,
-        diff: "all",
-        heatmap: "none",
-      },
-      margin: 200,
-    });
-    if (!scene || !Array.isArray(scene.nodes) || !Array.isArray(scene.edges)) {
-      throw new Error(`layout/scene failed: ${JSON.stringify(scene)}`);
-    }
-    if (scene.nodes.length === 0) {
-      throw new Error(`indexed scene for ${folder} has 0 nodes`);
-    }
+    const filters = {
+      kinds: null,
+      edgeKinds: [],
+      visibility: "all",
+      languages: [],
+      tests: true,
+      external: true,
+      diff: "all",
+      heatmap: "none",
+    };
+    const requestScene = async (level, camera) => {
+      const params = { canvasId: "canvas_root", level, filters, margin: 200 };
+      if (camera) {
+        params.camera = camera;
+      }
+      const response = await send("layout/scene", params);
+      if (!response || !Array.isArray(response.nodes) || !Array.isArray(response.edges)) {
+        throw new Error(`layout/scene ${level} failed: ${JSON.stringify(response)}`);
+      }
+      if (response.nodes.length === 0) {
+        throw new Error(`indexed ${level} scene for ${folder} has 0 nodes`);
+      }
+      return response;
+    };
+    const viewport = { width: WIDTH, height: HEIGHT - 40 };
+    const cameraAt = (point, zoom) => ({ x: point.x, y: point.y, zoom, viewport, dpr: 1 });
+
+    const moduleScene = await requestScene("module", undefined);
+    const moduleFocus = focusFor(moduleScene, focusName);
+
+    const architectureBase = await requestScene("architecture", undefined);
+    const workspace = architectureBase.nodes.find((node) => node.kind === "workspace");
+    const architectureCenter = workspace
+      ? { x: workspace.x + workspace.w / 2, y: workspace.y + workspace.h / 2 }
+      : {
+          x: architectureBase.extent.x + architectureBase.extent.w / 2,
+          y: architectureBase.extent.y + architectureBase.extent.h / 2,
+        };
+    const architectureCamera = cameraAt(architectureCenter, 0.12);
+    const architectureScene = await requestScene("architecture", architectureCamera);
+
+    const packageBase = await requestScene("package", undefined);
+    const packageFocus = focusFor(packageBase, focusName);
+    const packageCamera = cameraAt(packageFocus, 0.40);
+    const packageScene = await requestScene("package", packageCamera);
+
+    const moduleCamera = cameraAt(moduleFocus, 1.00);
+    const moduleAnchorScene = await requestScene("module", moduleCamera);
+
+    const codeBase = await requestScene("code", undefined);
+    const codeFocus = focusFor(codeBase, focusName);
+    const codeCamera = cameraAt(codeFocus, 1.60);
+    const codeScene = await requestScene("code", codeCamera);
 
     await send("shutdown");
     notify("exit");
@@ -325,7 +361,17 @@ async function fetchSceneFromEngine(folder) {
       });
     });
     finished = true;
-    return { scene, stats: ready?.stats ?? null };
+    return {
+      stats: ready?.stats ?? null,
+      moduleScene,
+      focus: moduleFocus,
+      lod: {
+        architecture: { scene: architectureScene, camera: architectureCamera },
+        package: { scene: packageScene, camera: packageCamera },
+        module: { scene: moduleAnchorScene, camera: moduleCamera },
+        code: { scene: codeScene, camera: codeCamera },
+      },
+    };
   } catch (error) {
     if (stderr.trim()) {
       console.error(stderr.trim());
@@ -338,8 +384,11 @@ async function fetchSceneFromEngine(folder) {
   }
 }
 
-function startServer(scene) {
-  const sceneJson = JSON.stringify(scene);
+function startServer(scenes) {
+  const sceneJson = new Map();
+  for (const [key, value] of scenes) {
+    sceneJson.set(key, JSON.stringify(value));
+  }
   const mime = {
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
@@ -359,7 +408,22 @@ function startServer(scene) {
           "content-type": "application/json; charset=utf-8",
           "cache-control": "no-store",
         });
-        response.end(sceneJson);
+        response.end(sceneJson.get("module"));
+        return;
+      }
+      const sceneMatch = /^\/__tessera_scene__\/([a-z0-9_-]+)\.json$/.exec(url.pathname);
+      if (sceneMatch) {
+        const payload = sceneJson.get(sceneMatch[1]);
+        if (!payload) {
+          response.writeHead(404);
+          response.end("scene not found");
+          return;
+        }
+        response.writeHead(200, {
+          "content-type": "application/json; charset=utf-8",
+          "cache-control": "no-store",
+        });
+        response.end(payload);
         return;
       }
       let pathname = decodeURIComponent(url.pathname);
@@ -426,10 +490,12 @@ function focusFor(scene, focusName) {
   };
 }
 
-function harnessUrl(base, camera) {
+function harnessUrl(base, camera, sceneKey = "module") {
+  const scenePath =
+    sceneKey === "module" ? "/__tessera_scene__.json" : `/__tessera_scene__/${sceneKey}.json`;
   const params = new URLSearchParams({
     theme: "dark",
-    scene: "/__tessera_scene__.json",
+    scene: scenePath,
   });
   if (camera) {
     params.set("camera", `${camera.x},${camera.y},${camera.zoom}`);
@@ -509,8 +575,12 @@ function assertNotBlank(sample, label) {
   }
 }
 
-async function captureStill(browser, base, { file, label, camera, expectedNodes }) {
-  const { page, errors } = await openReadyPage(browser, harnessUrl(base, camera));
+async function captureStill(
+  browser,
+  base,
+  { file, label, camera, expectedNodes, sceneKey = "module" },
+) {
+  const { page, errors } = await openReadyPage(browser, harnessUrl(base, camera, sceneKey));
   try {
     const sample = await sceneSample(page);
     if (errors.length > 0) {
@@ -735,8 +805,137 @@ async function recordZoomVideo(browser, base, { scene, focus }) {
   }
 }
 
+async function runLevelCheck() {
+  if (!existsSync(join(dist, "index.html"))) {
+    throw new Error(`webview bundle not found at ${dist}; run pnpm -C packages/webview build`);
+  }
+  const baseScene = JSON.parse(
+    readFileSync(join(root, "fixtures", "scene-module.json"), "utf8"),
+  );
+  const sceneFor = (level) => ({ ...baseScene, level });
+  const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
+  try {
+    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      window.__tesseraPosted = [];
+      window.acquireVsCodeApi = () => ({
+        postMessage: (message) => window.__tesseraPosted.push(message),
+      });
+    });
+    await page.goto(pathToFileURL(join(dist, "index.html")).href, { waitUntil: "load" });
+    await page.waitForFunction(
+      () => window.__tesseraPosted?.some((message) => message.type === "ready"),
+      null,
+      { timeout: 15_000 },
+    );
+    await page.evaluate((scene) => window.postMessage({ type: "scene", scene }, "*"), sceneFor("module"));
+    await page.waitForFunction(() => window.__TESSERA_READY__ === true, null, {
+      timeout: 30_000,
+    });
+    const active = await page
+      .locator('.topbar__level[aria-selected="true"]')
+      .getAttribute("data-level");
+    if (active !== "module") {
+      throw new Error(`expected module tab active, got ${active}`);
+    }
+    await page.waitForFunction(
+      () => window.__tesseraPosted.some((message) => message.type === "camera/changed"),
+      null,
+      { timeout: 10_000 },
+    );
+    const initialCamera = await page.evaluate(() => {
+      const messages = window.__tesseraPosted.filter((message) => message.type === "camera/changed");
+      return messages.at(-1).camera;
+    });
+    await page.evaluate(() => {
+      window.__tesseraPosted = [];
+    });
+    await page.locator('.topbar__level[data-level="package"]').click();
+    await page.waitForFunction(() => {
+      const messages = window.__tesseraPosted;
+      const level = messages.find((message) => message.type === "level/changed");
+      const camera = messages.find((message) => message.type === "camera/changed");
+      return (
+        level?.level === "package" &&
+        camera &&
+        Math.abs(camera.camera.zoom - 0.40) < 1e-6
+      );
+    });
+    const clicked = await page.evaluate(() => window.__tesseraPosted);
+    const clickedCamera = clicked.find((message) => message.type === "camera/changed").camera;
+    if (
+      Math.abs(clickedCamera.x - initialCamera.x) > 1e-6 ||
+      Math.abs(clickedCamera.y - initialCamera.y) > 1e-6
+    ) {
+      throw new Error(
+        `tab click did not preserve the viewport centre: ${JSON.stringify({ initialCamera, clickedCamera })}`,
+      );
+    }
+    const filteredPackage = {
+      ...sceneFor("package"),
+      nodes: baseScene.nodes.slice(0, 12),
+      edges: baseScene.edges.slice(0, 3),
+    };
+    await page.evaluate(
+      (scene) => window.postMessage({ type: "scene", scene }, "*"),
+      filteredPackage,
+    );
+    await page.waitForFunction(
+      () =>
+        document.querySelector('.topbar__level[aria-selected="true"]')?.dataset.level ===
+        "package",
+    );
+    await page.waitForFunction(() => window.__TESSERA_READY__ === true, null, {
+      timeout: 30_000,
+    });
+    await delay(80);
+    const meta = await page.locator(".topbar__meta").textContent();
+    const expectedMeta = `${baseScene.nodes.length} blocks · ${baseScene.edges.length} wires`;
+    if (meta !== expectedMeta) {
+      throw new Error(`topbar totals changed on a filtered scene: ${meta} vs ${expectedMeta}`);
+    }
+    await page.evaluate(() => {
+      window.__tesseraPosted = [];
+    });
+    await page.keyboard.press("Control+1");
+    await page.waitForFunction(() => {
+      const messages = window.__tesseraPosted;
+      const level = messages.find((message) => message.type === "level/changed");
+      const camera = messages.find((message) => message.type === "camera/changed");
+      return (
+        level?.level === "architecture" &&
+        camera &&
+        Math.abs(camera.camera.zoom - 0.12) < 1e-6
+      );
+    });
+    await page.evaluate(
+      (scene) => window.postMessage({ type: "scene", scene }, "*"),
+      sceneFor("architecture"),
+    );
+    await page.waitForFunction(
+      () =>
+        document.querySelector('.topbar__level[aria-selected="true"]')?.dataset.level ===
+        "architecture",
+    );
+    if (errors.length > 0) {
+      throw new Error(`page error during level check: ${errors.join("; ")}`);
+    }
+    console.log(
+      "browser level check passed: Package click posted level/changed package + camera zoom 0.40 with preserved centre; active tab follows scene level; filtered scene kept 38/12 totals; Ctrl+1 posted architecture + 0.12",
+    );
+  } finally {
+    await browser.close();
+  }
+}
+
 async function main() {
   const options = parseArgs(process.argv.slice(2));
+  if (options.checkLevels) {
+    await runLevelCheck();
+    return;
+  }
   if (!existsSync(options.folder)) {
     throw new Error(`folder not found: ${options.folder}`);
   }
@@ -747,7 +946,10 @@ async function main() {
     throw new Error(`webview bundle not found at ${dist}; run pnpm -C packages/webview build`);
   }
 
-  const { scene, stats } = await fetchSceneFromEngine(options.folder);
+  const { moduleScene: scene, stats, focus = null, lod } = await fetchScenesFromEngine(
+    options.folder,
+    options.focus,
+  );
   const crateCount = scene.nodes.filter((node) => node.kind === "crate").length;
   if (stats) {
     const byKind = stats.byKind ?? {};
@@ -758,12 +960,22 @@ async function main() {
   console.log(
     `scene: ${scene.nodes.length} visible blocks, ${scene.edges.length} wires, ${crateCount} visible crates`,
   );
-  const focus = focusFor(scene, options.focus);
-  console.log(`focus: ${focus.label} at (${focus.x.toFixed(1)}, ${focus.y.toFixed(1)})`);
+  const focusPoint = focusFor(scene, options.focus);
+  console.log(`focus: ${focusPoint.label} at (${focusPoint.x.toFixed(1)}, ${focusPoint.y.toFixed(1)})`);
+  console.log(
+    `LOD scenes: architecture ${lod.architecture.scene.nodes.length} blocks, package ${lod.package.scene.nodes.length}, module ${lod.module.scene.nodes.length}, code ${lod.code.scene.nodes.length}`,
+  );
 
   mkdirSync(screenshotsDir, { recursive: true });
   mkdirSync(uiDir, { recursive: true });
-  const { server, base } = await startServer(scene);
+  const scenes = new Map([
+    ["module", scene],
+    ["architecture", lod.architecture.scene],
+    ["package", lod.package.scene],
+    ["module-anchor", lod.module.scene],
+    ["code", lod.code.scene],
+  ]);
+  const { server, base } = await startServer(scenes);
   let browser;
   try {
     browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
@@ -777,7 +989,7 @@ async function main() {
     await captureStill(browser, base, {
       file: join(screenshotsDir, "repo-closeup.png"),
       label: "repo-closeup.png",
-      camera: { x: focus.x, y: focus.y, zoom: 0.55 },
+      camera: { x: focusPoint.x, y: focusPoint.y, zoom: 0.55 },
       expectedNodes: scene.nodes.length,
     });
     for (const item of options.zooms) {
@@ -793,12 +1005,28 @@ async function main() {
         await captureStill(browser, base, {
           file,
           label: `repo-z${item.token}.png`,
-          camera: { x: focus.x, y: focus.y, zoom: item.zoom },
+          camera: { x: focusPoint.x, y: focusPoint.y, zoom: item.zoom },
           expectedNodes: scene.nodes.length,
         });
       }
     }
-    await recordZoomVideo(browser, base, { scene, focus });
+    const lodStills = [
+      ["architecture", "repo-architecture.png"],
+      ["package", "repo-package.png"],
+      ["module", "repo-module.png"],
+      ["code", "repo-code.png"],
+    ];
+    for (const [level, filename] of lodStills) {
+      const entry = lod[level];
+      await captureStill(browser, base, {
+        file: join(screenshotsDir, filename),
+        label: filename,
+        camera: entry.camera,
+        expectedNodes: entry.scene.nodes.length,
+        sceneKey: level === "module" ? "module-anchor" : level,
+      });
+    }
+    await recordZoomVideo(browser, base, { scene, focus: focusPoint });
   } finally {
     if (browser) {
       await browser.close().catch(() => {});

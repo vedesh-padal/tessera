@@ -1,6 +1,7 @@
 //! Builds a `GraphScene` from the graph and its layout (`03 §9.2`, `04 §6`).
 
 use std::collections::{BTreeMap, BTreeSet};
+use tess_core::CodeNode;
 
 use tess_core::{EdgeKind, NodeId, NodeKind};
 use tess_graph::Graph;
@@ -35,7 +36,11 @@ fn is_scene_edge(kind: EdgeKind) -> bool {
     )
 }
 
-/// Builds the Module-LOD scene for one request.
+/// Builds the scene for one request (`04 §6.1`).
+///
+/// `positions` must come from `layout_for_level` for the requested level; the
+/// Module/Code schemas keep their existing node and edge sets, while
+/// Architecture/Package only expose nodes present in their filtered layout.
 pub fn build_scene(
     graph: &Graph,
     positions: &Positions,
@@ -44,16 +49,17 @@ pub fn build_scene(
     request: &SceneRequest,
 ) -> Result<GraphScene, SceneError> {
     let level = request.level.unwrap_or(SceneLevel::Module);
-    if level != SceneLevel::Module {
-        return Err(SceneError::UnsupportedLevel(level));
-    }
-
     let parents = parents(graph);
     let has_children: BTreeSet<NodeId> = parents.values().cloned().collect();
     let depths = depths(graph, &parents);
     let viewport = request
         .camera
         .map(|camera| world_viewport(&camera, request.margin.unwrap_or(DEFAULT_MARGIN)));
+    let architecture = if level == SceneLevel::Architecture {
+        Some(architecture_stats(graph))
+    } else {
+        None
+    };
 
     let mut nodes = Vec::new();
     let mut included: BTreeSet<NodeId> = BTreeSet::new();
@@ -69,8 +75,15 @@ pub fn build_scene(
         let Some(rect) = positions.get(id) else {
             continue;
         };
-        // shortcut: childless file nodes are hidden; TASK-027 should parent module-body declarations to the file
-        if node.kind == NodeKind::File && !has_children.contains(id) {
+        if !crate::level_includes_kind(level, node.kind) {
+            continue;
+        }
+        // shortcut: childless file nodes are hidden at Module/Code; Package
+        // shows them as file cards and Architecture has no file nodes at all.
+        if matches!(level, SceneLevel::Module | SceneLevel::Code)
+            && node.kind == NodeKind::File
+            && !has_children.contains(id)
+        {
             continue;
         }
         extent = Some(match extent {
@@ -84,6 +97,32 @@ pub fn build_scene(
             continue;
         }
         included.insert(id.clone());
+        let (metrics, file_count, density) = match &architecture {
+            Some(stats) => {
+                let (files, ticks, fan_in, fan_out) =
+                    stats.get(id).cloned().unwrap_or((0, Vec::new(), 0, 0));
+                (
+                    SceneMetrics {
+                        loc: 0,
+                        complexity: 0,
+                        fan_in,
+                        fan_out,
+                    },
+                    Some(files),
+                    Some(ticks),
+                )
+            }
+            None => (
+                SceneMetrics {
+                    loc: 0,
+                    complexity: 0,
+                    fan_in: 0,
+                    fan_out: 0,
+                },
+                None,
+                None,
+            ),
+        };
         nodes.push(SceneNode {
             id: id.as_str().to_owned(),
             kind: node.kind,
@@ -99,12 +138,9 @@ pub fn build_scene(
             visibility: node.visibility,
             signature: None,
             code_lines: None,
-            metrics: SceneMetrics {
-                loc: 0,
-                complexity: 0,
-                fan_in: 0,
-                fan_out: 0,
-            },
+            metrics,
+            file_count,
+            density,
             diff: None,
             overlay: None,
         });
@@ -172,6 +208,126 @@ pub fn build_scene(
         boundaries: Vec::<BoundaryStub>::new(),
         extent,
     })
+}
+
+type ArchStats = (u32, Vec<NodeKind>, u32, u32);
+
+/// File count, density ticks and cross-boundary in/out reference counts for
+/// every node visible at Architecture (`09 §5.3`).
+fn architecture_stats(graph: &Graph) -> BTreeMap<NodeId, ArchStats> {
+    let mut children: BTreeMap<NodeId, Vec<NodeId>> = BTreeMap::new();
+    for edge in graph
+        .edges()
+        .iter()
+        .filter(|edge| edge.kind == EdgeKind::Contains)
+    {
+        children
+            .entry(edge.from.clone())
+            .or_default()
+            .push(edge.to.clone());
+    }
+    for kids in children.values_mut() {
+        kids.sort();
+    }
+    let by_id: BTreeMap<&NodeId, &CodeNode> =
+        graph.nodes().iter().map(|node| (&node.id, node)).collect();
+    let architecture_ids: BTreeSet<NodeId> = graph
+        .nodes()
+        .iter()
+        .filter(|node| crate::level_includes_kind(SceneLevel::Architecture, node.kind))
+        .map(|node| node.id.clone())
+        .collect();
+
+    let descendants = |id: &NodeId| -> BTreeSet<NodeId> {
+        let mut set = BTreeSet::new();
+        let mut stack = vec![id.clone()];
+        while let Some(current) = stack.pop() {
+            if !set.insert(current.clone()) {
+                continue;
+            }
+            if let Some(kids) = children.get(&current) {
+                stack.extend(kids.iter().cloned());
+            }
+        }
+        set
+    };
+
+    let descendant_sets: BTreeMap<NodeId, BTreeSet<NodeId>> = architecture_ids
+        .iter()
+        .map(|id| (id.clone(), descendants(id)))
+        .collect();
+    let reference_edges: Vec<&tess_core::CodeEdge> = graph
+        .edges()
+        .iter()
+        .filter(|edge| is_scene_edge(edge.kind))
+        .collect();
+
+    let mut out = BTreeMap::new();
+    for id in &architecture_ids {
+        let set = &descendant_sets[id];
+        let mut files: Vec<&CodeNode> = set
+            .iter()
+            .filter_map(|member| by_id.get(member).copied())
+            .filter(|node| node.kind == NodeKind::File)
+            .collect();
+        files.sort_by(|left, right| {
+            left.qualified_name
+                .cmp(&right.qualified_name)
+                .then_with(|| left.id.cmp(&right.id))
+        });
+
+        let mut dominant: Vec<NodeKind> = Vec::new();
+        for file in &files {
+            let mut counts: BTreeMap<NodeKind, u32> = BTreeMap::new();
+            let mut stack = vec![file.id.clone()];
+            let mut seen = BTreeSet::new();
+            while let Some(current) = stack.pop() {
+                if !seen.insert(current.clone()) {
+                    continue;
+                }
+                if let Some(node) = by_id.get(&current)
+                    && node.kind != NodeKind::File
+                {
+                    *counts.entry(node.kind).or_insert(0) += 1;
+                }
+                if let Some(kids) = children.get(&current) {
+                    stack.extend(kids.iter().cloned());
+                }
+            }
+            let kind = counts
+                .iter()
+                .max_by(|(left_kind, left_count), (right_kind, right_count)| {
+                    left_count
+                        .cmp(right_count)
+                        .then_with(|| right_kind.cmp(left_kind))
+                })
+                .map(|(kind, _)| *kind)
+                .unwrap_or(NodeKind::File);
+            dominant.push(kind);
+        }
+        let ticks: Vec<NodeKind> = if dominant.len() <= 12 {
+            dominant
+        } else {
+            (0..12)
+                .map(|index| dominant[index * dominant.len() / 12])
+                .collect()
+        };
+
+        let mut fan_in: u32 = 0;
+        let mut fan_out: u32 = 0;
+        for edge in &reference_edges {
+            let from_inside = set.contains(&edge.from);
+            let to_inside = set.contains(&edge.to);
+            if from_inside && !to_inside {
+                fan_out += 1;
+            } else if to_inside && !from_inside {
+                fan_in += 1;
+            }
+        }
+
+        out.insert(id.clone(), (files.len() as u32, ticks, fan_in, fan_out));
+    }
+    out
 }
 
 fn parents(graph: &Graph) -> BTreeMap<NodeId, NodeId> {

@@ -120,6 +120,48 @@ body {
   font-weight: 600;
 }
 
+.topbar__levels {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--tessera-border);
+  border-radius: var(--tessera-radius-pill);
+  background: var(--tessera-bg);
+}
+
+.topbar__level {
+  border: 0;
+  background: transparent;
+  color: var(--tessera-fg-muted);
+  font: inherit;
+  font-size: var(--tessera-fs-xs);
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--tessera-radius-pill);
+  cursor: pointer;
+}
+
+.topbar__level:hover:not(:disabled) {
+  background: var(--tessera-hover);
+  color: var(--tessera-fg);
+}
+
+.topbar__level.is-active {
+  background: var(--tessera-accent-bg);
+  color: var(--tessera-fg-on-accent);
+}
+
+.topbar__level:focus-visible {
+  outline: 2px solid var(--tessera-accent);
+  outline-offset: 1px;
+}
+
+.topbar__level:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .topbar__meta {
   color: var(--tessera-fg-muted);
   font-size: var(--tessera-fs-sm);

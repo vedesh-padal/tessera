@@ -6,7 +6,7 @@
  * the union in `06 §10.2` until a schema for it lands.
  */
 
-import type { CameraState, GraphScene } from "./index.js";
+import type { CameraState, GraphScene, SceneLevel } from "./index.js";
 
 export const WEBVIEW_PROTOCOL_VERSION = 1;
 
@@ -20,7 +20,8 @@ export interface ThemeSnapshot {
 
 export type WebviewToExtension =
   | { type: "ready"; webviewProtocolVersion: number }
-  | { type: "camera/changed"; canvasId: string; camera: CameraState };
+  | { type: "camera/changed"; canvasId: string; camera: CameraState }
+  | { type: "level/changed"; level: SceneLevel };
 
 export type ExtensionToWebview =
   | { type: "scene"; scene: GraphScene }
@@ -42,7 +43,19 @@ export function parseWebviewMessage(value: unknown): WebviewToExtension | null {
     }
     return message as WebviewToExtension;
   }
+  if (message.type === "level/changed") {
+    return isSceneLevel(message.level) ? (message as WebviewToExtension) : null;
+  }
   return null;
+}
+
+export function isSceneLevel(value: unknown): value is SceneLevel {
+  return (
+    value === "architecture" ||
+    value === "package" ||
+    value === "module" ||
+    value === "code"
+  );
 }
 
 export function parseExtensionMessage(value: unknown): ExtensionToWebview | null {
@@ -66,7 +79,7 @@ function isScene(value: unknown): value is GraphScene {
   const scene = value as Partial<GraphScene>;
   return (
     typeof scene.canvasId === "string" &&
-    scene.level === "module" &&
+    isSceneLevel(scene.level) &&
     Array.isArray(scene.nodes) &&
     Array.isArray(scene.edges)
   );

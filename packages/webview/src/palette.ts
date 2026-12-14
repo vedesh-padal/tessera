@@ -46,5 +46,9 @@ export function cssVar(name: string, fallback: string): string {
 }
 
 export function sceneSummary(scene: GraphScene): string {
-  return `${scene.nodes.length} blocks · ${scene.edges.length} wires`;
+  return sceneSummaryCounts(scene.nodes.length, scene.edges.length);
+}
+
+export function sceneSummaryCounts(nodes: number, edges: number): string {
+  return `${nodes} blocks · ${edges} wires`;
 }

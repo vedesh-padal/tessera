@@ -14,10 +14,12 @@ use rand_chacha::ChaCha8Rng;
 use rand_chacha::rand_core::{Rng, SeedableRng};
 use tess_core::{CodeEdge, EdgeKind, NodeId};
 use tess_graph::Graph;
+use tess_protocol::SceneLevel;
 
-use crate::tree::{HEADER, LayoutTree, MIN_CONTAINER_H, MIN_CONTAINER_W, PADDING, shelf_pack};
+use crate::tree::{LayoutTree, MIN_CONTAINER_H, MIN_CONTAINER_W, shelf_pack};
 
 pub use scene::{API_VERSION, DEFAULT_MARGIN, SceneError, build_scene};
+pub use tree::level_includes_kind;
 
 const K_REP: f64 = 0.6;
 const MAX_PAIR_FORCE: f64 = 40.0;
@@ -81,7 +83,56 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
             hash: hash_positions(&Positions::new()),
         };
     };
+    layout_with_tree(graph, &tree, previous, options)
+}
 
+/// Lays out one scene level (`04 §6.1`, `04 §6.2`).
+///
+/// Module is today's layout; Code shares the Module positions. Architecture
+/// and Package filter the tree to their visible kinds, use level-specific
+/// card/header sizes, and align the workspace root centre to the Module frame.
+pub fn layout_for_level(
+    graph: &Graph,
+    previous: &Positions,
+    options: &LayoutOptions,
+    level: SceneLevel,
+) -> Layout {
+    match level {
+        SceneLevel::Module | SceneLevel::Code => layout(graph, previous, options),
+        SceneLevel::Architecture | SceneLevel::Package => {
+            let Some(tree) = LayoutTree::build_for_level(graph, level) else {
+                return Layout {
+                    positions: Positions::new(),
+                    hash: hash_positions(&Positions::new()),
+                };
+            };
+            let mut result = layout_with_tree(graph, &tree, previous, options);
+            if let Some(module_tree) = LayoutTree::build(graph) {
+                let (module_w, module_h) = module_tree.size[&module_tree.root];
+                let target = (module_w / 2.0, module_h / 2.0);
+                if let Some(root_rect) = result.positions.get(&tree.root).copied() {
+                    let dx = target.0 - (root_rect.x + root_rect.w / 2.0);
+                    let dy = target.1 - (root_rect.y + root_rect.h / 2.0);
+                    if dx != 0.0 || dy != 0.0 {
+                        for rect in result.positions.values_mut() {
+                            rect.x += dx;
+                            rect.y += dy;
+                        }
+                        result.hash = hash_positions(&result.positions);
+                    }
+                }
+            }
+            result
+        }
+    }
+}
+
+fn layout_with_tree(
+    graph: &Graph,
+    tree: &LayoutTree,
+    previous: &Positions,
+    options: &LayoutOptions,
+) -> Layout {
     let root = options
         .canvas_root
         .clone()
@@ -99,7 +150,7 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
     let max_depth = tree.depth.values().copied().max().unwrap_or(0);
 
     if fresh {
-        place_shelves(&tree, &tree.root, &mut positions);
+        place_shelves(tree, &tree.root, &mut positions);
     } else {
         for depth in 1..=max_depth {
             let mut active: Vec<NodeId> = tree
@@ -128,13 +179,13 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
                     let kids = &tree.children[parent];
                     let child_sizes: Vec<(f64, f64)> =
                         kids.iter().map(|kid| tree.size[kid]).collect();
-                    let pack = shelf_pack(&child_sizes);
+                    let pack = shelf_pack(&child_sizes, tree.padding, tree.shelf_aspect);
                     let sibling_index = kids.iter().position(|kid| kid == id).unwrap_or(0);
                     let (relative_x, relative_y) = pack.positions[sibling_index];
-                    let x = px + PADDING + relative_x;
-                    let y = py + HEADER + PADDING + relative_y;
+                    let x = px + tree.padding + relative_x;
+                    let y = py + tree.header + tree.padding + relative_y;
                     positions.insert(id.clone(), Rect::new(x, y, w, h));
-                    clamp_to_parent(&tree, &mut positions, id);
+                    clamp_to_parent(tree, &mut positions, id);
                     continue;
                 }
                 let (offset_x, offset_y) = if fresh {
@@ -154,7 +205,7 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
                 let x = ix + (iw - w) / 2.0 + offset_x + jitter.0;
                 let y = iy + (ih - h) / 2.0 + offset_y + jitter.1;
                 positions.insert(id.clone(), Rect::new(x, y, w, h));
-                clamp_to_parent(&tree, &mut positions, id);
+                clamp_to_parent(tree, &mut positions, id);
             }
 
             let iterations = if depth == 1 { 300 } else { 120 };
@@ -165,16 +216,16 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
             let run_force = !synthetic_level && active.len() <= 64;
             if run_force {
                 for _ in 0..iterations {
-                    force_step(&tree, &edges, &mut positions, &active, &pinned);
+                    force_step(tree, &edges, &mut positions, &active, &pinned);
                 }
             }
-            resolve_collisions(&tree, &mut positions, &pinned);
+            resolve_collisions(tree, &mut positions, &pinned);
         }
     }
 
     // shortcut: the optional edge-alignment pass is still missing; the quench
     // below follows 04 §4.6 steps 1–6.
-    quench(&tree, &mut positions, &pinned);
+    quench(tree, &mut positions, &pinned);
 
     // The synthetic forest root is a layout aid only; scene and positions
     // consumers see graph nodes, and the single-root map has no synthetic id.
@@ -194,15 +245,15 @@ fn place_shelves(tree: &LayoutTree, parent: &NodeId, positions: &mut Positions) 
         return;
     };
     let child_sizes: Vec<(f64, f64)> = kids.iter().map(|kid| tree.size[kid]).collect();
-    let pack = shelf_pack(&child_sizes);
+    let pack = shelf_pack(&child_sizes, tree.padding, tree.shelf_aspect);
     for (index, kid) in kids.iter().enumerate() {
         let (w, h) = child_sizes[index];
         let (relative_x, relative_y) = pack.positions[index];
         positions.insert(
             kid.clone(),
             Rect::new(
-                parent_rect.x + PADDING + relative_x,
-                parent_rect.y + HEADER + PADDING + relative_y,
+                parent_rect.x + tree.padding + relative_x,
+                parent_rect.y + tree.header + tree.padding + relative_y,
                 w,
                 h,
             ),
@@ -426,11 +477,17 @@ fn recompute_bounds(tree: &LayoutTree, positions: &mut Positions) {
         let Some(bbox) = bbox else {
             continue;
         };
-        let width = snap_size((bbox.w + 2.0 * PADDING).max(MIN_CONTAINER_W));
-        let height = snap_size((bbox.h + 2.0 * PADDING + HEADER).max(MIN_CONTAINER_H));
+        let min_width = tree.min_widths.get(&id).copied().unwrap_or(MIN_CONTAINER_W);
+        let width = snap_size((bbox.w + 2.0 * tree.padding).max(min_width));
+        let height = snap_size((bbox.h + 2.0 * tree.padding + tree.header).max(MIN_CONTAINER_H));
         positions.insert(
             id,
-            Rect::new(bbox.x - PADDING, bbox.y - PADDING - HEADER, width, height),
+            Rect::new(
+                bbox.x - tree.padding,
+                bbox.y - tree.padding - tree.header,
+                width,
+                height,
+            ),
         );
     }
 }
@@ -676,9 +733,9 @@ fn pack_overlapping_parents(
                     .map_or((0.0, 0.0), |rect| (rect.w, rect.h))
             })
             .collect();
-        let pack = shelf_pack(&sizes);
-        let start_x = parent_rect.x + PADDING;
-        let start_y = parent_rect.y + HEADER + PADDING;
+        let pack = shelf_pack(&sizes, tree.padding, tree.shelf_aspect);
+        let start_x = parent_rect.x + tree.padding;
+        let start_y = parent_rect.y + tree.header + tree.padding;
 
         for (index, kid) in movable.iter().enumerate() {
             let Some(rect) = positions.get(kid).copied() else {

@@ -2,17 +2,18 @@
 //! handshake can be tested without spawning a process; the binary wires it to
 //! stdio.
 
+use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
 use std::path::PathBuf;
 use std::time::Instant;
 
 use serde_json::{Value, json};
 use tess_graph::Graph;
-use tess_layout::{Positions, SceneError};
+use tess_layout::Positions;
 use tess_protocol::{
     CacheState, FrameError, HealthResult, Id, Incoming, IndexMode, IndexProgress, IndexReady,
     IndexStartParams, IndexStartResult, InitializeParams, InitializeResult, OutgoingNotification,
-    PROTOCOL_VERSION, RpcError, SceneRequest, ShutdownResult, code, decode, read_frame,
+    PROTOCOL_VERSION, RpcError, SceneLevel, SceneRequest, ShutdownResult, code, decode, read_frame,
     write_frame,
 };
 
@@ -36,7 +37,7 @@ enum JobState {
 /// The indexed graph and its layout; only present after `index/ready`.
 struct SceneSource {
     graph: Graph,
-    positions: Positions,
+    layouts: BTreeMap<SceneLevel, Positions>,
     canvas_id: String,
     revision: u64,
 }
@@ -274,7 +275,7 @@ impl Engine {
                 let revision = INITIAL_REVISION;
                 self.scene = Some(SceneSource {
                     graph: result.graph,
-                    positions: result.positions,
+                    layouts: result.layouts,
                     canvas_id: CANVAS_ID.to_owned(),
                     revision,
                 });
@@ -361,20 +362,24 @@ impl Engine {
             );
         }
 
+        let level = params.level.unwrap_or(SceneLevel::Module);
+        let Some(positions) = scene.layouts.get(&level) else {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::INVALID_PARAMS, format!("unknown level {level:?}")),
+            );
+        };
         match tess_layout::build_scene(
             &scene.graph,
-            &scene.positions,
+            positions,
             scene.revision,
             &scene.canvas_id,
             &params,
         ) {
             Ok(scene) => tess_protocol::Response::result(request.id, json!(scene)),
-            Err(SceneError::UnsupportedLevel(level)) => tess_protocol::Response::error(
+            Err(_) => tess_protocol::Response::error(
                 request.id,
-                RpcError::new(
-                    code::INVALID_PARAMS,
-                    format!("unsupported level {level:?}; only module is implemented"),
-                ),
+                RpcError::new(code::INTERNAL_ERROR, "scene build failed"),
             ),
         }
     }

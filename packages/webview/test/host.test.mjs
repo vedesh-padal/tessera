@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import {
   cameraMessage,
+  levelMessage,
   parseExtensionMessage,
   readyMessage,
   WEBVIEW_PROTOCOL_VERSION,
@@ -24,6 +25,14 @@ test("the hosted webview announces itself with the channel version", () => {
 
 test("the hosted webview accepts a scene and drops malformed messages", () => {
   assert.deepEqual(parseExtensionMessage({ type: "scene", scene }), { type: "scene", scene });
+  for (const level of ["architecture", "package", "code"]) {
+    const payload = { ...scene, level };
+    assert.deepEqual(parseExtensionMessage({ type: "scene", scene: payload }), {
+      type: "scene",
+      scene: payload,
+    });
+  }
+  assert.equal(parseExtensionMessage({ type: "scene", scene: { ...scene, level: "x" } }), null);
   assert.equal(parseExtensionMessage({ type: "scene" }), null);
   assert.equal(parseExtensionMessage({ type: "camera/changed" }), null);
   assert.equal(parseExtensionMessage({ type: "nope" }), null);
@@ -39,6 +48,12 @@ test("the hosted webview accepts a theme change for the three kinds", () => {
     parseExtensionMessage({ type: "theme/changed", theme: { kind: "solarized" } }),
     null,
   );
+});
+
+test("level messages carry the selected level", () => {
+  for (const level of ["architecture", "package", "module", "code"]) {
+    assert.deepEqual(levelMessage(level), { type: "level/changed", level });
+  }
 });
 
 test("camera messages carry the canvas and camera", () => {

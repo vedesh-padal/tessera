@@ -4,25 +4,35 @@ import type {
   Confidence,
   GraphScene,
   SceneEdge,
+  SceneLevel,
   SceneNode,
 } from "@tessera/protocol";
 // Install Pixi's no-eval polyfills before the renderer: the webview CSP forbids eval.
 import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Text, Texture, TilingSprite } from "pixi.js";
 
-import { cameraFromState, fitCamera, zoomAt, type Camera } from "./camera.js";
+import {
+  cameraFromState,
+  clampZoom,
+  fitCamera,
+  screenToWorld,
+  zoomAt,
+  type Camera,
+} from "./camera.js";
 import { cssVar, hueColor, themeOf, type Theme } from "./palette.js";
 
 declare global {
   interface Window {
     __TESSERA_READY__?: boolean;
     __TESSERA_STATS__?: { nodes: number; edges: number };
-    __TESSERA_VIEW__?: { zoom: number };
+    __TESSERA_VIEW__?: { zoom: number; level: SceneLevel };
     __TESSERA_PAN_STEP__?: (dx: number, dy: number) => void;
   }
 }
 
 export interface RendererHandle {
+  /** Moves zoom to a band anchor while preserving the viewport-centre world point. */
+  setAnchor(zoom: number): void;
   destroy(): void;
 }
 
@@ -33,8 +43,15 @@ export interface RendererOptions {
   onCameraChanged?: (camera: CameraState) => void;
 }
 
-/** World units reserved for a container header (`tess-layout` uses the same value). */
+/** World units reserved for a container header (`tess-layout` uses the same values). */
 const HEADER = 24;
+const ARCHITECTURE_HEADER = 480;
+const PACKAGE_HEADER = 36;
+const ARCH_TICK_WIDTH = 36;
+const ARCH_TICK_GAP = 10;
+const ARCH_TICK_HEIGHT = 64;
+const ARCH_TICK_X = 80;
+const ARCH_TICK_Y = 310;
 /** Screen-space padding inside a block's title row. */
 const PAD = 8;
 /** Screen-space dot-grid pitch. */
@@ -69,8 +86,19 @@ function dotTexture(): Texture {
   return texture;
 }
 
-function fontFor(zoom: number): number {
-  return Math.max(9, Math.min(13, Math.round(10 * Math.sqrt(zoom))));
+function fontFor(zoom: number, level: SceneLevel): number {
+  const minimum = level === "package" ? 11 : 9;
+  return Math.max(minimum, Math.min(13, Math.round(10 * Math.sqrt(zoom))));
+}
+
+function headerWorldFor(level: SceneLevel): number {
+  if (level === "architecture") {
+    return ARCHITECTURE_HEADER;
+  }
+  if (level === "package") {
+    return PACKAGE_HEADER;
+  }
+  return HEADER;
 }
 
 function fitText(label: Text, full: string, maxWidth: number): void {
@@ -226,7 +254,7 @@ function drawArrow(
   graphics.fill({ color, alpha });
 }
 
-/** Mounts the Module-LOD canvas: blocks, containers, wires, labels, pan and zoom. */
+/** Mounts the LOD canvas: blocks/cards, containers, wires, labels, pan and zoom. */
 export async function mountCanvas(
   host: HTMLElement,
   scene: GraphScene,
@@ -288,6 +316,7 @@ export async function mountCanvas(
     node: SceneNode;
     text: Text;
     count: Text | null;
+    meta: Text | null;
     full: string;
     font: number;
   }
@@ -323,16 +352,37 @@ export async function mountCanvas(
       });
       labelLayer.addChild(count);
     }
+    let meta: Text | null = null;
+    if (scene.level === "architecture" && node.fileCount !== undefined && node.fileCount !== null) {
+      meta = new Text({
+        text: "",
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        style: {
+          fontFamily: mono,
+          fontSize: 9,
+          fontWeight: "400",
+          fill: foreground,
+          lineHeight: 11,
+        },
+      });
+      labelLayer.addChild(meta);
+    }
     labels.push({
       node,
       text,
       count,
+      meta,
       full: `${style.glyph} ${node.name}`,
       font: 0,
     });
   }
 
-  const drawNode = (graphics: Graphics, node: SceneNode, zoom: number): void => {
+  const drawNode = (
+    graphics: Graphics,
+    node: SceneNode,
+    zoom: number,
+    level: SceneLevel,
+  ): void => {
     const style = nodeKindStyle[node.kind];
     const hue = hueColor(node.kind, theme);
     const isContainer = parents.has(node.id);
@@ -346,7 +396,19 @@ export async function mountCanvas(
       .fill({ color: hue, alpha: fillAlpha })
       .stroke({ color: hue, width: border, alpha: borderAlpha });
 
-    if (isContainer) {
+    const headerWorld = headerWorldFor(level);
+    if (level === "architecture" || level === "package") {
+      if (node.h > headerWorld + 2) {
+        graphics
+          .moveTo(node.x + 2, node.y + headerWorld)
+          .lineTo(node.x + node.w - 2, node.y + headerWorld)
+          .stroke({
+            color: hue,
+            width: (theme === "hc" ? 1.5 : 1) / zoom,
+            alpha: theme === "hc" ? 0.8 : 0.28,
+          });
+      }
+    } else if (isContainer) {
       graphics
         .moveTo(node.x + 2, node.y + HEADER)
         .lineTo(node.x + node.w - 2, node.y + HEADER)
@@ -355,6 +417,16 @@ export async function mountCanvas(
           width: (theme === "hc" ? 1.5 : 1) / zoom,
           alpha: theme === "hc" ? 0.8 : 0.28,
         });
+    }
+
+    if (level === "architecture" && node.density && node.density.length > 0) {
+      let x = node.x + ARCH_TICK_X;
+      const y = node.y + ARCH_TICK_Y;
+      for (const kind of node.density.slice(0, 12)) {
+        const color = theme === "hc" ? 0xffffff : hueColor(kind, theme);
+        graphics.rect(x, y, ARCH_TICK_WIDTH, ARCH_TICK_HEIGHT).fill({ color, alpha: 0.9 });
+        x += ARCH_TICK_WIDTH + ARCH_TICK_GAP;
+      }
     }
 
     if (node.flags.isTest) {
@@ -370,7 +442,12 @@ export async function mountCanvas(
     leafGraphics.clear();
 
     for (const node of ordered) {
-      drawNode(parents.has(node.id) ? containerGraphics : leafGraphics, node, zoom);
+      drawNode(
+        parents.has(node.id) ? containerGraphics : leafGraphics,
+        node,
+        zoom,
+        scene.level,
+      );
     }
 
     for (const edge of scene.edges) {
@@ -410,24 +487,29 @@ export async function mountCanvas(
 
   const updateLabels = (): void => {
     const zoom = camera.zoom;
-    const font = fontFor(zoom);
+    const level = scene.level;
+    const font = fontFor(zoom, level);
     const width = app.screen.width;
     const height = app.screen.height;
+    const headerWorld = headerWorldFor(level);
+    const header = headerWorld * zoom;
 
     for (const entry of labels) {
-      const { node, text, count } = entry;
+      const { node, text, count, meta } = entry;
       const left = node.x * zoom + camera.x;
       const top = node.y * zoom + camera.y;
       const right = left + node.w * zoom;
       const bottom = top + node.h * zoom;
       const onScreen = right > 0 && left < width && bottom > 0 && top < height;
-      const header = HEADER * zoom;
       const visible = onScreen && header >= font + 1 && node.w * zoom >= 28;
 
       text.visible = visible;
       if (!visible) {
         if (count) {
           count.visible = false;
+        }
+        if (meta) {
+          meta.visible = false;
         }
         continue;
       }
@@ -440,18 +522,34 @@ export async function mountCanvas(
           count.style.fontSize = Math.max(9, font - 1);
           count.style.lineHeight = Math.round(Math.max(9, font - 1) * 1.2);
         }
+        if (meta) {
+          const metaFont = Math.max(9, font - 1);
+          meta.style.fontSize = metaFont;
+          meta.style.lineHeight = Math.round(metaFont * 1.2);
+        }
       }
 
       const countWidth = count ? count.width + 6 : 0;
       const maxWidth = node.w * zoom - PAD * 2 - countWidth;
       const full = maxWidth < 56 ? node.name : entry.full;
       fitText(text, full, maxWidth);
-      text.position.set(left + PAD, top + (header - text.height) / 2);
+      const nameY = level === "architecture" ? top + header * 0.16 : top + (header - text.height) / 2;
+      text.position.set(left + PAD, nameY);
 
       if (count) {
         count.text = String(childCount.get(node.id) ?? 0);
         count.visible = maxWidth > 64;
-        count.position.set(right - PAD, top + header / 2);
+        count.position.set(
+          right - PAD,
+          level === "architecture" ? nameY + text.height / 2 : top + header / 2,
+        );
+      }
+      if (meta) {
+        meta.visible = true;
+        const deps = node.metrics.fanIn + node.metrics.fanOut;
+        const fullMeta = `${node.fileCount ?? 0} files · ${deps} deps`;
+        fitText(meta, fullMeta, node.w * zoom - PAD * 2);
+        meta.position.set(left + PAD, top + header * 0.38);
       }
     }
   };
@@ -466,7 +564,7 @@ export async function mountCanvas(
     grid.tilePosition.set(camera.x, camera.y);
     updateLabels();
     app.render();
-    window.__TESSERA_VIEW__ = { zoom: camera.zoom };
+    window.__TESSERA_VIEW__ = { zoom: camera.zoom, level: scene.level };
 
     const state = cameraState();
     const key = `${state.x},${state.y},${state.zoom},${state.viewport.width},${state.viewport.height}`;
@@ -562,6 +660,16 @@ export async function mountCanvas(
   window.__TESSERA_READY__ = true;
 
   return {
+    setAnchor(zoom: number) {
+      const center = screenToWorld(camera, app.screen.width / 2, app.screen.height / 2);
+      const nextZoom = clampZoom(zoom);
+      camera = {
+        zoom: nextZoom,
+        x: app.screen.width / 2 - center.x * nextZoom,
+        y: app.screen.height / 2 - center.y * nextZoom,
+      };
+      render();
+    },
     destroy() {
       observer.disconnect();
       host.removeEventListener("pointerdown", onPointerDown);

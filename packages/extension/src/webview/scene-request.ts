@@ -1,4 +1,4 @@
-import type { CameraState, SceneRequest } from "@tessera/protocol";
+import type { CameraState, SceneLevel, SceneRequest } from "@tessera/protocol";
 
 /** World prefetch around the viewport (`04 §6.4`). */
 export const SCENE_MARGIN = 200;
@@ -12,11 +12,10 @@ export interface WorldWindow {
   h: number;
 }
 
-/** First load omits the camera so the engine returns the whole scene. */
-export function sceneRequest(camera?: CameraState): SceneRequest {
+/** First load omits the camera and level so the engine returns the whole scene. */
+export function sceneRequest(camera?: CameraState, level?: SceneLevel): SceneRequest {
   const request: SceneRequest = {
     canvasId: "canvas_root",
-    level: "module",
     filters: {
       kinds: null,
       edgeKinds: [],
@@ -31,6 +30,9 @@ export function sceneRequest(camera?: CameraState): SceneRequest {
   };
   if (camera) {
     request.camera = camera;
+  }
+  if (level) {
+    request.level = level;
   }
   return request;
 }

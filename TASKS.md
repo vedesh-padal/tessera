@@ -224,7 +224,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the golden graph passes and relative imports resolve within the fixture.
 - Do not: run `pip`, `pytest`, or a language server.
 
-### TASK-034 — LOD switching: Architecture, Package and Module · TODO
+### TASK-034 — LOD switching: Architecture, Package and Module · DONE
 - Blocked by: `TASK-043`, `TASK-044`, `TASK-046`
 - Scope: `crates/tess-layout/**`, `crates/tess-daemon/**`, `crates/tess-protocol/**`, `packages/extension/**`, `packages/protocol/**`, `packages/webview/**`, `packages/design/**`, `fixtures/scene-module.json`, `scripts/scene-capture.mjs`, `docs/design/**`
 - Spec: 04 §3.2, §6.1–§6.2; 09 §5.3–§5.4

@@ -26,14 +26,19 @@ function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-test("the first request omits the camera", () => {
+test("the first request omits the camera and the level", () => {
   const request = sceneRequest();
   assert.equal(request.canvasId, "canvas_root");
   assert.equal(request.margin, SCENE_MARGIN);
   assert.ok(!("camera" in request), "the first request must let the engine return the whole scene");
+  assert.ok(!("level" in request), "the first request lets the engine choose Module");
 
-  const later = sceneRequest(camera(10, 20));
+  const later = sceneRequest(camera(10, 20), "package");
   assert.deepEqual(later.camera, camera(10, 20));
+  assert.equal(later.level, "package");
+  const levelOnly = sceneRequest(undefined, "architecture");
+  assert.equal(levelOnly.level, "architecture");
+  assert.ok(!("camera" in levelOnly));
 });
 
 test("the world window is the viewport plus the prefetch margin", () => {

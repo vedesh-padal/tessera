@@ -16,13 +16,13 @@ use tess_lang_rust::{
     PackageContext, ParsedFile, RustAdapter, SourceFile, attach_crate, attach_workspace,
 };
 use tess_layout::{LayoutOptions, Positions};
-use tess_protocol::{GraphStats, IndexProgress, IndexStage};
+use tess_protocol::{GraphStats, IndexProgress, IndexStage, SceneLevel};
 use tess_workspace::WorkspaceFile;
 
 /// One completed in-memory index, ready for `layout/scene`.
 pub struct IndexResult {
     pub graph: Graph,
-    pub positions: Positions,
+    pub layouts: BTreeMap<SceneLevel, Positions>,
     pub stats: GraphStats,
 }
 
@@ -184,7 +184,15 @@ pub fn index_workspace(
         canvas_root: None,
         layout_version: 1,
     };
-    let positions = tess_layout::layout(&graph, &BTreeMap::new(), &options).positions;
+    let module_positions = tess_layout::layout(&graph, &BTreeMap::new(), &options).positions;
+    let mut layouts = BTreeMap::new();
+    layouts.insert(SceneLevel::Module, module_positions.clone());
+    layouts.insert(SceneLevel::Code, module_positions);
+    for level in [SceneLevel::Architecture, SceneLevel::Package] {
+        let positions =
+            tess_layout::layout_for_level(&graph, &BTreeMap::new(), &options, level).positions;
+        layouts.insert(level, positions);
+    }
     progress(IndexStage::Layout, 1, 1, Some("layout complete".to_owned()))?;
 
     let mut by_kind = BTreeMap::new();
@@ -208,7 +216,7 @@ pub fn index_workspace(
 
     Ok(IndexResult {
         graph,
-        positions,
+        layouts,
         stats,
     })
 }

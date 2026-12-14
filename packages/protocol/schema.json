@@ -920,6 +920,16 @@
             "null"
           ]
         },
+        "density": {
+          "description": "Up to 12 dominant declaration kinds for the density strip (Architecture).",
+          "items": {
+            "$ref": "#/$defs/NodeKind"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
         "depth": {
           "format": "uint32",
           "minimum": 0,
@@ -933,6 +943,15 @@
             {
               "type": "null"
             }
+          ]
+        },
+        "fileCount": {
+          "description": "Indexed files under this node; set on Architecture cards only.",
+          "format": "uint32",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
           ]
         },
         "flags": {
