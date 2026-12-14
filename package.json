@@ -13,7 +13,8 @@
     "check:docs": "node scripts/check-refs.mjs && node scripts/gen-index.mjs --check",
     "check:scene": "node scripts/gen-scene-fixture.mjs --check",
     "screenshot": "node scripts/screenshot.ts",
-    "bench": "node scripts/bench.ts"
+    "bench": "node scripts/bench.ts",
+    "dev": "./scripts/dev.sh"
   },
   "devDependencies": {
     "playwright": "^1.66.0"

@@ -106,6 +106,16 @@ The next task is **TASK-003: monorepo scaffold** in [TASKS.md](TASKS.md). The sp
 
 ---
 
+## Run it locally
+
+```bash
+./scripts/dev.sh
+```
+
+Builds the engine, the webview and the extension, then opens VS Code on the Rust fixture. Run **Tessera: Open Map**.
+
+The script needs `code` on `PATH` and a display. `pnpm dev` is the same thing.
+
 ## Contributing
 
 Tessera is spec-first and task-driven. Read [CONTRIBUTING.md](CONTRIBUTING.md). In short:

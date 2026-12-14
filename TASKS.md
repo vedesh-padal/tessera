@@ -241,6 +241,35 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: every row is applied, or rejected with a reason still in the ledger.
 - Do not: renumber sections or bundle unrelated rewrites.
 
+### TASK-036 — Extension host smoke test · TODO
+- Blocked by: `TASK-030`
+- Scope: `packages/extension/**`, `package.json`, `.github/workflows/ci.yml`
+- Spec: 06 §22.3
+- Deps: `@vscode/test-electron` (root). Nothing else.
+- Do: launch a real VS Code against `fixtures/rust-small`, activate the extension, assert `tessera.openMap` is registered, open the view, and assert the HTML carries the CSP and the scene request is reached. Run under `xvfb-run` in CI.
+- Tests: the suite itself; a deliberately unregistered command must fail it.
+- Done when: CI runs the suite and a missing activation fails the job.
+- Do not: UI screenshots or video (`TASK-038`).
+
+### TASK-037 — Multi-root workspaces · TODO
+- Blocked by: `TASK-031`
+- Scope: `crates/tess-workspace/**`, `crates/tess-daemon/**`, `packages/extension/**`, `packages/protocol/**`
+- Spec: 02 §9.1; 06 §3.4
+- Do: index each workspace folder as its own graph; a synthetic workspace root contains them; the scene merges folders with per-folder package keys; the engine reports per-folder progress and errors without failing the others.
+- Tests: a two-folder workspace with the Rust fixture and a second crate; one folder missing a manifest does not stop the other.
+- Done when: opening two folders shows both graphs under one workspace root.
+- Do not: cross-folder edges beyond what the resolver can prove.
+
+### TASK-038 — Real-window screenshots and video · TODO
+- Blocked by: `TASK-036`
+- Scope: `scripts/**`, `package.json`, `docs/design/**`
+- Spec: 09 §9; 06 §22.3
+- Deps: `vscode-extension-tester` (root) plus the VS Code and ChromeDriver it downloads.
+- Do: launch the Extension Development Host, run `Tessera: Open Map`, wait for the webview, capture light, dark and high-contrast PNGs and a short MP4 of pan and zoom.
+- Tests: the files exist and are not blank; the video is longer than three seconds.
+- Done when: one command produces the three images and the video from a clean checkout.
+- Do not: make it a CI gate until it is stable; record locally first.
+
 ---
 
 ## Risk spikes — 07 §3, S1–S6

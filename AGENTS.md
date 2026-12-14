@@ -36,6 +36,7 @@ cargo build --workspace
 cargo test --workspace
 cargo clippy --workspace -- -D warnings
 pnpm -r --if-present build
+./scripts/dev.sh              # build + launch the Extension Development Host
 node scripts/check-refs.mjs
 node scripts/gen-index.mjs --check
 ```
