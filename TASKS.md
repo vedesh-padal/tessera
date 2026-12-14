@@ -119,11 +119,11 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-030 — Embed the map in VS Code · TODO
 - Blocked by: `TASK-029`
-- Scope: `packages/extension/**`, `packages/webview/**`, `packages/protocol/**`
+- Scope: `packages/extension/**`, `packages/webview/**`, `packages/protocol/**`, `media/**`
 - Spec: 06 §1, §2, §10.2; 04 §11
-- Do: register a webview view (`tessera.map`) and a `Tessera: Open Map` command; serve the built webview with a CSP nonce and a strict `localResourceRoots`; wire the `tessera/webview` channel (`ready`, `scene`, `theme/changed`, `camera/changed`); request `layout/scene` from the engine and send it; take the theme from the VS Code API.
-- Tests: the view opens, the scene message arrives, a theme change re-renders, and the CSP rejects a remote script.
-- Done when: `Tessera: Open Map` shows the fixture scene inside VS Code.
+- Do: register the `tessera.map` webview view provider and a `Tessera: Open Map` command. The webview runs in two modes: if `acquireVsCodeApi` exists it waits for a `scene` message; otherwise it keeps importing the fixture so screenshots still work. Serve the built Vite bundle with a CSP nonce, `default-src 'none'` and a strict `localResourceRoots` (dev: `../webview/dist`; packaged: `media/webview`, marked `shortcut:`). Wire `ready`, `scene`, `theme/changed` and `camera/changed`. Add `scene()` to `EngineClient` and request `layout/scene`; set `TESSERA_FIXTURE` to the workspace root for now (`shortcut:`). Create `media/tessera.svg` from the brand mark — the manifest already references it.
+- Tests: unit-test the HTML/CSP builder and the hosted message handling. The view itself is a manual F5 check; say so instead of pretending it is automated.
+- Done when: `Tessera: Open Map` shows the fixture scene inside VS Code and the activity bar icon resolves.
 - Do not: indexing, hover, trace, diff, AI.
 
 ### TASK-031 — Index a real workspace · TODO
