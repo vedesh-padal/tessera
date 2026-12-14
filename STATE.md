@@ -54,7 +54,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
-- (none)
+- [ ] `TASK-047` — Code LOD source cards.
 
 ## Blocked
 

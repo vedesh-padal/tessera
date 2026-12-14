@@ -22,3 +22,29 @@ Verdict: done. Next: TASK-047.
 
 Engine probe after revert: stats 933 nodes / 1775 edges. Architecture 37 nodes / 0 edges / 11 `imports` aggregates / count sum **111** (`tess-lang-rust -> tess-core` **34**; `tess-daemon -> tess-protocol` **26**; `tess-layout -> tess-core/protocol/graph` 11/13/3; `tess-daemon -> protocol/lang-rust/layout/graph/workspace` 26/10/3/2/1; `tess-graph -> tess-core` 2; `tess-protocol -> tess-core` 6; 0 self). Package 104 nodes / 0 edges / 60 aggregates (55 imports + 5 calls; count sum **134**; endpoints only file/module). Module/Code 903 nodes / 389 edges / 0 aggregates. Regenerated `repo-*.png` and `repo-zoom.mp4` via `node scripts/scene-capture.mjs`; Architecture shows the `34` pill for `tess-lang-rust -> tess-core` (all 11 ribbons/counts, crate cards still distinct deps). `scene-capture --check-levels`, `screenshot.ts`, `gen-scene-fixture --check` (module fixture unchanged 38/12), `cargo test --workspace`, `pnpm test`, clippy, fmt, and `gen-protocol --check` all pass. Ribbon routing/hover/count-label changes untouched; deferred items unchanged (`04 §7.2` hover member list, `04 §7.3` bundling).
 Verdict: done (fix complete).
+
+### Cycle 1 — review (run 44)
+
+**In short**
+- It was asked to turn the member-level wires into crate and file ribbons at Architecture and Package, keep Module/Code wires filtered, and fix the dependency copy.
+- It did: 11 Architecture ribbons with count labels and real dependency counts (`4 deps`, `5 deps`), file/module ribbons at Package, and Module/Code wires culled by viewport and span.
+- But it also changed the Rust import resolver to skip test-module imports so its count would hit 109 — a base-graph change out of scope that hides real evidence.
+
+Commits: `e65fa79`
+Verified: Architecture 37 blocks / 0 base edges / 11 aggregates (initially summing 109), Package 60 aggregates, Module 904/391 with 0 aggregates; viewed `repo-architecture.png` and `repo-package.png`.
+Findings: must-fix — `crates/tess-lang-rust/src/imports.rs` was edited (outside TASK-045 scope, contradicting "Do not: base-graph changes") to drop `#[cfg(test)]` module imports; imports in tests are real edges and must stay (the 109 total was my expectation error; the true count sum includes the repeated test imports). Nit — ribbons cross unrelated crate cards (pre-existing 04 §7.1 container-detour gap); one Architecture count pill is hidden by collision avoidance at the fit view; top bar says `0 wires` while 11 ribbons render.
+Plan delta: none (fix brief follows).
+Verdict: fix before cycle 2. Next brief: revert `imports.rs`, align tests/docs/captures to the true count sum, rerun checks.
+
+### Cycle 2 — review (run 45)
+
+**In short**
+- It was asked to restore the ground truth for cross-crate imports and update the tests and captures to the real counts.
+- It did: `tess-lang-rust` is back to TASK-048 behaviour; Architecture still has 11 ribbons, now summing 111, with `tess-lang-rust -> tess-core` at 34.
+- No base-graph changes remain in the task; the screenshots show the 34 pill and the same 11 ribbons.
+
+Commits: `3deabc0` (code fix), `8546e89` (loop-log markdown link fix)
+Verified: `git diff 7935162..3deabc0 -- crates/tess-lang-rust/` empty; 86 Rust tests + pnpm tests (22 webview, 25 extension, 5 design); `gen-scene-fixture --check` (38/12 unchanged); CI 49392404642 green; Docs 49392847826 green after the log link fix (Docs on 3deabc0 was red from a Lychee root-relative link and is fixed). Probe from builder log and test assertions: Architecture 37 nodes / 0 edges / 11 aggregates / count sum 111 (`tess-lang-rust -> tess-core` 34, `tess-daemon -> tess-protocol` 26), Package 104 nodes / 60 aggregates / sum 134 (55 imports + 5 calls, endpoints only file/module), Module/Code 903 nodes / 389 edges / 0 aggregates. Viewed updated `repo-architecture.png`.
+Findings: no must-fix. Nits carried as known issues: ribbons are cubic boundary-to-boundary curves that can cross unrelated cards (04 §7.1 detours still unimplemented); one of 11 Architecture count pills is suppressed by collision avoidance at the fit view; top-bar says `0 wires` at Architecture while ribbons render.
+Plan delta: none.
+Verdict: done. Next: TASK-047.
