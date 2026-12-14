@@ -263,13 +263,13 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-038 — Real-window screenshots and video · TODO
 - Blocked by: `TASK-036`, `TASK-041`
-- Scope: `scripts/**`, `package.json`, `docs/design/**`
+- Scope: `scripts/**`, `package.json`, `pnpm-lock.yaml`, `docs/design/ui/**`, `.gitignore`
 - Spec: 09 §9; 06 §22.3
-- Deps: `vscode-extension-tester` (root) plus the VS Code and ChromeDriver it downloads.
-- Do: launch the Extension Development Host, run `Tessera: Open Map`, wait for the webview, capture light, dark and high-contrast PNGs and a short MP4 of pan and zoom.
-- Tests: the files exist and are not blank; the video is longer than three seconds.
+- Deps: `vscode-extension-tester` (root), plus the VS Code and ChromeDriver it downloads. `ffmpeg` is a system tool, not a package.
+- Do: launch VS Code with the extension under development on `fixtures/rust-small`, run `Tessera: Open Map`, switch into the webview frame and wait until it reports 35 blocks, then capture `docs/design/ui/{dark,light,hc}.png` and `docs/design/ui/pan.mp4` of a pan and zoom. Select the themes through the real workbench command.
+- Tests: the script exits non-zero if the webview never reports 35 blocks; the images are not blank; the video is at least three seconds.
 - Done when: one command produces the three images and the video from a clean checkout.
-- Do not: make it a CI gate until it is stable; record locally first.
+- Do not: a CI gate until it is stable; no test hooks in production code.
 
 ### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`
