@@ -59,6 +59,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Known issues
 
+- `scripts/scene-capture.mjs` (local-only, `pnpm scene:capture`) writes fixed `repo-*` files under `docs/design/screenshots` and `docs/design/ui/repo-zoom.{mp4,webm}`; run the default Tessera capture last so the committed stills are the real repo, not `fixtures/rust-small`. The standalone harness also accepts `?scene=<url>&camera=x,y,zoom` for capture; hosted mode ignores it.
 - Container headers are sized by their packed children, not their own label: 4 of 149 containers (`OutgoingNotification`, `ClientCapabilities`, `BoundaryDirection`, `tess-lang-typescript`) slightly overflow the conservative 10 px header at zoom 1 and 50 at zoom 0.55. TASK-034 should widen containers to fit header label + count at each band anchor.
 - Fresh `tess-layout` layouts are pure recursive shelf packing (no force/quench); the pinned/update path still runs barycenter, force for levels ≤64 nodes and quench. Deterministic and fast (~255 ms engine index/layout for the Tessera repo).
 - `pnpm scene:capture` is local-only (not in CI); it needs a built engine, built webview, Playwright Chromium, and ffmpeg/ffprobe for the mp4 path. Its output names are fixed `repo-*`, so running it on `fixtures/rust-small` overwrites the committed repo stills/video; run the default repo capture last. The headless WebGL take currently records ~13 s / <1 MB mp4 even though the scripted event sequence is ~3 s.
