@@ -12,13 +12,77 @@ pub(crate) const HEADER: f64 = 24.0;
 pub(crate) const MIN_CONTAINER_W: f64 = 120.0;
 pub(crate) const MIN_CONTAINER_H: f64 = 36.0;
 const LEAF_MIN_W: f64 = 120.0;
-const LEAF_MAX_W: f64 = 240.0;
 const LEAF_MIN_H: f64 = 36.0;
 const TITLE_ROW: f64 = 22.0;
 const LEAF_PADDING: f64 = 8.0;
-/// Font-free mono estimate: ~7 px per character at 11–13 px, plus the glyph.
-const CHAR_WIDTH: f64 = 7.0;
-const GLYPH_WIDTH: f64 = 14.0;
+/// Conservative mono label metric (`TASK-044`): at zoom 0.55 the 9 px label
+/// (glyph + space + name) fits inside `w * 0.55 - 16` at 0.62 em/char.
+const LEAF_BASE_WIDTH: f64 = 44.0;
+const LEAF_CHAR_WIDTH: f64 = 11.5;
+/// Target width-to-height ratio used to choose a deterministic shelf width.
+const SHELF_ASPECT: f64 = 1.6;
+
+/// Deterministic shelf packing for a container's children in tree order.
+pub(crate) struct ShelfPack {
+    pub width: f64,
+    pub height: f64,
+    /// Top-left child positions relative to the packed bounding box.
+    pub positions: Vec<(f64, f64)>,
+}
+
+/// Packs children into shelves in their existing deterministic order.
+///
+/// The shelf target is derived only from the child sizes, so `LayoutTree` and
+/// the layout placer compute the same packing; items keep their actual sizes
+/// and every gap is one `PADDING`.
+pub(crate) fn shelf_pack(sizes: &[(f64, f64)]) -> ShelfPack {
+    if sizes.is_empty() {
+        return ShelfPack {
+            width: 0.0,
+            height: 0.0,
+            positions: Vec::new(),
+        };
+    }
+    let max_w = sizes
+        .iter()
+        .map(|(width, _)| *width)
+        .fold(0.0_f64, f64::max);
+    let area: f64 = sizes
+        .iter()
+        .map(|(width, height)| (*width + PADDING) * (*height + PADDING))
+        .sum();
+    let target = (area * SHELF_ASPECT).sqrt().max(max_w);
+
+    let mut positions = Vec::with_capacity(sizes.len());
+    let mut x: f64 = 0.0;
+    let mut y: f64 = 0.0;
+    let mut shelf_height: f64 = 0.0;
+    let mut has_items = false;
+    let mut width: f64 = 0.0;
+    let mut height: f64 = 0.0;
+    for (child_w, child_h) in sizes {
+        if has_items && x + PADDING + child_w > target + 1e-9 {
+            y += shelf_height + PADDING;
+            x = 0.0;
+            shelf_height = 0.0;
+            has_items = false;
+        }
+        if has_items {
+            x += PADDING;
+        }
+        positions.push((x, y));
+        x += child_w;
+        shelf_height = shelf_height.max(*child_h);
+        width = width.max(x);
+        height = height.max(y + child_h);
+        has_items = true;
+    }
+    ShelfPack {
+        width,
+        height,
+        positions,
+    }
+}
 
 pub(crate) struct LayoutTree {
     pub root: NodeId,
@@ -34,8 +98,8 @@ impl LayoutTree {
     /// Builds the tree from `contains` edges.
     ///
     /// A single-root graph uses that node as the root, unchanged. A forest gets
-    /// a synthetic root that contains every real root and is sized as a grid of
-    /// their bottom-up sizes plus padding; `None` only for an empty/rootless graph.
+    /// a synthetic root that contains every real root, shelf-packed from their
+    /// bottom-up sizes plus padding; `None` only for an empty/rootless graph.
     pub fn build(graph: &Graph) -> Option<Self> {
         let mut by_id: BTreeMap<&NodeId, &CodeNode> = BTreeMap::new();
         for node in graph.nodes() {
@@ -133,19 +197,11 @@ impl LayoutTree {
         for (_, id) in order {
             let (w, h) = match children.get(&id) {
                 Some(kids) if !kids.is_empty() => {
-                    let mut max_w: f64 = 0.0;
-                    let mut max_h: f64 = 0.0;
-                    for kid in kids {
-                        let (kid_w, kid_h) = size[kid];
-                        max_w = max_w.max(kid_w);
-                        max_h = max_h.max(kid_h);
-                    }
-                    let count = kids.len() as f64;
-                    let columns = count.sqrt().ceil().max(1.0);
-                    let rows = (count / columns).ceil().max(1.0);
+                    let child_sizes: Vec<(f64, f64)> = kids.iter().map(|kid| size[kid]).collect();
+                    let pack = shelf_pack(&child_sizes);
                     (
-                        columns * max_w + (columns + 1.0) * PADDING,
-                        HEADER + rows * max_h + (rows + 1.0) * PADDING,
+                        (pack.width + 2.0 * PADDING).max(MIN_CONTAINER_W),
+                        (HEADER + pack.height + 2.0 * PADDING).max(MIN_CONTAINER_H),
                     )
                 }
                 _ => match by_id.get(&id) {
@@ -183,12 +239,12 @@ impl LayoutTree {
 
 /// A deterministic, font-free estimate of the label's width (`09 §5.1`).
 ///
-/// The name is the only text a Module-LOD leaf shows, so the estimate is
-/// `glyph + name + padding`; it never reads fonts or measures text.
+/// The name is the only text a Module-LOD leaf shows. Width grows at 11.5 px
+/// per name character above a 44 px base (120 px minimum, no cap), enough for
+/// glyph + space + name at the 9 px conservative mono metric at zoom 0.55.
 fn leaf_size(node: &CodeNode) -> (f64, f64) {
     let characters = node.name.chars().count() as f64;
-    let width =
-        (GLYPH_WIDTH + characters * CHAR_WIDTH + 2.0 * LEAF_PADDING).clamp(LEAF_MIN_W, LEAF_MAX_W);
+    let width = (LEAF_BASE_WIDTH + characters * LEAF_CHAR_WIDTH).max(LEAF_MIN_W);
     let height = LEAF_MIN_H.max(TITLE_ROW + LEAF_PADDING);
     (width, height)
 }

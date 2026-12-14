@@ -301,7 +301,10 @@ fn leaf_sizes_follow_the_label_content() {
     let short_rect = result.positions[&short.id];
     assert_eq!((short_rect.w, short_rect.h), (120.0, 36.0));
     let long_rect = result.positions[&long.id];
-    assert_eq!((long_rect.w, long_rect.h), (240.0, 36.0));
+    let long_name = long.name.chars().count() as f64;
+    let expected_width = (44.0 + 11.5 * long_name).max(120.0);
+    assert_eq!((long_rect.w, long_rect.h), (expected_width, 36.0));
+    assert!(long_rect.w > 240.0, "the old 240 px cap is gone");
 }
 
 #[test]

@@ -233,7 +233,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: opening the Tessera repo shows 18 named crate boxes at Architecture with readable labels; zooming or clicking switches to Package (files/modules) and Module (types/members); Code shows the Module composition at the Code anchor; all test classes above pass; no dust cloud or hairball at Architecture.
 - Do not: edge aggregation (`TASK-045`), code line cards (`TASK-047`), cross-fade animation, selection, or camera history.
 
-### TASK-044 — Pack containers by size and fit labels · TODO
+### TASK-044 — Pack containers by size and fit labels · DONE
 - Blocked by: `TASK-042`, `TASK-043`
 - Scope: `crates/tess-layout/**`, `fixtures/scene-module.json`, `docs/design/screenshots/**`
 - Spec: 04 §3.2, §4.1; 09 §5.1, §5.4

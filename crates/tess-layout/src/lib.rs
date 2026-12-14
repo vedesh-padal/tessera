@@ -15,7 +15,7 @@ use rand_chacha::rand_core::{Rng, SeedableRng};
 use tess_core::{CodeEdge, EdgeKind, NodeId};
 use tess_graph::Graph;
 
-use crate::tree::{HEADER, LayoutTree, MIN_CONTAINER_H, MIN_CONTAINER_W, PADDING};
+use crate::tree::{HEADER, LayoutTree, MIN_CONTAINER_H, MIN_CONTAINER_W, PADDING, shelf_pack};
 
 pub use scene::{API_VERSION, DEFAULT_MARGIN, SceneError, build_scene};
 
@@ -98,85 +98,78 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
     let edges = sorted_edges(graph);
     let max_depth = tree.depth.values().copied().max().unwrap_or(0);
 
-    for depth in 1..=max_depth {
-        let mut active: Vec<NodeId> = tree
-            .depth
-            .iter()
-            .filter(|(_, node_depth)| **node_depth == depth)
-            .map(|(id, _)| id.clone())
-            .collect();
-        active.sort();
+    if fresh {
+        place_shelves(&tree, &tree.root, &mut positions);
+    } else {
+        for depth in 1..=max_depth {
+            let mut active: Vec<NodeId> = tree
+                .depth
+                .iter()
+                .filter(|(_, node_depth)| **node_depth == depth)
+                .map(|(id, _)| id.clone())
+                .collect();
+            active.sort();
 
-        let synthetic_level = tree.synthetic_root.as_ref().is_some_and(|synthetic| {
-            tree.children
-                .get(synthetic)
-                .is_some_and(|kids| !active.is_empty() && active.iter().all(|id| kids.contains(id)))
-        });
-        for id in &active {
-            if let Some(previous_rect) = previous.get(id) {
-                positions.insert(id.clone(), *previous_rect);
-                continue;
-            }
-            let (w, h) = tree.size[id];
-            let parent = &tree.parent[id];
-            let (px, py, pw, ph) = rect_tuple(&positions[parent]);
-            let (ix, iy, iw, ih) = tree.inner((px, py, pw, ph));
-            if tree.synthetic_root.as_ref() == Some(parent) {
-                // A deterministic grid inside the synthetic workspace root; the
-                // real roots' own subtrees still refine by force below.
-                let kids = &tree.children[parent];
-                let count = kids.len().max(1);
-                let columns = (count as f64).sqrt().ceil().max(1.0) as usize;
-                let mut max_w: f64 = 0.0;
-                let mut max_h: f64 = 0.0;
-                for kid in kids {
-                    let (kid_w, kid_h) = tree.size[kid];
-                    max_w = max_w.max(kid_w);
-                    max_h = max_h.max(kid_h);
+            let synthetic_level = tree.synthetic_root.as_ref().is_some_and(|synthetic| {
+                tree.children.get(synthetic).is_some_and(|kids| {
+                    !active.is_empty() && active.iter().all(|id| kids.contains(id))
+                })
+            });
+            for id in &active {
+                if let Some(previous_rect) = previous.get(id) {
+                    positions.insert(id.clone(), *previous_rect);
+                    continue;
                 }
-                let sibling_index = kids.iter().position(|kid| kid == id).unwrap_or(0);
-                let column = sibling_index % columns;
-                let row = sibling_index / columns;
-                let cell_x = ix + column as f64 * (max_w + PADDING);
-                let cell_y = iy + row as f64 * (max_h + PADDING);
-                let x = cell_x + (max_w - w) / 2.0;
-                let y = cell_y + (max_h - h) / 2.0;
+                let (w, h) = tree.size[id];
+                let parent = &tree.parent[id];
+                let (px, py, pw, ph) = rect_tuple(&positions[parent]);
+                let (ix, iy, iw, ih) = tree.inner((px, py, pw, ph));
+                if tree.synthetic_root.as_ref() == Some(parent) {
+                    let kids = &tree.children[parent];
+                    let child_sizes: Vec<(f64, f64)> =
+                        kids.iter().map(|kid| tree.size[kid]).collect();
+                    let pack = shelf_pack(&child_sizes);
+                    let sibling_index = kids.iter().position(|kid| kid == id).unwrap_or(0);
+                    let (relative_x, relative_y) = pack.positions[sibling_index];
+                    let x = px + PADDING + relative_x;
+                    let y = py + HEADER + PADDING + relative_y;
+                    positions.insert(id.clone(), Rect::new(x, y, w, h));
+                    clamp_to_parent(&tree, &mut positions, id);
+                    continue;
+                }
+                let (offset_x, offset_y) = if fresh {
+                    let sibling_index = tree.children[parent]
+                        .iter()
+                        .position(|kid| kid == id)
+                        .unwrap_or(0);
+                    spiral(sibling_index)
+                } else {
+                    barycenter(id, graph, &positions).unwrap_or((0.0, 0.0))
+                };
+                let jitter = if fresh {
+                    (next_jitter(&mut rng), next_jitter(&mut rng))
+                } else {
+                    jitter(id)
+                };
+                let x = ix + (iw - w) / 2.0 + offset_x + jitter.0;
+                let y = iy + (ih - h) / 2.0 + offset_y + jitter.1;
                 positions.insert(id.clone(), Rect::new(x, y, w, h));
                 clamp_to_parent(&tree, &mut positions, id);
-                continue;
             }
-            let (offset_x, offset_y) = if fresh {
-                let sibling_index = tree.children[parent]
-                    .iter()
-                    .position(|kid| kid == id)
-                    .unwrap_or(0);
-                spiral(sibling_index)
-            } else {
-                barycenter(id, graph, &positions).unwrap_or((0.0, 0.0))
-            };
-            let jitter = if fresh {
-                (next_jitter(&mut rng), next_jitter(&mut rng))
-            } else {
-                jitter(id)
-            };
-            let x = ix + (iw - w) / 2.0 + offset_x + jitter.0;
-            let y = iy + (ih - h) / 2.0 + offset_y + jitter.1;
-            positions.insert(id.clone(), Rect::new(x, y, w, h));
-            clamp_to_parent(&tree, &mut positions, id);
-        }
 
-        let iterations = if depth == 1 { 300 } else { 120 };
-        // shortcut: a level with more than 64 active nodes skips the exact O(n²)
-        // force pass; grid/spiral placement + collisions/quench still position
-        // every node deterministically. Small levels (including every fixture
-        // test) keep the original path. Upgrade when Barnes-Hut lands (04 §4.3).
-        let run_force = !synthetic_level && active.len() <= 64;
-        if run_force {
-            for _ in 0..iterations {
-                force_step(&tree, &edges, &mut positions, &active, &pinned);
+            let iterations = if depth == 1 { 300 } else { 120 };
+            // shortcut: a level with more than 64 active nodes skips the exact O(n²)
+            // force pass; grid/spiral placement + collisions/quench still position
+            // every node deterministically. Small levels (including every fixture
+            // test) keep the original path. Upgrade when Barnes-Hut lands (04 §4.3).
+            let run_force = !synthetic_level && active.len() <= 64;
+            if run_force {
+                for _ in 0..iterations {
+                    force_step(&tree, &edges, &mut positions, &active, &pinned);
+                }
             }
+            resolve_collisions(&tree, &mut positions, &pinned);
         }
-        resolve_collisions(&tree, &mut positions, &pinned);
     }
 
     // shortcut: the optional edge-alignment pass is still missing; the quench
@@ -190,6 +183,32 @@ pub fn layout(graph: &Graph, previous: &Positions, options: &LayoutOptions) -> L
     }
     let hash = hash_positions(&positions);
     Layout { positions, hash }
+}
+
+/// Fresh layout: recursively shelf-pack every container's children inside it.
+fn place_shelves(tree: &LayoutTree, parent: &NodeId, positions: &mut Positions) {
+    let Some(kids) = tree.children.get(parent) else {
+        return;
+    };
+    let Some(parent_rect) = positions.get(parent).copied() else {
+        return;
+    };
+    let child_sizes: Vec<(f64, f64)> = kids.iter().map(|kid| tree.size[kid]).collect();
+    let pack = shelf_pack(&child_sizes);
+    for (index, kid) in kids.iter().enumerate() {
+        let (w, h) = child_sizes[index];
+        let (relative_x, relative_y) = pack.positions[index];
+        positions.insert(
+            kid.clone(),
+            Rect::new(
+                parent_rect.x + PADDING + relative_x,
+                parent_rect.y + HEADER + PADDING + relative_y,
+                w,
+                h,
+            ),
+        );
+        place_shelves(tree, kid, positions);
+    }
 }
 
 fn seed(options: &LayoutOptions, root: &NodeId) -> [u8; 32] {
@@ -630,8 +649,8 @@ fn spread_overlapping_parents(
     }
 }
 
-/// Packs a parent's movable children into a grid. This is the deterministic
-/// last resort for a dense cluster that oscillates between two obstacles.
+/// Shelf-packs a parent's movable children. This is the deterministic last
+/// resort for a dense cluster that oscillates between two obstacles.
 fn pack_overlapping_parents(
     tree: &LayoutTree,
     positions: &mut Positions,
@@ -649,28 +668,25 @@ fn pack_overlapping_parents(
             continue;
         }
 
-        let mut max_w: f64 = 0.0;
-        let mut max_h: f64 = 0.0;
-        for kid in &movable {
-            if let Some(rect) = positions.get(kid) {
-                max_w = max_w.max(rect.w);
-                max_h = max_h.max(rect.h);
-            }
-        }
-        let columns = (movable.len() as f64).sqrt().ceil().max(1.0) as usize;
-        let cell_w = max_w + COLLISION_PADDING;
-        let cell_h = max_h + COLLISION_PADDING;
+        let sizes: Vec<(f64, f64)> = movable
+            .iter()
+            .map(|kid| {
+                positions
+                    .get(kid)
+                    .map_or((0.0, 0.0), |rect| (rect.w, rect.h))
+            })
+            .collect();
+        let pack = shelf_pack(&sizes);
         let start_x = parent_rect.x + PADDING;
-        let start_y = parent_rect.y + HEADER;
+        let start_y = parent_rect.y + HEADER + PADDING;
 
         for (index, kid) in movable.iter().enumerate() {
             let Some(rect) = positions.get(kid).copied() else {
                 continue;
             };
-            let column = index % columns;
-            let row = index / columns;
-            let target_x = start_x + column as f64 * cell_w + (max_w - rect.w) / 2.0;
-            let target_y = start_y + row as f64 * cell_h + (max_h - rect.h) / 2.0;
+            let (relative_x, relative_y) = pack.positions[index];
+            let target_x = start_x + relative_x;
+            let target_y = start_y + relative_y;
             translate_subtree(tree, positions, kid, target_x - rect.x, target_y - rect.y);
         }
     }
