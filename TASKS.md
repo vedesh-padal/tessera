@@ -262,7 +262,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: cross-folder edges beyond what the resolver can prove.
 
 ### TASK-038 — Real-window screenshots and video · TODO
-- Blocked by: `TASK-036`
+- Blocked by: `TASK-036`, `TASK-041`
 - Scope: `scripts/**`, `package.json`, `docs/design/**`
 - Spec: 09 §9; 06 §22.3
 - Deps: `vscode-extension-tester` (root) plus the VS Code and ChromeDriver it downloads.
@@ -289,6 +289,15 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: a fixture overlay directory lists its files; an invalid overlay is marked.
 - Done when: the tree lists real overlays and opens them.
 - Do not: generate overlays or call a model.
+
+### TASK-041 — First scene covers the whole map · TODO
+- Blocked by: `TASK-039`
+- Scope: `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-daemon/**`, `packages/protocol/**`, `packages/extension/**`, `packages/webview/**`, `docs/notes/spec-debt.md`, `fixtures/scene-module.json`
+- Spec: 04 §6.2, §6.4; 03 §9.4
+- Do: make `SceneRequest.camera` optional; absent means the whole scene with its extent. The extension sends no camera on first load, the webview fits to the extent and posts its camera, and later camera changes request a filtered scene when the viewport leaves the loaded window, debounced by 150 ms. Record the camera origin convention (centre or top-left) in `docs/notes/spec-debt.md` while touching it.
+- Tests: a null-camera request returns all 35 nodes; the first scene has 35 nodes; a pan that leaves the window triggers one re-request per debounce.
+- Done when: opening the map shows 35 blocks on the first render, and panning loads nodes outside the initial window.
+- Do not: caching, incremental scene patches, or LOD work.
 
 ---
 
