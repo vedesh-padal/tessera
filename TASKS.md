@@ -291,7 +291,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-043 — Workspace, crate and directory nodes · TODO
 - Blocked by: `TASK-042`
-- Scope: `crates/tess-workspace/**`, `crates/tess-lang-rust/**`, `crates/tess-core/**`, `crates/tess-daemon/**`, `fixtures/rust-small/**`
+- Scope: `crates/tess-workspace/**`, `crates/tess-lang-rust/**`, `crates/tess-core/**`, `crates/tess-daemon/**`, `fixtures/rust-small/**`, `fixtures/scene-module.json`, `docs/design/screenshots/**`
 - Spec: 03 §2.1, §6; 04 §3.1
 - Do: emit one `workspace` node for the folder, a `crate` node per Cargo.toml (package name, or the directory for a virtual workspace), `directory` nodes for the paths under it (src, tests), and `contains` edges from crate -> directory -> file so the crate is the real root. The forest layout stays as the fallback for multi-root only.
 - Tests: `fixtures/rust-small` gains workspace -> crate -> directory -> file -> module/type; the tessera repo has one workspace root and 18 crates; the golden is updated.
