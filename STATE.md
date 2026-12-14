@@ -116,9 +116,9 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Next 3 tasks
 
-- `TASK-043` — Workspace, crate and directory nodes.
-- `TASK-044` — Pack crates and size blocks from labels.
-- `TASK-034` — LOD switching (Architecture through Code).
+- `TASK-044` — Pack containers by size and fit labels.
+- `TASK-046` — Capture the real repo scene in the webview harness.
+- `TASK-034` — LOD switching: Architecture, Package and Module.
 
 ## How to run
 

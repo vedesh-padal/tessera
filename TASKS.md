@@ -224,32 +224,50 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the golden graph passes and relative imports resolve within the fixture.
 - Do not: run `pip`, `pytest`, or a language server.
 
-### TASK-034 — LOD switching · TODO
-- Blocked by: `TASK-043`, `TASK-044`
-- Scope: `packages/webview/**`, `crates/tess-layout/**`, `packages/protocol/**`
-- Spec: 04 §6; 09 §5.3, §5.4
-- Do: four levels with the band thresholds from 04 §6.2 (0.25 / 0.55 / 1.10, anchors 0.12 / 0.40 / 1.00 / 1.60, hysteresis 0.02). Architecture shows the workspace, crates and top-level directories only; Package shows directories, files and modules; Module is today's type/member view; Code shows the selected declaration's source lines. The level follows zoom and the top-bar control. On first open at workspace scale, fit the workspace and show Architecture; zooming into a crate reaches Package then Module. Labels are visible at every level.
-- Tests: a screenshot at each level of the tessera repo; the band switches by zoom and by the control; no node is drawn at two levels; the fixture default view is unchanged.
-- Done when: opening the tessera repo shows 20 named crate boxes, and zooming in switches to files, then types, with no dust cloud or hairball.
-- Do not: edge aggregation (`TASK-045`), animation, or camera history.
+### TASK-034 — LOD switching: Architecture, Package and Module · TODO
+- Blocked by: `TASK-043`, `TASK-044`, `TASK-046`
+- Scope: `crates/tess-layout/**`, `crates/tess-daemon/**`, `crates/tess-protocol/**`, `packages/protocol/**`, `packages/webview/**`, `packages/design/**`, `fixtures/scene-module.json`, `scripts/scene-capture.mjs`, `docs/design/**`
+- Spec: 04 §3.2, §6.1–§6.2; 09 §5.3–§5.4
+- Do: serve all four levels from `layout/scene` (no `UnsupportedLevel` for valid levels): Architecture = workspace, crates and top-level directories with compact architecture cards (header, file-count/density strip, dependency count; no files, types or members); Package = workspace, crates, directories, files and top-level modules (file cards; no types or members); Module = today's full containment view; Code = Module composition for now (`TASK-047` adds source cards). Give each level its own deterministic layout and per-level block sizing (04 §3.2 "clamped per level") sized for its band: the Architecture workspace fits below zoom 0.25 so first open lands in the Architecture band and crate labels are legible at anchor 0.12; Package cards are legible at 0.40; Module stays as after `TASK-044`. Choose the level from zoom with the 0.25 / 0.55 / 1.10 thresholds and 0.02 hysteresis, and from the top-bar control: four tabs, active = displayed level, clicking a tab (or Ctrl/Cmd+1..4) moves the camera to that band's anchor while preserving the viewport centre. First open omits level and camera; the webview fits, picks the band and requests that band's scene (the fixture fits in Module and keeps its default view). Keep the level across viewport scene reloads. The top-bar block/wire count shows whole-scene totals, not the viewport-pruned subset. Labels are visible at every level (container names at fit/anchor; Package file names at ≥11 px effective; Module member labels keep fitting at ≥0.55).
+- Tests: `levelForZoom` hysteresis unit tests; scene tests per level (Architecture has no file/type/member nodes; Package has no type/member nodes; Module node set unchanged; Code equals Module); Tessera probe: Architecture scene = 1 workspace + 18 crates + directories and fits below zoom 0.25; no node kind appears in two levels except Module/Code; top-bar tabs switch level and anchor in a browser test; `scene-capture` stills at each anchor; fixture default view unchanged.
+- Done when: opening the Tessera repo shows 18 named crate boxes at Architecture with readable labels; zooming or clicking switches to Package (files/modules) and Module (types/members); Code shows the Module composition at the Code anchor; all test classes above pass; no dust cloud or hairball at Architecture.
+- Do not: edge aggregation (`TASK-045`), code line cards (`TASK-047`), cross-fade animation, selection, or camera history.
 
-### TASK-044 — Pack crates and size blocks from their labels · TODO
+### TASK-044 — Pack containers by size and fit labels · TODO
 - Blocked by: `TASK-042`, `TASK-043`
 - Scope: `crates/tess-layout/**`, `fixtures/scene-module.json`, `docs/design/screenshots/**`
-- Spec: 04 §3.2, §4.1; 09 §5.1
-- Do: replace the uniform forest grid (every crate in a cell sized by the largest) with shelf packing by actual root size plus padding. Size leaves so the label fits at the legible font: raise the 240 width cap, use 8-9 px per character, keep the 120x36 minimum. Recompute container bounds after packing.
-- Tests: a two-crate graph with one small and one large root packs the small one next to the large one; a 20-character name renders without an ellipsis at zoom 1; fixture determinism holds; screenshots updated.
-- Done when: the tessera workspace view shows crates as a tight cluster and `walk_children` is not truncated at zoom 1.
-- Do not: LOD switching or edge aggregation.
+- Spec: 04 §3.2, §4.1; 09 §5.1, §5.4
+- Do: replace the uniform `columns × max_w, rows × max_h` container sizing in `LayoutTree` with shelf packing by each child's actual size plus padding at every level (workspace, crate, directory, file, module); containers shrink-wrap their packed children and the workspace packs the 18 crates tightly by size, not one max-sized cell each. Keep deterministic ordering and the existing pinned/update path. Size leaves from their rendered label so it fits inside the block at the Module band's lower edge (zoom 0.55, 9 px minimum mono with the kind glyph): choose the width formula so `glyph + " " + name` fits inside `w·0.55 − 16` at ≤0.62 em per character for names up to 32 characters, keep the 120×36 minimum, drop the 240 px cap (roughly 11.5 px per name character plus a ~44 px base). Regenerate `fixtures/scene-module.json` and the screenshots.
+- Tests: a two-crate graph with one small and one large crate places the small crate within 2×padding of the large one (no max-sized cell); every container's size equals its packed children bounds + padding; a layout test using a conservative mono width (≤0.62 em at 9 px) proves every leaf label in the Tessera repo scene fits without ellipsis at zoom 0.55 and zoom 1; determinism/hash tests updated; fixture scene regenerated and stable; screenshots regenerated.
+- Done when: the Tessera workspace extent is shelf-packed with no uniform grid cells (adjacent crates gap ≤ 2×padding); every leaf label of ≤32 characters fits without an ellipsis at zoom ≥0.55 under the conservative metric; `cargo test --workspace`, `gen-scene-fixture --check` and `screenshot.ts` pass.
+- Do not: LOD switching, edge aggregation, or renderer label logic.
 
 ### TASK-045 — Aggregate and filter edges per level · TODO
 - Blocked by: `TASK-034`
-- Scope: `crates/tess-layout/**`, `packages/webview/**`, `packages/protocol/**`
-- Spec: 04 §7.2; 03 §3.3
-- Do: at Architecture and Package levels roll calls, imports and references up to crate-to-crate or file-to-file aggregates with counts and the weakest confidence; at Module level draw only calls, references, implements, imports and re-exports between visible nodes; fade or hide wires whose on-screen span is tiny. Aggregates are a render layer and are never persisted as base edges.
-- Tests: the tessera workspace at Architecture shows one ribbon per crate dependency with a count; the adapter view at Module drops wires that leave the viewport; no aggregate appears in the graph golden.
-- Done when: the workspace view has one wire per crate pair, not 231 member wires.
-- Do not: base-graph changes.
+- Scope: `crates/tess-layout/**`, `crates/tess-protocol/**`, `packages/protocol/**`, `packages/webview/**`, `docs/design/**`
+- Spec: 04 §7.2, §7.4, §6.4; 03 §3.3, §9.4; 09 §5.3, §5.5
+- Do: at Architecture and Package roll calls, references, imports and re-exports up to container-to-container aggregates (Architecture: crate↔crate; Package: file/module↔file/module), grouped by `(fromContainer, toContainer, kind)` into the existing `GraphScene.aggregates` field with count and weakest confidence; roll hidden endpoints up to their nearest visible container. Never persist aggregates as base graph edges. At Module/Code draw only calls, references, implements, imports and re-exports between visible nodes and drop/fade wires whose screen-space span is tiny (04 §6.4). Renderer draws aggregates as ribbons between container boundaries with width `clamp(1 + log2(1 + count) * 1.5, 1, 14)`, opacity `clamp(0.15 + count / 200, 0.15, 0.6)`, arrowheads, and count labels at Architecture. Viewport-pruned scenes keep aggregates consistent with the loaded containers (aggregate over the full graph for the loaded containers, or include both endpoints' containers).
+- Tests: Tessera Architecture scene has one aggregate per (crate pair, kind) with count equal to the underlying base-edge count and no member wires; Package groups by file/module containers with no type/member wires; Module scene has empty aggregates and drops edges with an endpoint outside the loaded window; base graph golden unchanged; `scene-capture` Architecture frame shows ribbons with counts.
+- Done when: Architecture of the Tessera repo has one aggregate per crate pair and kind with correct counts instead of member wires; Package has file/module-level aggregates; Module keeps only visible-node wires; tests above pass.
+- Do not: base-graph changes, hover expansion, or edge bundling (04 §7.3).
+
+### TASK-046 — Capture the real repo scene in the webview harness · TODO
+- Blocked by: `TASK-044`
+- Scope: `scripts/**`, `packages/webview/src/main.tsx`, `packages/webview/src/**` (harness-only), `package.json`, `docs/design/**`, `docs/notes/loop/task-046.md`
+- Spec: 04 §6.2, §12; 07 §13
+- Do: add a local script `scripts/scene-capture.mjs` (wired as `pnpm scene:capture`) that asks the built engine for a folder's full scene (`initialize`, `index/start`, wait for `index/ready`, `layout/scene` without camera, same flow as `gen-scene-fixture.mjs`), feeds that scene to the built standalone webview harness in Playwright Chromium, and records a 1280×800 PNG at the fit view, a close-up PNG at Module zoom on `tess-layout`, and a short zoom/pan video (`docs/design/ui/repo-zoom.webm`, or `.mp4` when ffmpeg exists). Accept `--folder <path>` (default: repo root) and `--zooms a,b,c` (default `fit` plus a Module zoom) with output names keyed by zoom, for `TASK-034` to reuse. The harness may load a scene from a query parameter or route for this, but the no-query load must keep the committed fixture and hosted mode must be untouched. Exit non-zero if indexing yields no nodes, a screenshot is blank, or the video is missing/under 2 s. No new dependencies.
+- Tests: on `fixtures/rust-small` it captures the fixture scene (38 visible nodes); on the Tessera repo it captures the 787-node scene and a video; `node scripts/screenshot.ts` and `gen-scene-fixture.mjs --check` are unchanged; default harness load still shows the fixture.
+- Done when: `node scripts/scene-capture.mjs` and `node scripts/scene-capture.mjs fixtures/rust-small` each write real-scene stills and a video from the engine, with the fixture/hosted paths untouched.
+- Do not: change product webview behaviour, the extension host, or ExTester `ui:capture`; do not add dependencies.
+
+### TASK-047 — Code LOD source cards · TODO
+- Blocked by: `TASK-034`
+- Scope: `crates/tess-daemon/**`, `crates/tess-core/**`, `crates/tess-layout/**`, `packages/webview/**`, `packages/protocol/**` (only if needed), `docs/design/**`
+- Spec: 04 §6.1–§6.3; 09 §5.3 (Code)
+- Do: at Code level the engine fills `SceneNode.codeLines` for declaration nodes with the first ≤6 lines (max 12) of their source from the text already read during indexing (no disk re-read, no build); the Code layout gives code cards title + line-number gutter + monospace lines without sibling overlap; renderer draws the code surface, hides lines below 10 px line height, and shows the full label where it fits; Module/Package/Architecture scenes keep `codeLines: null`. No selection (TASK-009).
+- Tests: Code scene of the Tessera repo has `codeLines` on visible declarations and none on workspace/crate/directory/file/module nodes; Module scene has none; Code layout has no sibling overlap; `scene-capture` frame at zoom 1.6 shows code lines; fixture/invariants otherwise unchanged.
+- Done when: the Tessera scene at Code level renders readable source lines at zoom 1.6 with no overlap, and no `codeLines` appear at any other level.
+- Do not: selection/hover (`TASK-009`), diff bars, AI overlays, or syntax highlighting beyond theme foreground.
 
 ### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`
