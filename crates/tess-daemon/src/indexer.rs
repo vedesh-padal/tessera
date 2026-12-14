@@ -13,7 +13,8 @@ use std::time::Instant;
 
 use tess_graph::Graph;
 use tess_lang_rust::{
-    PackageContext, ParsedFile, RustAdapter, SourceFile, attach_crate, attach_workspace,
+    PackageContext, ParsedFile, ParsedFileSource, RustAdapter, SourceFile, WorkspaceCrate,
+    attach_crate, attach_workspace, cross_crate_import_edges, rust_crate_name,
 };
 use tess_layout::{LayoutOptions, Positions};
 use tess_protocol::{GraphStats, IndexProgress, IndexStage, SceneLevel};
@@ -24,6 +25,14 @@ pub struct IndexResult {
     pub graph: Graph,
     pub layouts: BTreeMap<SceneLevel, Positions>,
     pub stats: GraphStats,
+}
+
+struct IndexedCrateSources {
+    manifest: String,
+    package_name: String,
+    crate_root: String,
+    root: String,
+    files: Vec<ParsedFileSource>,
 }
 
 /// Runs the full workspace index, emitting ordered progress notifications.
@@ -83,6 +92,7 @@ pub fn index_workspace(
         nodes: Vec::new(),
         edges: Vec::new(),
     };
+    let mut crate_sources: Vec<IndexedCrateSources> = Vec::new();
     let mut parse_errors = 0u32;
     let total_crates = crates.len() as u64;
 
@@ -101,6 +111,12 @@ pub fn index_workspace(
             manifest: &krate.manifest,
             name: &krate.name,
         };
+        let manifest_source = files_by_path
+            .get(krate.manifest.as_str())
+            .and_then(|file| fs::read_to_string(&file.absolute).ok())
+            .unwrap_or_default();
+        let crate_root = rust_crate_name(&manifest_source, &krate.name);
+        let mut source_map: BTreeMap<String, ParsedFileSource> = BTreeMap::new();
         let mut parsed_package = ParsedFile {
             nodes: Vec::new(),
             edges: Vec::new(),
@@ -130,10 +146,14 @@ pub fn index_workspace(
                     .get(module)
                     .and_then(|file| fs::read_to_string(&file.absolute).ok())
             };
-            match adapter.parse_crate(&source_file, &package, load) {
+            match adapter.parse_crate_with_sources(&source_file, &package, load) {
                 Ok(parsed) => {
-                    parsed_package.nodes.extend(parsed.nodes);
-                    parsed_package.edges.extend(parsed.edges);
+                    parsed_package.nodes.extend(parsed.parsed.nodes);
+                    parsed_package.edges.extend(parsed.parsed.edges);
+                    for source in parsed.sources {
+                        let path = source.path.clone();
+                        source_map.entry(path).or_insert(source);
+                    }
                 }
                 Err(error) => {
                     parse_errors += 1;
@@ -146,6 +166,13 @@ pub fn index_workspace(
         attach_crate(&mut parsed_package, &package, &krate.directory);
         parsed_all.nodes.extend(parsed_package.nodes);
         parsed_all.edges.extend(parsed_package.edges);
+        crate_sources.push(IndexedCrateSources {
+            manifest: krate.manifest.clone(),
+            package_name: krate.name.clone(),
+            crate_root,
+            root: krate.roots.first().cloned().unwrap_or_default(),
+            files: source_map.into_values().collect(),
+        });
         let message = if errors.is_empty() {
             format!("parsed {}", krate.manifest)
         } else {
@@ -160,6 +187,21 @@ pub fn index_workspace(
     }
 
     attach_workspace(&mut parsed_all, &manifests.workspace_name);
+    // 03 §5.1 / §6.5: after every crate is parsed, resolve cross-crate `use`
+    // statements into the merged graph before layout and scene caches.
+    let workspace_crates: Vec<WorkspaceCrate<'_>> = crate_sources
+        .iter()
+        .map(|krate| WorkspaceCrate {
+            manifest: &krate.manifest,
+            package_name: &krate.package_name,
+            crate_root: &krate.crate_root,
+            root: &krate.root,
+            files: &krate.files,
+        })
+        .collect();
+    let cross_edges =
+        cross_crate_import_edges(&workspace_crates, &parsed_all.nodes, &parsed_all.edges);
+    parsed_all.edges.extend(cross_edges);
     let mut nodes = parsed_all.nodes;
     let mut edges = parsed_all.edges;
 

@@ -58,6 +58,23 @@ pub struct ParsedFile {
     pub edges: Vec<CodeEdge>,
 }
 
+/// The source text and module scope of one file parsed by a crate load.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ParsedFileSource {
+    /// Workspace-relative POSIX path.
+    pub path: String,
+    pub source: String,
+    /// Adapter module scope, e.g. `my_crate::inner`.
+    pub scope: String,
+}
+
+/// A parsed crate root tree plus every source file the loader reached.
+#[derive(Debug)]
+pub struct ParsedCrate {
+    pub parsed: ParsedFile,
+    pub sources: Vec<ParsedFileSource>,
+}
+
 pub struct RustAdapter {
     parser: Parser,
 }
@@ -103,9 +120,25 @@ impl RustAdapter {
     where
         F: Fn(&str) -> Option<String>,
     {
+        self.parse_crate_with_sources(root, package, load)
+            .map(|parsed| parsed.parsed)
+    }
+
+    /// Parses a crate root and every `mod x;` file, returning the source text
+    /// and module scope of each reached file for the workspace-wide import pass.
+    pub fn parse_crate_with_sources<F>(
+        &mut self,
+        root: &SourceFile<'_>,
+        package: &PackageContext<'_>,
+        load: F,
+    ) -> Result<ParsedCrate, ParseError>
+    where
+        F: Fn(&str) -> Option<String>,
+    {
         let mut nodes = Vec::new();
         let mut edges = Vec::new();
         let mut sources: HashMap<String, String> = HashMap::new();
+        let mut file_scopes: HashMap<String, String> = HashMap::new();
         let mut file_parents: HashMap<String, String> = HashMap::new();
         let mut seen = HashSet::new();
         let mut queue = vec![(root.path.to_owned(), root.source.to_owned(), package.root())];
@@ -121,7 +154,8 @@ impl RustAdapter {
             let parsed = self.parse_source(&file, package, &scope)?;
             nodes.extend(parsed.parsed.nodes);
             edges.extend(parsed.parsed.edges);
-            sources.insert(path, source);
+            sources.insert(path.clone(), source);
+            file_scopes.insert(path, scope);
             for module in parsed.modules {
                 for candidate in module.candidates {
                     if let Some(child) = load(&candidate) {
@@ -140,7 +174,20 @@ impl RustAdapter {
             &package.root(),
         ));
 
-        Ok(ParsedFile { nodes, edges })
+        let mut parsed_files: Vec<ParsedFileSource> = sources
+            .into_iter()
+            .map(|(path, source)| ParsedFileSource {
+                scope: file_scopes.remove(&path).unwrap_or_default(),
+                path,
+                source,
+            })
+            .collect();
+        parsed_files.sort_by(|left, right| left.path.cmp(&right.path));
+
+        Ok(ParsedCrate {
+            parsed: ParsedFile { nodes, edges },
+            sources: parsed_files,
+        })
     }
 
     fn parse_source(

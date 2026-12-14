@@ -1,0 +1,10 @@
+# from	kind	to	confidence	evidenceStart	evidenceEnd	count
+crates/app/src/lib.rs	imports	crates/core/src/lib.rs	resolved	374	393	1
+crates/app/src/lib.rs	imports	fixture_core::Mode	resolved	119	153	1
+crates/app/src/lib.rs	imports	fixture_core::Widget	resolved	54	78	2
+crates/app/src/lib.rs	imports	fixture_core::model	resolved	234	274	1
+crates/app/src/lib.rs	imports	fixture_core::model::Shape	resolved	154	185	2
+crates/app/src/lib.rs	imports	fixture_core::model::inner::Leaf	resolved	186	233	1
+crates/app/src/lib.rs	imports	fixture_core::nested	resolved	275	302	1
+crates/app/src/lib.rs	re_exports	fixture_core::Draw	resolved	303	329	1
+crates/app/src/lib.rs	re_exports	fixture_core::LIMIT	resolved	330	373	1

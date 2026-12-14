@@ -269,7 +269,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the Tessera scene at Code level renders readable source lines at zoom 1.6 with no overlap, and no `codeLines` appear at any other level.
 - Do not: selection/hover (`TASK-009`), diff bars, AI overlays, or syntax highlighting beyond theme foreground.
 
-### TASK-048 — Rust cross-crate import edges · TODO
+### TASK-048 — Rust cross-crate import edges · DONE
 - Blocked by: `TASK-031`
 - Scope: `crates/tess-lang-rust/**`, `crates/tess-daemon/**`, `crates/tess-core/**` (only if needed), `fixtures/**`, `docs/notes/loop/task-048.md`
 - Spec: 03 §3.3, §5.1–§5.2, §6; 02 §1

@@ -200,10 +200,20 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
     let mut workspace_count = 0;
     let mut crate_count = 0;
     let mut directory_count = 0;
+    let mut crate_fan_in = 0usize;
+    let mut crate_fan_out = 0usize;
     for node in architecture_nodes {
         match node["kind"].as_str() {
             Some("workspace") => workspace_count += 1,
-            Some("crate") => crate_count += 1,
+            Some("crate") => {
+                crate_count += 1;
+                if node["metrics"]["fanIn"].as_u64().unwrap_or(0) > 0 {
+                    crate_fan_in += 1;
+                }
+                if node["metrics"]["fanOut"].as_u64().unwrap_or(0) > 0 {
+                    crate_fan_out += 1;
+                }
+            }
             Some("directory") => directory_count += 1,
             other => return Err(format!("architecture leaked node kind {other:?}: {node}")),
         }
@@ -217,6 +227,11 @@ fn drive(stdin: &mut impl Write, stdout: impl Read, repo: &Path) -> Result<(), S
     if workspace_count != 1 || crate_count != 18 || directory_count != 18 {
         return Err(format!(
             "architecture composition: {workspace_count} workspace, {crate_count} crates, {directory_count} directories"
+        ));
+    }
+    if crate_fan_in == 0 || crate_fan_out == 0 {
+        return Err(format!(
+            "architecture dependency counts are empty: {crate_fan_in} crates with fan-in, {crate_fan_out} with fan-out ({architecture})"
         ));
     }
     if architecture_result["edges"].as_array().map(Vec::len) != Some(0) {
