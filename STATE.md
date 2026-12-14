@@ -10,7 +10,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## Done
 
-- [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI pending.
+- [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI green at `fc9df51` (run 49312623682).
 - [x] `TASK-039` editor tab: `Tessera: Open Map` opens/reveals one `WebviewPanel` in the active column through the shared `MapWebview` session; `tessera.map` leaves the sidebar; Scopes/Overlays/Index have one-item stub providers; the narrow header hides stats/hint below 700 px with a 480×800 dark capture; Rust workspace is 0.1.0. CI green at `df3e48c` (run 49309663401).
 - [x] `TASK-030` embed: `tessera.map` view + `Tessera: Open Map`, hosted webview mode, CSP matching 04 §11.2 with a per-load nonce, `EngineClient.scene()`, dev/packaged bundle discovery, activity-bar icon. CI green at `69d25d5` (run 49302664134).
 - [x] `TASK-029` canvas: Vite + React + PixiJS webview, Module-LOD scene with content-sized blocks, bottom-up container bounds, four-pass quench with no sibling overlap, pan/zoom, three committed screenshots, a bench and a generated scene fixture. CI green at `2bf6b63` (run 49148498642).
@@ -42,7 +42,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## In progress
 
-- [ ] `TASK-036` CI green on push (local host test passed on DISPLAY=:0; the host downloads VS Code 1.96.0 into `.vscode-test/`).
+- (none)
 
 ## Blocked
 

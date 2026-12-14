@@ -241,7 +241,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: every row is applied, or rejected with a reason still in the ledger.
 - Do not: renumber sections or bundle unrelated rewrites.
 
-### TASK-036 — Extension host smoke test · TODO
+### TASK-036 — Extension host smoke test · DONE
 - Blocked by: `TASK-030`
 - Scope: `packages/extension/**`, `package.json`, `pnpm-lock.yaml`, `.gitignore`, `.github/workflows/ci.yml`
 - Spec: 06 §22.3
@@ -250,6 +250,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: the suite itself; a deliberately unregistered command must fail it. Run under `xvfb-run -a` in CI after the Rust and pnpm builds.
 - Done when: `xvfb-run -a pnpm -C packages/extension test:host` passes locally and in CI.
 - Do not: UI screenshots or video (`TASK-038`); no test-only hooks in production code.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49312623682>
 
 ### TASK-037 — Multi-root workspaces · TODO
 - Blocked by: `TASK-031`
