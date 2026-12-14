@@ -243,13 +243,13 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-036 — Extension host smoke test · TODO
 - Blocked by: `TASK-030`
-- Scope: `packages/extension/**`, `package.json`, `.github/workflows/ci.yml`
+- Scope: `packages/extension/**`, `package.json`, `pnpm-lock.yaml`, `.gitignore`, `.github/workflows/ci.yml`
 - Spec: 06 §22.3
-- Deps: `@vscode/test-electron` (root). Nothing else.
-- Do: launch a real VS Code against `fixtures/rust-small`, activate the extension, assert `tessera.openMap` is registered, open the view, and assert the HTML carries the CSP and the scene request is reached. Run under `xvfb-run` in CI.
-- Tests: the suite itself; a deliberately unregistered command must fail it.
-- Done when: CI runs the suite and a missing activation fails the job.
-- Do not: UI screenshots or video (`TASK-038`).
+- Deps: `@vscode/test-electron`, `mocha`, `@types/mocha`, `glob` (extension devDependencies). Nothing else.
+- Do: launch a real VS Code on `fixtures/rust-small`, activate the extension, assert `tessera.openMap` is registered, execute it, and assert a `Tessera Map` tab exists. The HTML/CSP assertion stays a plain unit test; the host test does not reach into the webview DOM.
+- Tests: the suite itself; a deliberately unregistered command must fail it. Run under `xvfb-run -a` in CI after the Rust and pnpm builds.
+- Done when: `xvfb-run -a pnpm -C packages/extension test:host` passes locally and in CI.
+- Do not: UI screenshots or video (`TASK-038`); no test-only hooks in production code.
 
 ### TASK-037 — Multi-root workspaces · TODO
 - Blocked by: `TASK-031`
