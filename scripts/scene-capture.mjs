@@ -962,8 +962,9 @@ async function main() {
   );
   const focusPoint = focusFor(scene, options.focus);
   console.log(`focus: ${focusPoint.label} at (${focusPoint.x.toFixed(1)}, ${focusPoint.y.toFixed(1)})`);
+  const aggregateCount = (entry) => entry.scene.aggregates?.length ?? 0;
   console.log(
-    `LOD scenes: architecture ${lod.architecture.scene.nodes.length} blocks, package ${lod.package.scene.nodes.length}, module ${lod.module.scene.nodes.length}, code ${lod.code.scene.nodes.length}`,
+    `LOD scenes: architecture ${lod.architecture.scene.nodes.length} blocks / ${lod.architecture.scene.edges.length} wires / ${aggregateCount(lod.architecture)} aggregates, package ${lod.package.scene.nodes.length} blocks / ${lod.package.scene.edges.length} wires / ${aggregateCount(lod.package)} aggregates, module ${lod.module.scene.nodes.length} blocks / ${lod.module.scene.edges.length} wires, code ${lod.code.scene.nodes.length} blocks / ${lod.code.scene.edges.length} wires`,
   );
 
   mkdirSync(screenshotsDir, { recursive: true });
@@ -1018,6 +1019,9 @@ async function main() {
     ];
     for (const [level, filename] of lodStills) {
       const entry = lod[level];
+      if ((level === "architecture" || level === "package") && entry.scene.edges.length !== 0) {
+        throw new Error(`${level} scene should expose aggregates instead of member wires`);
+      }
       await captureStill(browser, base, {
         file: join(screenshotsDir, filename),
         label: filename,

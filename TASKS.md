@@ -242,7 +242,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the Tessera workspace extent is shelf-packed with no uniform grid cells (adjacent crates gap ≤ 2×padding); every leaf label of ≤32 characters fits without an ellipsis at zoom ≥0.55 under the conservative metric; `cargo test --workspace`, `gen-scene-fixture --check` and `screenshot.ts` pass.
 - Do not: LOD switching, edge aggregation, or renderer label logic.
 
-### TASK-045 — Aggregate and filter edges per level · TODO
+### TASK-045 — Aggregate and filter edges per level · DONE
 - Blocked by: `TASK-034`, `TASK-048`
 - Scope: `crates/tess-layout/**`, `crates/tess-protocol/**`, `packages/protocol/**`, `packages/webview/**`, `scripts/scene-capture.mjs`, `docs/design/**`
 - Spec: 04 §7.2, §7.4, §6.4; 03 §3.3, §9.4; 09 §5.3, §5.5

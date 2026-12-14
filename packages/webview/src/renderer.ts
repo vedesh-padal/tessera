@@ -1,7 +1,9 @@
 import { nodeKindStyle } from "@tessera/design";
 import type {
+  AggregateEdge,
   CameraState,
   Confidence,
+  EdgeKind,
   GraphScene,
   SceneEdge,
   SceneLevel,
@@ -11,6 +13,17 @@ import type {
 import "pixi.js/unsafe-eval";
 import { Application, Container, Graphics, Text, Texture, TilingSprite } from "pixi.js";
 
+import {
+  aggregateOpacity,
+  aggregateWidth,
+  architectureMeta,
+  cullBaseWire,
+  linkedContainerMap,
+  PARALLEL_SPACING_PX,
+  parallelOffset,
+  ribbonPoints,
+  type ScreenView,
+} from "./aggregates.js";
 import {
   cameraFromState,
   clampZoom,
@@ -254,6 +267,64 @@ function drawArrow(
   graphics.fill({ color, alpha });
 }
 
+function drawRibbon(
+  graphics: Graphics,
+  points: number[][],
+  color: number,
+  alpha: number,
+  width: number,
+): void {
+  const curve = curveOf(points);
+  const segments = 32;
+  const sampled: number[][] = [];
+  for (let index = 0; index <= segments; index += 1) {
+    const point = curve.point(index / segments);
+    sampled.push([point.x, point.y]);
+  }
+  graphics.moveTo(sampled[0][0], sampled[0][1]);
+  for (const [x, y] of sampled.slice(1)) {
+    graphics.lineTo(x, y);
+  }
+  graphics.stroke({ color, alpha, width, cap: "round", join: "round" });
+}
+
+/** Arrowhead with its tip on the target container boundary (curve t = 1). */
+function drawRibbonArrow(
+  graphics: Graphics,
+  points: number[][],
+  color: number,
+  alpha: number,
+  size: number,
+): void {
+  const curve = curveOf(points);
+  const tip = curve.point(1);
+  const tangent = curve.tangent(1);
+  let length = Math.hypot(tangent.x, tangent.y);
+  let ux = 1;
+  let uy = 0;
+  if (length > 1e-6) {
+    ux = tangent.x / length;
+    uy = tangent.y / length;
+  } else {
+    const start = curve.point(0);
+    const dx = tip.x - start.x;
+    const dy = tip.y - start.y;
+    length = Math.hypot(dx, dy);
+    if (length > 1e-6) {
+      ux = dx / length;
+      uy = dy / length;
+    }
+  }
+  const backX = tip.x - ux * size;
+  const backY = tip.y - uy * size;
+  const half = size * 0.45;
+  graphics.moveTo(tip.x, tip.y);
+  graphics.lineTo(backX - uy * half, backY + ux * half);
+  graphics.lineTo(backX + uy * half, backY + ux * half);
+  graphics.closePath();
+  graphics.fill({ color, alpha });
+}
+
 /** Mounts the LOD canvas: blocks/cards, containers, wires, labels, pan and zoom. */
 export async function mountCanvas(
   host: HTMLElement,
@@ -278,6 +349,7 @@ export async function mountCanvas(
   const foreground = colorOf(cssVar("--vscode-foreground", "#cccccc"), 0xcccccc);
   const muted = colorOf(cssVar("--vscode-descriptionForeground", "#9d9d9d"), 0x9d9d9d);
   const ok = colorOf(cssVar("--vscode-testing-iconPassed", "#3fb950"), 0x3fb950);
+  const pillBackground = colorOf(cssVar("--tessera-bg-elevated", "#252526"), 0x252526);
   const mono = cssVar("--tessera-font-mono", "monospace");
 
   const grid = new TilingSprite({
@@ -291,6 +363,8 @@ export async function mountCanvas(
 
   const world = new Container();
   app.stage.addChild(world);
+  const aggregateLabelBg = new Graphics();
+  app.stage.addChild(aggregateLabelBg);
 
   const containerGraphics = new Graphics();
   const edgeGraphics = new Graphics();
@@ -299,6 +373,8 @@ export async function mountCanvas(
 
   const labelLayer = new Container();
   app.stage.addChild(labelLayer);
+  const aggregateLabelLayer = new Container();
+  app.stage.addChild(aggregateLabelLayer);
 
   const byId = new Map(scene.nodes.map((node) => [node.id, node]));
   const parents = new Set(
@@ -311,12 +387,40 @@ export async function mountCanvas(
     }
   }
   const ordered = [...scene.nodes].sort((left, right) => left.depth - right.depth);
+  const aggregates = scene.aggregates ?? [];
+  const linkedContainers = linkedContainerMap(aggregates);
+  const aggregateKinds = new Map<string, EdgeKind[]>();
+  for (const aggregate of aggregates) {
+    const key = `${aggregate.from}\u0000${aggregate.to}`;
+    const kinds = aggregateKinds.get(key);
+    if (!kinds) {
+      aggregateKinds.set(key, [aggregate.kind]);
+    } else if (!kinds.includes(aggregate.kind)) {
+      kinds.push(aggregate.kind);
+    }
+  }
+
+  const geometryForAggregate = (
+    aggregate: AggregateEdge,
+    zoom: number,
+  ): { points: number[][]; source: SceneNode } | null => {
+    const source = byId.get(aggregate.from);
+    const target = byId.get(aggregate.to);
+    if (!source || !target) {
+      return null;
+    }
+    const kinds =
+      aggregateKinds.get(`${aggregate.from}\u0000${aggregate.to}`) ?? [aggregate.kind];
+    const offsetPx = parallelOffset(aggregate.kind, kinds, PARALLEL_SPACING_PX);
+    return { points: ribbonPoints(source, target, offsetPx / zoom), source };
+  };
 
   interface LabelEntry {
     node: SceneNode;
     text: Text;
     count: Text | null;
     meta: Text | null;
+    metaFull: string | null;
     full: string;
     font: number;
   }
@@ -353,7 +457,9 @@ export async function mountCanvas(
       labelLayer.addChild(count);
     }
     let meta: Text | null = null;
+    let metaFull: string | null = null;
     if (scene.level === "architecture" && node.fileCount !== undefined && node.fileCount !== null) {
+      metaFull = architectureMeta(node, linkedContainers);
       meta = new Text({
         text: "",
         resolution: Math.min(window.devicePixelRatio || 1, 2),
@@ -372,9 +478,34 @@ export async function mountCanvas(
       text,
       count,
       meta,
+      metaFull,
       full: `${style.glyph} ${node.name}`,
       font: 0,
     });
+  }
+
+  interface AggregateLabelEntry {
+    aggregate: AggregateEdge;
+    text: Text;
+  }
+  const aggregateLabels: AggregateLabelEntry[] = [];
+  if (scene.level === "architecture") {
+    for (const aggregate of aggregates) {
+      const text = new Text({
+        text: String(aggregate.count),
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        anchor: { x: 0.5, y: 0.5 },
+        style: {
+          fontFamily: mono,
+          fontSize: 10,
+          fontWeight: "600",
+          fill: foreground,
+          lineHeight: 12,
+        },
+      });
+      aggregateLabelLayer.addChild(text);
+      aggregateLabels.push({ aggregate, text });
+    }
   }
 
   const drawNode = (
@@ -436,11 +567,9 @@ export async function mountCanvas(
     }
   };
 
-  const drawScene = (zoom: number): void => {
+  const drawNodes = (zoom: number): void => {
     containerGraphics.clear();
-    edgeGraphics.clear();
     leafGraphics.clear();
-
     for (const node of ordered) {
       drawNode(
         parents.has(node.id) ? containerGraphics : leafGraphics,
@@ -449,15 +578,60 @@ export async function mountCanvas(
         scene.level,
       );
     }
+  };
 
+  const initial = options.initialCamera;
+  let camera: Camera = initial
+    ? cameraFromState(initial, { width: app.screen.width, height: app.screen.height })
+    : fitCamera(scene.extent, { width: app.screen.width, height: app.screen.height }, 40);
+  let drawnZoom = -1;
+  let drawnEdgesKey = "";
+  let lastCameraKey = "";
+
+  const drawEdges = (zoom: number): void => {
+    edgeGraphics.clear();
+    if (aggregates.length > 0) {
+      for (const aggregate of aggregates) {
+        const geometry = geometryForAggregate(aggregate, zoom);
+        if (!geometry) {
+          continue;
+        }
+        const widthPx = aggregateWidth(aggregate.count);
+        const alpha = theme === "hc" ? 1 : aggregateOpacity(aggregate.count);
+        const color = theme === "hc" ? 0xffffff : hueColor(geometry.source.kind, theme);
+        const width = (theme === "hc" ? Math.max(2, widthPx) : widthPx) / zoom;
+        drawRibbon(edgeGraphics, geometry.points, color, alpha, width);
+        drawRibbonArrow(
+          edgeGraphics,
+          geometry.points,
+          color,
+          theme === "hc" ? 1 : Math.min(1, alpha + 0.2),
+          Math.max(7, widthPx * 1.2) / zoom,
+        );
+      }
+      return;
+    }
+
+    const view: ScreenView = {
+      x: camera.x,
+      y: camera.y,
+      zoom,
+      width: app.screen.width,
+      height: app.screen.height,
+    };
     for (const edge of scene.edges) {
       const source = byId.get(edge.from);
-      if (!source || edge.points.length < 2) {
+      const target = byId.get(edge.to);
+      if (!source || !target || edge.points.length < 2) {
+        continue;
+      }
+      const culling = cullBaseWire(edge.points, source, target, view);
+      if (!culling.visible) {
         continue;
       }
       const style = EDGE_STYLE[edge.confidence];
       const color = theme === "hc" ? 0xffffff : hueColor(source.kind, theme);
-      const alpha = theme === "hc" ? 1 : style.alpha;
+      const alpha = (theme === "hc" ? 1 : style.alpha) * culling.opacity;
       const width = (theme === "hc" ? 2 : style.width) / zoom;
       const dash =
         style.dash && edge.kind !== "contains" && edge.kind !== "declares"
@@ -469,13 +643,6 @@ export async function mountCanvas(
       }
     }
   };
-
-  const initial = options.initialCamera;
-  let camera: Camera = initial
-    ? cameraFromState(initial, { width: app.screen.width, height: app.screen.height })
-    : fitCamera(scene.extent, { width: app.screen.width, height: app.screen.height }, 40);
-  let drawnZoom = camera.zoom;
-  let lastCameraKey = "";
 
   const cameraState = (): CameraState => ({
     x: (app.screen.width / 2 - camera.x) / camera.zoom,
@@ -544,25 +711,119 @@ export async function mountCanvas(
           level === "architecture" ? nameY + text.height / 2 : top + header / 2,
         );
       }
-      if (meta) {
+      if (meta && entry.metaFull !== null) {
         meta.visible = true;
-        const deps = node.metrics.fanIn + node.metrics.fanOut;
-        const fullMeta = `${node.fileCount ?? 0} files · ${deps} deps`;
-        fitText(meta, fullMeta, node.w * zoom - PAD * 2);
+        fitText(meta, entry.metaFull, node.w * zoom - PAD * 2);
         meta.position.set(left + PAD, top + header * 0.38);
+      }
+    }
+  };
+
+  const updateAggregateLabels = (): void => {
+    aggregateLabelBg.clear();
+    if (aggregateLabels.length === 0) {
+      return;
+    }
+    const width = app.screen.width;
+    const height = app.screen.height;
+    if (width <= 0 || height <= 0) {
+      for (const entry of aggregateLabels) {
+        entry.text.visible = false;
+      }
+      return;
+    }
+    const placed: { x: number; y: number; w: number; h: number }[] = [];
+    const candidates: readonly [number, number][] = [
+      [0, 0],
+      [0, -14],
+      [0, 14],
+      [0, -28],
+      [0, 28],
+      [-24, 0],
+      [24, 0],
+      [-24, -14],
+      [24, 14],
+    ];
+    for (const entry of aggregateLabels) {
+      entry.text.visible = false;
+      const geometry = geometryForAggregate(entry.aggregate, camera.zoom);
+      if (!geometry) {
+        continue;
+      }
+      const curve = curveOf(geometry.points);
+      const mid = curve.point(0.5);
+      const sx = mid.x * camera.zoom + camera.x;
+      const sy = mid.y * camera.zoom + camera.y;
+      if (
+        !Number.isFinite(sx) ||
+        !Number.isFinite(sy) ||
+        sx < 0 ||
+        sx > width ||
+        sy < 0 ||
+        sy > height
+      ) {
+        continue;
+      }
+      entry.text.text = String(entry.aggregate.count);
+      const labelWidth = entry.text.width + 8;
+      const labelHeight = entry.text.height + 4;
+      for (const [dx, dy] of candidates) {
+        const x = sx + dx;
+        const y = sy + dy;
+        const candidate = {
+          x: x - labelWidth / 2,
+          y: y - labelHeight / 2,
+          w: labelWidth,
+          h: labelHeight,
+        };
+        if (
+          candidate.x < 2 ||
+          candidate.y < 2 ||
+          candidate.x + candidate.w > width - 2 ||
+          candidate.y + candidate.h > height - 2
+        ) {
+          continue;
+        }
+        if (
+          placed.some(
+            (rect) =>
+              !(
+                candidate.x + candidate.w + 2 <= rect.x ||
+                rect.x + rect.w + 2 <= candidate.x ||
+                candidate.y + candidate.h + 2 <= rect.y ||
+                rect.y + rect.h + 2 <= candidate.y
+              ),
+          )
+        ) {
+          continue;
+        }
+        placed.push(candidate);
+        entry.text.position.set(x, y);
+        entry.text.visible = true;
+        aggregateLabelBg
+          .roundRect(candidate.x, candidate.y, candidate.w, candidate.h, 4)
+          .fill({ color: pillBackground, alpha: theme === "hc" ? 1 : 0.9 })
+          .stroke({ color: theme === "hc" ? 0xffffff : foreground, width: 1, alpha: 0.35 });
+        break;
       }
     }
   };
 
   const render = (): void => {
     if (Math.abs(camera.zoom - drawnZoom) > 1e-9) {
-      drawScene(camera.zoom);
+      drawNodes(camera.zoom);
       drawnZoom = camera.zoom;
     }
     world.position.set(camera.x, camera.y);
     world.scale.set(camera.zoom);
     grid.tilePosition.set(camera.x, camera.y);
+    const edgesKey = `${camera.x},${camera.y},${camera.zoom},${app.screen.width},${app.screen.height}`;
+    if (edgesKey !== drawnEdgesKey) {
+      drawEdges(camera.zoom);
+      drawnEdgesKey = edgesKey;
+    }
     updateLabels();
+    updateAggregateLabels();
     app.render();
     window.__TESSERA_VIEW__ = { zoom: camera.zoom, level: scene.level };
 
@@ -653,7 +914,6 @@ export async function mountCanvas(
   };
   window.__TESSERA_STATS__ = { nodes: scene.nodes.length, edges: scene.edges.length };
 
-  drawScene(camera.zoom);
   render();
   await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
   render();

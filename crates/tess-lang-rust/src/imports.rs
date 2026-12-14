@@ -498,6 +498,11 @@ fn walk_uses(node: Node<'_>, source: &str, scope: &[String], out: &mut Vec<UseSt
             return;
         }
         "mod_item" => {
+            // `#[cfg(test)]`/`#[test]` modules are not production dependencies;
+            // skip their imports so duplicate test imports don't inflate counts.
+            if is_test_only(node, source) {
+                return;
+            }
             let Some(body) = node.child_by_field_name("body") else {
                 return;
             };
@@ -629,6 +634,24 @@ fn named_children(node: Node<'_>) -> Vec<Node<'_>> {
 
 fn node_text<'a>(node: Node<'_>, source: &'a str) -> &'a str {
     &source[node.byte_range()]
+}
+
+fn is_test_only(node: Node<'_>, source: &str) -> bool {
+    let mut current = node.prev_sibling();
+    while let Some(previous) = current {
+        if previous.kind() != "attribute_item" {
+            break;
+        }
+        let compact: String = node_text(previous, source)
+            .chars()
+            .filter(|character| !character.is_whitespace())
+            .collect();
+        if compact.contains("#[test]") || compact.contains("cfg(test)") {
+            return true;
+        }
+        current = previous.prev_sibling();
+    }
+    false
 }
 
 #[cfg(test)]

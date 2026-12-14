@@ -36,6 +36,14 @@ fn is_scene_edge(kind: EdgeKind) -> bool {
     )
 }
 
+/// Kinds rolled up into container-to-container aggregates (`04 §7.2`).
+fn is_aggregate_kind(kind: EdgeKind) -> bool {
+    matches!(
+        kind,
+        EdgeKind::Calls | EdgeKind::References | EdgeKind::Imports | EdgeKind::ReExports
+    )
+}
+
 /// Builds the scene for one request (`04 §6.1`).
 ///
 /// `positions` must come from `layout_for_level` for the requested level; the
@@ -50,6 +58,8 @@ pub fn build_scene(
 ) -> Result<GraphScene, SceneError> {
     let level = request.level.unwrap_or(SceneLevel::Module);
     let parents = parents(graph);
+    let by_id: BTreeMap<&NodeId, &CodeNode> =
+        graph.nodes().iter().map(|node| (&node.id, node)).collect();
     let has_children: BTreeSet<NodeId> = parents.values().cloned().collect();
     let depths = depths(graph, &parents);
     let viewport = request
@@ -146,29 +156,36 @@ pub fn build_scene(
         });
     }
 
+    let aggregates_visible = matches!(level, SceneLevel::Architecture | SceneLevel::Package);
     let mut edges = Vec::new();
-    for edge in graph.edges() {
-        if !is_scene_edge(edge.kind) {
-            continue;
+    let aggregates = if aggregates_visible {
+        aggregated_edges(graph, &included, level, &parents, &by_id)
+    } else {
+        for edge in graph.edges() {
+            if !is_scene_edge(edge.kind) {
+                continue;
+            }
+            if !included.contains(&edge.from) || !included.contains(&edge.to) {
+                continue;
+            }
+            let (Some(from), Some(to)) = (positions.get(&edge.from), positions.get(&edge.to))
+            else {
+                continue;
+            };
+            let points = route(*from, *to);
+            edges.push(SceneEdge {
+                id: edge.id.as_str().to_owned(),
+                from: edge.from.as_str().to_owned(),
+                to: edge.to.as_str().to_owned(),
+                kind: edge.kind,
+                confidence: edge.confidence,
+                points,
+                width: width(edge.kind),
+                count: edge.count as u32,
+            });
         }
-        if !included.contains(&edge.from) || !included.contains(&edge.to) {
-            continue;
-        }
-        let (Some(from), Some(to)) = (positions.get(&edge.from), positions.get(&edge.to)) else {
-            continue;
-        };
-        let points = route(*from, *to);
-        edges.push(SceneEdge {
-            id: edge.id.as_str().to_owned(),
-            from: edge.from.as_str().to_owned(),
-            to: edge.to.as_str().to_owned(),
-            kind: edge.kind,
-            confidence: edge.confidence,
-            points,
-            width: width(edge.kind),
-            count: edge.count as u32,
-        });
-    }
+        Vec::new()
+    };
 
     let extent = extent.map_or(
         Rect {
@@ -204,10 +221,105 @@ pub fn build_scene(
         camera,
         nodes,
         edges,
-        aggregates: Vec::<AggregateEdge>::new(),
+        aggregates,
         boundaries: Vec::<BoundaryStub>::new(),
         extent,
     })
+}
+
+/// Rolls base reference edges up to visible containers for Architecture or
+/// Package (`04 §7.2`). Only aggregates whose two endpoint containers are in
+/// the loaded scene are emitted.
+fn aggregated_edges(
+    graph: &Graph,
+    included: &BTreeSet<NodeId>,
+    level: SceneLevel,
+    parents: &BTreeMap<NodeId, NodeId>,
+    by_id: &BTreeMap<&NodeId, &CodeNode>,
+) -> Vec<AggregateEdge> {
+    let mut merged: BTreeMap<(NodeId, NodeId, EdgeKind), (u32, tess_core::Confidence)> =
+        BTreeMap::new();
+    for edge in graph.edges() {
+        if !is_aggregate_kind(edge.kind) {
+            continue;
+        }
+        let from = if level == SceneLevel::Architecture {
+            architecture_container(&edge.from, parents, by_id)
+        } else {
+            package_container(&edge.from, parents, by_id)
+        };
+        let to = if level == SceneLevel::Architecture {
+            architecture_container(&edge.to, parents, by_id)
+        } else {
+            package_container(&edge.to, parents, by_id)
+        };
+        let (Some(from), Some(to)) = (from, to) else {
+            continue;
+        };
+        if from == to || !included.contains(&from) || !included.contains(&to) {
+            continue;
+        }
+        let contribution = u32::try_from(edge.count).unwrap_or(u32::MAX);
+        match merged.get_mut(&(from.clone(), to.clone(), edge.kind)) {
+            Some((count, confidence)) => {
+                *count = count.saturating_add(contribution);
+                *confidence = confidence.weaker(edge.confidence);
+            }
+            None => {
+                merged.insert((from, to, edge.kind), (contribution, edge.confidence));
+            }
+        }
+    }
+    merged
+        .into_iter()
+        .map(|((from, to, kind), (count, confidence))| AggregateEdge {
+            from: from.as_str().to_owned(),
+            to: to.as_str().to_owned(),
+            kind,
+            count,
+            confidence,
+        })
+        .collect()
+}
+
+fn architecture_container(
+    id: &NodeId,
+    parents: &BTreeMap<NodeId, NodeId>,
+    by_id: &BTreeMap<&NodeId, &CodeNode>,
+) -> Option<NodeId> {
+    let mut current = id.clone();
+    loop {
+        let node = by_id.get(&current)?;
+        if node.kind == NodeKind::Crate {
+            return Some(current);
+        }
+        current = parents.get(&current)?.clone();
+    }
+}
+
+/// Nearest module ancestor wins over its file; otherwise the nearest file is
+/// the Package container. The endpoint itself is a candidate if it is a
+/// module or file.
+fn package_container(
+    id: &NodeId,
+    parents: &BTreeMap<NodeId, NodeId>,
+    by_id: &BTreeMap<&NodeId, &CodeNode>,
+) -> Option<NodeId> {
+    let mut current = id.clone();
+    let mut nearest_file: Option<NodeId> = None;
+    loop {
+        let node = by_id.get(&current)?;
+        if node.kind == NodeKind::Module {
+            return Some(current);
+        }
+        if node.kind == NodeKind::File && nearest_file.is_none() {
+            nearest_file = Some(current.clone());
+        }
+        match parents.get(&current) {
+            Some(parent) => current = parent.clone(),
+            None => return nearest_file,
+        }
+    }
 }
 
 type ArchStats = (u32, Vec<NodeKind>, u32, u32);
