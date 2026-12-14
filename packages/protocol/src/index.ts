@@ -91,6 +91,16 @@ export interface GraphScene {
   revision: number;
 }
 
+export interface GraphStats {
+  byKind: Record<string, number>;
+  edges: number;
+  files: number;
+  indexMs: number;
+  nodes: number;
+  parseErrors: number;
+  unresolved: number;
+}
+
 export interface HealthResult {
   memory: number;
   revision?: number | null;
@@ -99,6 +109,32 @@ export interface HealthResult {
 }
 
 export type Heatmap = "none" | "complexity" | "churn" | "fanIn";
+
+export type IndexMode = "auto" | "full" | "changed";
+
+export interface IndexProgress {
+  current: number;
+  jobId: string;
+  message?: string | null;
+  stage: IndexStage;
+  total: number;
+}
+
+export interface IndexReady {
+  cached: boolean;
+  revision: number;
+  stats: GraphStats;
+}
+
+export type IndexStage = "discover" | "parse" | "resolve" | "enrich" | "layout" | "persist";
+
+export interface IndexStartParams {
+  mode: IndexMode;
+}
+
+export interface IndexStartResult {
+  jobId: string;
+}
 
 export interface InitializeParams {
   auth?: string | null;

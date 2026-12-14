@@ -39,6 +39,24 @@ pub struct Notification {
     pub params: Value,
 }
 
+/// A server-initiated notification: no id, method plus params (`06 §11`).
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct OutgoingNotification {
+    pub jsonrpc: &'static str,
+    pub method: String,
+    pub params: Value,
+}
+
+impl OutgoingNotification {
+    pub fn new(method: impl Into<String>, params: Value) -> Self {
+        Self {
+            jsonrpc: "2.0",
+            method: method.into(),
+            params,
+        }
+    }
+}
+
 /// A successful or failed reply. Exactly one of `result` and `error` is set.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 pub struct Response {

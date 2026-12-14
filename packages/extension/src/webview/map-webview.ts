@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import * as path from "node:path";
 
-import type { CameraState } from "@tessera/protocol";
+import type { CameraState, IndexProgress, IndexReady } from "@tessera/protocol";
 import {
   WEBVIEW_PROTOCOL_VERSION,
   parseWebviewMessage,
@@ -9,6 +9,8 @@ import {
 } from "@tessera/protocol/webview";
 import * as vscode from "vscode";
 
+import type { EngineClient } from "../engine/client.js";
+import { parseIndexProgress, parseIndexReady } from "../engine/index.js";
 import type { EngineProcess } from "../engine/stdio.js";
 import { buildWebviewHtml, getNonce } from "./html.js";
 import {
@@ -28,6 +30,16 @@ interface Session {
   requestId: number;
   debouncer: Debouncer<CameraState>;
   messages: vscode.Disposable;
+  awaitingIndex: boolean;
+  indexJobId: string | undefined;
+  indexClient: EngineClient | undefined;
+}
+
+/** Status sinks for the extension's index progress. */
+export interface IndexEvents {
+  progress(progress: IndexProgress): void;
+  ready(ready: IndexReady): void;
+  failed(message: string): void;
 }
 
 /**
@@ -37,12 +49,15 @@ interface Session {
  */
 export class MapWebview implements vscode.Disposable {
   private readonly sessions = new Map<vscode.Webview, Session>();
+  private readonly readyByClient = new WeakMap<EngineClient, IndexReady>();
+  private readonly watchedClients = new WeakSet<EngineClient>();
   private themeVersion = 1;
 
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly ensureEngine: () => Promise<EngineProcess | undefined>,
     private readonly output: vscode.OutputChannel,
+    private readonly indexEvents: IndexEvents,
   ) {}
 
   options(): vscode.WebviewOptions {
@@ -96,6 +111,9 @@ export class MapWebview implements vscode.Disposable {
       requestId: 0,
       debouncer,
       messages,
+      awaitingIndex: false,
+      indexJobId: undefined,
+      indexClient: undefined,
     });
     return new vscode.Disposable(() => {
       debouncer.cancel();
@@ -160,10 +178,90 @@ export class MapWebview implements vscode.Disposable {
     session.hasScene = false;
     session.loadedWindow = undefined;
     session.camera = undefined;
+    session.awaitingIndex = false;
+    session.indexJobId = undefined;
+    session.indexClient = undefined;
     session.debouncer.cancel();
 
     this.postTheme(webview);
-    await this.requestScene(webview, undefined);
+    await this.startIndex(webview, session);
+  }
+
+  private watchEngine(engine: EngineProcess): void {
+    const client = engine.client;
+    if (this.watchedClients.has(client)) {
+      return;
+    }
+    this.watchedClients.add(client);
+    client.onNotification((method, params) => {
+      if (method === "index/progress") {
+        const progress = parseIndexProgress(params);
+        if (!progress) {
+          this.output.appendLine(`ignored index/progress: ${JSON.stringify(params)}`);
+          return;
+        }
+        this.output.appendLine(
+          `index ${progress.stage} ${progress.current}/${progress.total}${progress.message ? `: ${progress.message}` : ""}`,
+        );
+        this.indexEvents.progress(progress);
+        return;
+      }
+      if (method === "index/ready") {
+        const ready = parseIndexReady(params);
+        if (!ready) {
+          this.output.appendLine(`ignored index/ready: ${JSON.stringify(params)}`);
+          return;
+        }
+        this.readyByClient.set(client, ready);
+        this.indexEvents.ready(ready);
+        this.onIndexReady(client);
+      }
+    });
+  }
+
+  // shortcut: one full index per engine and status-bar progress only; no
+  // watchers, incremental re-index or webview progress message yet.
+  private async startIndex(webview: vscode.Webview, session: Session): Promise<void> {
+    const generation = session.generation;
+    const engine = await this.ensureEngine();
+    const current = this.sessions.get(webview);
+    if (!engine || !current || current.generation !== generation) {
+      return;
+    }
+    this.watchEngine(engine);
+    current.indexClient = engine.client;
+    current.awaitingIndex = true;
+    try {
+      const { jobId } = await engine.client.indexStart("auto");
+      const after = this.sessions.get(webview);
+      if (!after || after.generation !== generation) {
+        return;
+      }
+      after.indexJobId = jobId;
+      if (after.awaitingIndex && this.readyByClient.has(engine.client)) {
+        after.awaitingIndex = false;
+        await this.requestScene(webview, undefined);
+      }
+    } catch (error) {
+      const after = this.sessions.get(webview);
+      if (after && after.generation === generation) {
+        after.awaitingIndex = false;
+      }
+      const text = error instanceof Error ? error.message : String(error);
+      this.output.appendLine(`index/start: ${text}`);
+      this.indexEvents.failed(text);
+      void vscode.window.showErrorMessage(`Tessera: ${text}`);
+    }
+  }
+
+  private onIndexReady(client: EngineClient): void {
+    for (const [webview, session] of this.sessions) {
+      if (!session.awaitingIndex || session.indexClient !== client) {
+        continue;
+      }
+      session.awaitingIndex = false;
+      void this.requestScene(webview, undefined);
+    }
   }
 
   private async requestScene(

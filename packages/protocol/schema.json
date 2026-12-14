@@ -362,6 +362,59 @@
       ],
       "type": "object"
     },
+    "GraphStats": {
+      "description": "Graph counts reported in `index/ready` (`03 §9.1`).",
+      "properties": {
+        "byKind": {
+          "additionalProperties": {
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "type": "object"
+        },
+        "edges": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "files": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "indexMs": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "nodes": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "parseErrors": {
+          "format": "uint32",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "unresolved": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "files",
+        "nodes",
+        "edges",
+        "byKind",
+        "unresolved",
+        "parseErrors",
+        "indexMs"
+      ],
+      "type": "object"
+    },
     "HealthResult": {
       "description": "`health` result. `memory` is in bytes, `uptime` in milliseconds, and\n`revision` is `None` before the first index.",
       "properties": {
@@ -402,6 +455,107 @@
         "fanIn"
       ],
       "type": "string"
+    },
+    "IndexMode": {
+      "description": "`index/start` mode. Watchers and incremental re-index are deferred, so\n`auto` and `full` both start the one full workspace index.",
+      "enum": [
+        "auto",
+        "full",
+        "changed"
+      ],
+      "type": "string"
+    },
+    "IndexProgress": {
+      "description": "`index/progress` notification params (`06 §11`).",
+      "properties": {
+        "current": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "jobId": {
+          "type": "string"
+        },
+        "message": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stage": {
+          "$ref": "#/$defs/IndexStage"
+        },
+        "total": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "jobId",
+        "stage",
+        "current",
+        "total"
+      ],
+      "type": "object"
+    },
+    "IndexReady": {
+      "description": "`index/ready` notification params: the index and scene are usable.",
+      "properties": {
+        "cached": {
+          "type": "boolean"
+        },
+        "revision": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        },
+        "stats": {
+          "$ref": "#/$defs/GraphStats"
+        }
+      },
+      "required": [
+        "revision",
+        "stats",
+        "cached"
+      ],
+      "type": "object"
+    },
+    "IndexStage": {
+      "description": "Stage names shared by `index/progress` and `IndexStatus` (`03 §9.4`).",
+      "enum": [
+        "discover",
+        "parse",
+        "resolve",
+        "enrich",
+        "layout",
+        "persist"
+      ],
+      "type": "string"
+    },
+    "IndexStartParams": {
+      "description": "`index/start` params (`06 §10`).",
+      "properties": {
+        "mode": {
+          "$ref": "#/$defs/IndexMode"
+        }
+      },
+      "required": [
+        "mode"
+      ],
+      "type": "object"
+    },
+    "IndexStartResult": {
+      "description": "`index/start` result: the async job id, returned before notifications.",
+      "properties": {
+        "jobId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId"
+      ],
+      "type": "object"
     },
     "InitializeParams": {
       "description": "`initialize` params (`03 §9.4`).",

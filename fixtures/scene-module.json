@@ -16,1497 +16,337 @@
   "edges": [
     {
       "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_R68QXQ1ZXWKPWC9JT7FG",
-      "kind": "calls",
-      "points": [
-        [
-          1209.340909090909,
-          607
-        ],
-        [
-          1235.065909090909,
-          680.9772727272727
-        ],
-        [
-          1285.990909090909,
-          727.1772727272727
-        ],
-        [
-          1363.659090909091,
-          747
-        ]
-      ],
-      "to": "n_29N2457YJDP8Y0AYZ30ZSM57D8",
-      "width": 1.5
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_0VES48P0Z5RJMQAKG7WG",
-      "kind": "calls",
-      "points": [
-        [
-          1213.7727272727273,
-          607
-        ],
-        [
-          1239.2127272727273,
-          661.9818181818181
-        ],
-        [
-          1281.9327272727273,
-          693.6618181818181
-        ],
-        [
-          1343.2272727272727,
-          703
-        ]
-      ],
-      "to": "n_D369DGRC18CH0YFJ4SEPV7RFBW",
-      "width": 1.5
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_RAAQCGRN5CNT69GX5HQG",
-      "kind": "calls",
-      "points": [
-        [
-          1129.6144414168937,
-          607
-        ],
-        [
-          941.1239100817438,
-          567.3438010899182
-        ],
-        [
-          779.1833787465939,
-          616.0188010899183
-        ],
-        [
-          638.8855585831062,
-          754.5
-        ]
-      ],
-      "to": "n_G1KF9GFB7MFA64QPQ7XN3JXSQ8",
-      "width": 1.5
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_65AZV5NA17KSEHG5HF6G",
-      "kind": "calls",
-      "points": [
-        [
-          1249.5,
-          589
-        ],
-        [
-          1271.775,
-          613
-        ],
-        [
-          1294.05,
-          613
-        ],
-        [
-          1317,
-          589
-        ]
-      ],
-      "to": "n_X1126SEEPG2JRS0A0B7P7Y6CBR",
-      "width": 1.5
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_GZZ6M2B9ZEGYC2CYZD9G",
+      "count": 2,
+      "from": "n_4W9HTBEN7QF9Q04FB2R50CCPE0",
+      "id": "e_5Z3XV0GSKWBVZ9QXC4TG",
       "kind": "references",
       "points": [
         [
-          1211.032258064516,
-          607
+          1344.0212464589235,
+          626.5
         ],
         [
-          1220.1143605246102,
-          645.8735467883284
+          1329.3227254429735,
+          653.5730364419742
         ],
         [
-          1244.5893605246101,
-          666.3335467883284
+          1336.7687594373078,
+          671.3930364419741
         ],
         [
-          1285.1989247311828,
-          669
+          1366.584985835694,
+          680.5
         ]
       ],
-      "to": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "width": 1
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "id": "e_3KVHY0YAHVQPXH8N1BQG",
-      "kind": "references",
-      "points": [
-        [
-          1129.5,
-          601.4620770128355
-        ],
-        [
-          1032.1426487747958,
-          571.9255542590431
-        ],
-        [
-          944.6926487747958,
-          590.0890315052509
-        ],
-        [
-          864.5,
-          656.5029171528588
-        ]
-      ],
-      "to": "n_Z6537YWN67M52JMGJ3FE97SF5W",
+      "to": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
       "width": 1
     },
     {
       "confidence": "resolved",
       "count": 1,
-      "from": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "id": "e_Y6NP3GAQ9453TKBTH3TG",
+      "from": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "id": "e_GX0YQCSYQ0J3THWGZS2G",
       "kind": "imports",
       "points": [
         [
-          761,
-          678
+          759.25,
+          683.5
         ],
         [
-          806.4513469212962,
-          680.9546628299935
+          804.825156008425,
+          686.3026293633009
         ],
         [
-          840.6063469212962,
-          662.7340441687359
+          839.0626560084249,
+          667.952066148775
         ],
         [
-          864.5,
-          622.7860040567952
+          863,
+          627.8922326832549
         ]
       ],
-      "to": "n_Z6537YWN67M52JMGJ3FE97SF5W",
+      "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
       "width": 1
     },
     {
       "confidence": "resolved",
       "count": 1,
-      "from": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "id": "e_P317023J16PJABWJDVHG",
+      "from": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "id": "e_ESNFZNKMVYG3NK5GH410",
       "kind": "re_exports",
       "points": [
         [
-          761,
-          678
+          759.25,
+          683.5
         ],
         [
-          806.4513469212962,
-          680.9546628299935
+          804.825156008425,
+          686.3026293633009
         ],
         [
-          840.6063469212962,
-          662.7340441687359
+          839.0626560084249,
+          667.952066148775
         ],
         [
-          864.5,
-          622.7860040567952
+          863,
+          627.8922326832549
         ]
       ],
-      "to": "n_Z6537YWN67M52JMGJ3FE97SF5W",
+      "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
       "width": 1
     },
     {
       "confidence": "syntactic",
       "count": 1,
-      "from": "n_G1KF9GFB7MFA64QPQ7XN3JXSQ8",
-      "id": "e_0CCX8JCM3BR9KXSEGW0G",
-      "kind": "references",
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_BA3TMHHCKVV2C0TBAMVG",
+      "kind": "calls",
       "points": [
         [
-          613.6666666666666,
-          754.5
+          1209,
+          615.3
         ],
         [
-          639.191233162196,
-          768.2892327663187
+          1232.5531834299877,
+          638.0779393122679
         ],
         [
-          653.656233162196,
-          760.7785596893956
+          1254.8281834299876,
+          636.8899393122679
         ],
         [
-          657.5,
-          731.7403846153846
+          1276.5,
+          611.7
         ]
       ],
-      "to": "n_Z6537YWN67M52JMGJ3FE97SF5W",
-      "width": 1
-    },
-    {
-      "confidence": "syntactic",
-      "count": 1,
-      "from": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "id": "e_MN4TJA1GCW6W3RBEC7F0",
-      "kind": "implements",
-      "points": [
-        [
-          1356.939929328622,
-          669
-        ],
-        [
-          1358.1162897526503,
-          610.98074204947
-        ],
-        [
-          1334.6326501766787,
-          565.7707420494701
-        ],
-        [
-          1285.7773851590107,
-          532
-        ]
-      ],
-      "to": "n_2CXTJ512C9KFXX1Y3NYXCWH86R",
+      "to": "n_4W9HTBEN7QF9Q04FB2R50CCPE0",
       "width": 1.5
     },
     {
       "confidence": "syntactic",
-      "count": 2,
-      "from": "n_X1126SEEPG2JRS0A0B7P7Y6CBR",
-      "id": "e_9C1209G2RG6ZC5DDWZ5G",
+      "count": 1,
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_RY9TJED56QBB6HCYQ970",
+      "kind": "calls",
+      "points": [
+        [
+          1183.657894736842,
+          636.5
+        ],
+        [
+          1219.1786842105264,
+          689.2731578947369
+        ],
+        [
+          1268.7394736842107,
+          715.0131578947369
+        ],
+        [
+          1333.842105263158,
+          714.5
+        ]
+      ],
+      "to": "n_GQE1K0KAM262JVM0EDX8VBB2RR",
+      "width": 1.5
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_QWC7QGDE36KRMKVAQQH0",
+      "kind": "calls",
+      "points": [
+        [
+          1167.58407079646,
+          636.5
+        ],
+        [
+          1189.0385840707966,
+          705.3647345132744
+        ],
+        [
+          1234.5230973451328,
+          749.4197345132744
+        ],
+        [
+          1305.41592920354,
+          770
+        ]
+      ],
+      "to": "n_YS8S3DFXTGVDDRD3NK5E1AGQ4C",
+      "width": 1.5
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_6T75MCWY1E9TED3EMGBG",
+      "kind": "calls",
+      "points": [
+        [
+          1089,
+          635.169588080631
+        ],
+        [
+          917.8060517090272,
+          595.3826599474145
+        ],
+        [
+          769.1410517090271,
+          636.685731814198
+        ],
+        [
+          638.5,
+          760.330411919369
+        ]
+      ],
+      "to": "n_ZG34YWNA1T7DY6XMDW862V24ZC",
+      "width": 1.5
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_2Q1WEKR2N621P98RN7X0",
       "kind": "references",
       "points": [
         [
-          1380.3870967741937,
-          607
+          1089,
+          628.5064143681848
         ],
         [
-          1360.6510403540894,
-          631.8982364231379
+          1007.6356510583707,
+          600.2643874278384
         ],
         [
-          1364.5010403540894,
-          652.3582364231378
+          933.0556510583708,
+          612.702360487492
         ],
         [
-          1392.0537634408602,
-          669
+          863,
+          666.1972418216806
         ]
       ],
-      "to": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
+      "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
       "width": 1
     },
     {
       "confidence": "syntactic",
       "count": 1,
-      "from": "n_J1E6N13W474KGT2AZ7D0CEZMZG",
-      "id": "e_GKQER628ZDQV4XPCZ15G",
+      "from": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "id": "e_0H0APS24ZP5YB8ZC6380",
       "kind": "references",
       "points": [
         [
-          1631.972972972973,
-          256
+          1177.2432432432433,
+          636.5
         ],
         [
-          1603.9729214557333,
-          267.0343318504325
+          1187.1273321550982,
+          671.2590986482346
         ],
         [
-          1599.0883268611387,
-          284.52433185043253
+          1209.910215037981,
+          685.7790986482346
         ],
         [
-          1617.1711711711712,
-          309
+          1246.2822822822823,
+          680.5
         ]
       ],
-      "to": "n_RXSPD0DBKN7YP772VMKMXWESJC",
+      "to": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "width": 1
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "id": "e_4R0KB7GY06ZN23K9NQRG",
+      "kind": "implements",
+      "points": [
+        [
+          1356.7189141856393,
+          680.5
+        ],
+        [
+          1358.263493870403,
+          620.9688616462347
+        ],
+        [
+          1334.4280735551665,
+          574.4388616462347
+        ],
+        [
+          1284.4903677758318,
+          539.5
+        ]
+      ],
+      "to": "n_HWAMYPA9HARTNDV6XMMDDXA5EM",
+      "width": 1.5
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_ZG34YWNA1T7DY6XMDW862V24ZC",
+      "id": "e_6XSQ2A63DKHKFQ0QZMKG",
+      "kind": "references",
+      "points": [
+        [
+          613.2967914438502,
+          759
+        ],
+        [
+          638.2508024054606,
+          773.1124931923097
+        ],
+        [
+          652.17786122899,
+          765.9081778396126
+        ],
+        [
+          655.5,
+          737.1687413554633
+        ]
+      ],
+      "to": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
+      "width": 1
+    },
+    {
+      "confidence": "syntactic",
+      "count": 1,
+      "from": "n_2CGXQ84E0N8M0YM1BNKS87CCHW",
+      "id": "e_ZB976ADF5C2WX5DF16EG",
+      "kind": "references",
+      "points": [
+        [
+          1633.6486486486488,
+          261
+        ],
+        [
+          1605.4440463682217,
+          271.65071356600885
+        ],
+        [
+          1600.244316638492,
+          289.14071356600886
+        ],
+        [
+          1617.8918918918919,
+          314
+        ]
+      ],
+      "to": "n_7EV3GHCCDSB5Q80GZ7K87VF48C",
       "width": 1
     }
   ],
   "extent": {
-    "h": 820.5,
-    "w": 1263.5,
-    "x": 499,
-    "y": 70.5
+    "h": 830.5,
+    "w": 1265,
+    "x": 498.5,
+    "y": 69
   },
   "level": "module",
   "nodes": [
-    {
-      "codeLines": null,
-      "depth": 3,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_16T25047KQDH4NC9R65V8TZR6G",
-      "kind": "variant",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Fast",
-      "overlay": null,
-      "parentId": "n_Z6537YWN67M52JMGJ3FE97SF5W",
-      "qualifiedName": "rust_small::inner::Mode::Fast",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 734.5,
-      "y": 694
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_29N2457YJDP8Y0AYZ30ZSM57D8",
-      "kind": "method",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "manhattan",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::manhattan",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1323.5,
-      "y": 747
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 80,
-      "id": "n_2CXTJ512C9KFXX1Y3NYXCWH86R",
-      "kind": "trait",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Shape",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::Shape",
-      "signature": null,
-      "visibility": "public",
-      "w": 140,
-      "x": 1195,
-      "y": 452
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_3AZ41KZR8GRMG34FCPZMX3KRDC",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "parent_only",
-      "overlay": null,
-      "parentId": "n_JC1SZRJD2T824RQAWDC5E3142R",
-      "qualifiedName": "rust_small::inner::parent_only",
-      "signature": null,
-      "visibility": "crate",
-      "w": 120,
-      "x": 617,
-      "y": 819
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_3JN55Z3HE2R4KAPB4KR99PJFZM",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "sample",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::sample",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1129.5,
-      "y": 571
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_3JQC5678HBZS7QZH8AXCPJJ9CW",
-      "kind": "constructor",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "origin",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::origin",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1405.5,
-      "y": 791
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_3MNE9V5GA3KHBK2DKE7SHY900R",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "crate_only",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::crate_only",
-      "signature": null,
-      "visibility": "crate",
-      "w": 120,
-      "x": 985,
-      "y": 277.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_5C7J7GWSVEPYB36MMQYWSYS2SC",
-      "kind": "method",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "area",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::area",
-      "signature": null,
-      "visibility": "module",
-      "w": 120,
-      "x": 1380.5,
-      "y": 835
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 124,
-      "id": "n_7906HZNS96P8NN91A0NQXRZCSC",
-      "kind": "union",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Bits",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::Bits",
-      "signature": null,
-      "visibility": "public",
-      "w": 208,
-      "x": 1065,
-      "y": 104.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_7XHZBKSQY5T9MJS9JMJ1KTCE6M",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "inner_only",
-      "overlay": null,
-      "parentId": "n_JC1SZRJD2T824RQAWDC5E3142R",
-      "qualifiedName": "rust_small::inner::inner_only",
-      "signature": null,
-      "visibility": "crate",
-      "w": 120,
-      "x": 543,
-      "y": 531.5
-    },
-    {
-      "codeLines": null,
-      "depth": 3,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_ASDFYYB4FZ4YCS5R2AEJ8SXS30",
-      "kind": "field",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "id",
-      "overlay": null,
-      "parentId": "n_RXSPD0DBKN7YP772VMKMXWESJC",
-      "qualifiedName": "rust_small::external::Handle::id",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1546,
-      "y": 343
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_AXWVWHZDMVD308YRKSJD6V56C4",
-      "kind": "type_alias",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Alias",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::Alias",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1049.5,
-      "y": 333.5
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": true
-      },
-      "h": 36,
-      "id": "n_C718NGYFDG6A4KTHGMJPBMV58W",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "doubles_a_number",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::doubles_a_number",
-      "signature": null,
-      "visibility": "module",
-      "w": 142,
-      "x": 972,
-      "y": 460.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_CYHRMQCE6JJ8MFT8WJBMJGX2H8",
-      "kind": "field",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "y",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::y",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1451.5,
-      "y": 735
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_D369DGRC18CH0YFJ4SEPV7RFBW",
-      "kind": "constructor",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "new",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::new",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1307.5,
-      "y": 703
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_D9G1476YGPC6V939YG273BB5V8",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "private_helper",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::private_helper",
-      "signature": null,
-      "visibility": "module",
-      "w": 128,
-      "x": 1074,
-      "y": 377.5
-    },
-    {
-      "codeLines": null,
-      "depth": 0,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 820.5,
-      "id": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "kind": "file",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "lib.rs",
-      "overlay": null,
-      "parentId": null,
-      "qualifiedName": "src/lib.rs",
-      "signature": null,
-      "visibility": "public",
-      "w": 1263.5,
-      "x": 499,
-      "y": 70.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_G1KF9GFB7MFA64QPQ7XN3JXSQ8",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "describe",
-      "overlay": null,
-      "parentId": "n_JC1SZRJD2T824RQAWDC5E3142R",
-      "qualifiedName": "rust_small::inner::describe",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 519,
-      "y": 754.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_J1E6N13W474KGT2AZ7D0CEZMZG",
-      "kind": "function",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "helper",
-      "overlay": null,
-      "parentId": "n_S85V35SJX56GH3MMZ71TED73H0",
-      "qualifiedName": "rust_small::external::helper",
-      "signature": null,
-      "visibility": "crate",
-      "w": 120,
-      "x": 1577,
-      "y": 220
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 367.5,
-      "id": "n_JC1SZRJD2T824RQAWDC5E3142R",
-      "kind": "module",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "inner",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::inner",
-      "signature": null,
-      "visibility": "public",
-      "w": 365.5,
-      "x": 509,
-      "y": 497.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_JGF1B7BAM0BPBCFJ68ZFSE7M30",
-      "kind": "field",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "whole",
-      "overlay": null,
-      "parentId": "n_7906HZNS96P8NN91A0NQXRZCSC",
-      "qualifiedName": "rust_small::Bits::whole",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1075,
-      "y": 138.5
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_MWCHJCYT254XB031XZPSF0R090",
-      "kind": "field",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "x",
-      "overlay": null,
-      "parentId": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "qualifiedName": "rust_small::Point::x",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1252.5,
-      "y": 791
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 212,
-      "id": "n_N36YTGZ7FEJVHV8QQD1NDPP14W",
-      "kind": "struct",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Point",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::Point",
-      "signature": null,
-      "visibility": "public",
-      "w": 339,
-      "x": 1242.5,
-      "y": 669
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_PEGY5AE4GNEXJRPV9FKCVE6PTM",
-      "kind": "constant",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "LIMIT",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::LIMIT",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 967,
-      "y": 506.5
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_PSDP5PDBH46QR3BBGS7ZVEK6J4",
-      "kind": "static",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "NAME",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::NAME",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 1271.5,
-      "y": 377.5
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_QT3T7W045NV24HMAMM3NF26F2M",
-      "kind": "macro",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "double",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::double",
-      "signature": null,
-      "visibility": "module",
-      "w": 120,
-      "x": 1003,
-      "y": 635.5
-    },
-    {
-      "codeLines": null,
-      "depth": 3,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 36,
-      "id": "n_RNCHXDPPKDKR5K0TX9GW7X25Q0",
-      "kind": "variant",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Safe",
-      "overlay": null,
-      "parentId": "n_Z6537YWN67M52JMGJ3FE97SF5W",
-      "qualifiedName": "rust_small::inner::Mode::Safe",
-      "signature": null,
-      "visibility": "public",
-      "w": 120,
-      "x": 667.5,
-      "y": 650
-    },
-    {
-      "codeLines": null,
-      "depth": 2,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": false
-      },
-      "h": 80,
-      "id": "n_RXSPD0DBKN7YP772VMKMXWESJC",
-      "kind": "struct",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "Handle",
-      "overlay": null,
-      "parentId": "n_S85V35SJX56GH3MMZ71TED73H0",
-      "qualifiedName": "rust_small::external::Handle",
-      "signature": null,
-      "visibility": "public",
-      "w": 140,
-      "x": 1536,
-      "y": 309
-    },
-    {
-      "codeLines": null,
-      "depth": 1,
-      "diff": null,
-      "flags": {
-        "isAbstract": false,
-        "isAnnotation": false,
-        "isAsync": false,
-        "isComponent": false,
-        "isDataclass": false,
-        "isDeprecated": false,
-        "isEmbedded": false,
-        "isEntrypoint": false,
-        "isExternal": false,
-        "isGenerated": false,
-        "isGeneric": false,
-        "isRecord": false,
-        "isSealed": false,
-        "isStatic": false,
-        "isTest": true
-      },
-      "h": 80,
-      "id": "n_S63K26QEC2VRN1AB3E1S2N2YY4",
-      "kind": "module",
-      "metrics": {
-        "complexity": 0,
-        "fanIn": 0,
-        "fanOut": 0,
-        "loc": 0
-      },
-      "name": "tests",
-      "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
-      "qualifiedName": "rust_small::tests",
-      "signature": null,
-      "visibility": "module",
-      "w": 141,
-      "x": 1177.5,
-      "y": 287.5
-    },
     {
       "codeLines": null,
       "depth": 1,
@@ -1529,7 +369,7 @@
         "isTest": false
       },
       "h": 213,
-      "id": "n_S85V35SJX56GH3MMZ71TED73H0",
+      "id": "n_1CJP30EYHEXJZ9V4CEVKTWDQ60",
       "kind": "module",
       "metrics": {
         "complexity": 0,
@@ -1539,13 +379,13 @@
       },
       "name": "external",
       "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
       "qualifiedName": "rust_small::external",
       "signature": null,
       "visibility": "public",
-      "w": 226.5,
+      "w": 227.5,
       "x": 1526,
-      "y": 186
+      "y": 191
     },
     {
       "codeLines": null,
@@ -1569,23 +409,63 @@
         "isTest": false
       },
       "h": 36,
-      "id": "n_V6Q4CDAWACNHHVDVB1PTZVBFJC",
-      "kind": "method",
+      "id": "n_2CGXQ84E0N8M0YM1BNKS87CCHW",
+      "kind": "function",
       "metrics": {
         "complexity": 0,
         "fanIn": 0,
         "fanOut": 0,
         "loc": 0
       },
-      "name": "area",
+      "name": "helper",
       "overlay": null,
-      "parentId": "n_2CXTJ512C9KFXX1Y3NYXCWH86R",
-      "qualifiedName": "rust_small::Shape::area",
+      "parentId": "n_1CJP30EYHEXJZ9V4CEVKTWDQ60",
+      "qualifiedName": "rust_small::external::helper",
+      "signature": null,
+      "visibility": "crate",
+      "w": 120,
+      "x": 1579,
+      "y": 225
+    },
+    {
+      "codeLines": null,
+      "depth": 3,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_2Q8CYGXTA0TN09WPMRY04S8XH4",
+      "kind": "field",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "id",
+      "overlay": null,
+      "parentId": "n_7EV3GHCCDSB5Q80GZ7K87VF48C",
+      "qualifiedName": "rust_small::external::Handle::id",
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1205,
-      "y": 486
+      "x": 1546,
+      "y": 348
     },
     {
       "codeLines": null,
@@ -1609,7 +489,87 @@
         "isTest": false
       },
       "h": 36,
-      "id": "n_X1126SEEPG2JRS0A0B7P7Y6CBR",
+      "id": "n_4011RRGSCV7XDH0A0A1D2DH1XR",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "crate_only",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::crate_only",
+      "signature": null,
+      "visibility": "crate",
+      "w": 120,
+      "x": 983,
+      "y": 276
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_47NMYD2C3VD6FEVQZ9W85AGB5W",
+      "kind": "field",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "x",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::x",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1204.5,
+      "y": 814
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_4W9HTBEN7QF9Q04FB2R50CCPE0",
       "kind": "function",
       "metrics": {
         "complexity": 0,
@@ -1619,13 +579,213 @@
       },
       "name": "distance",
       "overlay": null,
-      "parentId": "n_F7M72Q0TF86QD316ZC45D0A4H4",
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
       "qualifiedName": "rust_small::distance",
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1317,
-      "y": 571
+      "x": 1276.5,
+      "y": 590.5
+    },
+    {
+      "codeLines": null,
+      "depth": 0,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 830.5,
+      "id": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "kind": "file",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "lib.rs",
+      "overlay": null,
+      "parentId": null,
+      "qualifiedName": "src/lib.rs",
+      "signature": null,
+      "visibility": "public",
+      "w": 1265,
+      "x": 498.5,
+      "y": 69
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": true
+      },
+      "h": 36,
+      "id": "n_6403KF48VP4X3BFCX9KVKRV81M",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "doubles_a_number",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::doubles_a_number",
+      "signature": null,
+      "visibility": "module",
+      "w": 142,
+      "x": 970.5,
+      "y": 467
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 124,
+      "id": "n_6ZJW72TMZ15S54TE2X9D4VV5XM",
+      "kind": "union",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Bits",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::Bits",
+      "signature": null,
+      "visibility": "public",
+      "w": 208,
+      "x": 1065.5,
+      "y": 103
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 80,
+      "id": "n_7EV3GHCCDSB5Q80GZ7K87VF48C",
+      "kind": "struct",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Handle",
+      "overlay": null,
+      "parentId": "n_1CJP30EYHEXJZ9V4CEVKTWDQ60",
+      "qualifiedName": "rust_small::external::Handle",
+      "signature": null,
+      "visibility": "public",
+      "w": 140,
+      "x": 1536,
+      "y": 314
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_7PQ7XZK8ECVB0RR8369HF9C84C",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "sample",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::sample",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1089,
+      "y": 600.5
     },
     {
       "codeLines": null,
@@ -1649,7 +809,7 @@
         "isTest": true
       },
       "h": 36,
-      "id": "n_X5GFZ7TK0YVZ3BV57YW8SBS45W",
+      "id": "n_8VDTVRPQFK8BKPVJHSP8TXK5ER",
       "kind": "function",
       "metrics": {
         "complexity": 0,
@@ -1659,13 +819,13 @@
       },
       "name": "doubles_again",
       "overlay": null,
-      "parentId": "n_S63K26QEC2VRN1AB3E1S2N2YY4",
+      "parentId": "n_TZSSYJA9V4DBGJZWFN0FXX0AXR",
       "qualifiedName": "rust_small::tests::doubles_again",
       "signature": null,
       "visibility": "module",
       "w": 121,
-      "x": 1187.5,
-      "y": 321.5
+      "x": 1185,
+      "y": 320
     },
     {
       "codeLines": null,
@@ -1689,7 +849,247 @@
         "isTest": false
       },
       "h": 36,
-      "id": "n_X5PK83011CK8PVT77ZZCYA5MVW",
+      "id": "n_AHYFA7GZ0AJHPPAW5J7QX953C0",
+      "kind": "method",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "area",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::area",
+      "signature": null,
+      "visibility": "module",
+      "w": 120,
+      "x": 1392,
+      "y": 779
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_AVXGJQ4N51M4YTR2APEK4JW7G8",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "inner_only",
+      "overlay": null,
+      "parentId": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
+      "qualifiedName": "rust_small::inner::inner_only",
+      "signature": null,
+      "visibility": "crate",
+      "w": 120,
+      "x": 541.5,
+      "y": 536.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 367,
+      "id": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
+      "kind": "module",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "inner",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::inner",
+      "signature": null,
+      "visibility": "public",
+      "w": 364.5,
+      "x": 508.5,
+      "y": 502.5
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_DNJZ9BANA8SVC8EYMSYN2T0AZG",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "parent_only",
+      "overlay": null,
+      "parentId": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
+      "qualifiedName": "rust_small::inner::parent_only",
+      "signature": null,
+      "visibility": "crate",
+      "w": 120,
+      "x": 617.5,
+      "y": 823.5
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_GQE1K0KAM262JVM0EDX8VBB2RR",
+      "kind": "method",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "manhattan",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::manhattan",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1308.5,
+      "y": 714.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 80,
+      "id": "n_HWAMYPA9HARTNDV6XMMDDXA5EM",
+      "kind": "trait",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Shape",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::Shape",
+      "signature": null,
+      "visibility": "public",
+      "w": 140,
+      "x": 1194,
+      "y": 459.5
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_MDECTAQTVW7VJBR453981WVHSM",
       "kind": "field",
       "metrics": {
         "complexity": 0,
@@ -1697,15 +1097,55 @@
         "fanOut": 0,
         "loc": 0
       },
-      "name": "part",
+      "name": "whole",
       "overlay": null,
-      "parentId": "n_7906HZNS96P8NN91A0NQXRZCSC",
-      "qualifiedName": "rust_small::Bits::part",
+      "parentId": "n_6ZJW72TMZ15S54TE2X9D4VV5XM",
+      "qualifiedName": "rust_small::Bits::whole",
       "signature": null,
       "visibility": "public",
       "w": 120,
-      "x": 1143,
-      "y": 182.5
+      "x": 1075.5,
+      "y": 137
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_MT3CV54916WQCFCCHAE0D2KFGG",
+      "kind": "type_alias",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Alias",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::Alias",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1047,
+      "y": 340.5
     },
     {
       "codeLines": null,
@@ -1729,7 +1169,7 @@
         "isTest": false
       },
       "h": 124,
-      "id": "n_Z6537YWN67M52JMGJ3FE97SF5W",
+      "id": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
       "kind": "enum",
       "metrics": {
         "complexity": 0,
@@ -1739,13 +1179,573 @@
       },
       "name": "Mode",
       "overlay": null,
-      "parentId": "n_JC1SZRJD2T824RQAWDC5E3142R",
+      "parentId": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
       "qualifiedName": "rust_small::inner::Mode",
       "signature": null,
       "visibility": "public",
-      "w": 207,
-      "x": 657.5,
-      "y": 616
+      "w": 207.5,
+      "x": 655.5,
+      "y": 621.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_PXNKFVSHSF9DCWWJ69BYF5DAY4",
+      "kind": "macro",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "double",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::double",
+      "signature": null,
+      "visibility": "module",
+      "w": 120,
+      "x": 1002,
+      "y": 531.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_QGH2P8M9XMN0ZMSDD7PE2XTGY8",
+      "kind": "constant",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "LIMIT",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::LIMIT",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 961,
+      "y": 596
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_S6PJH66BC5RJ1KYDY4KPJB50HW",
+      "kind": "method",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "area",
+      "overlay": null,
+      "parentId": "n_HWAMYPA9HARTNDV6XMMDDXA5EM",
+      "qualifiedName": "rust_small::Shape::area",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1204,
+      "y": 493.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_SWXR3YX165X0AJHMEH6SJ4HAD8",
+      "kind": "static",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "NAME",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::NAME",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1270.5,
+      "y": 385
+    },
+    {
+      "codeLines": null,
+      "depth": 3,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_TPG25EW3MPQY8YNBG1X9SCY60W",
+      "kind": "variant",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Fast",
+      "overlay": null,
+      "parentId": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
+      "qualifiedName": "rust_small::inner::Mode::Fast",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 733,
+      "y": 699.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": true
+      },
+      "h": 80,
+      "id": "n_TZSSYJA9V4DBGJZWFN0FXX0AXR",
+      "kind": "module",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "tests",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::tests",
+      "signature": null,
+      "visibility": "module",
+      "w": 141,
+      "x": 1175,
+      "y": 286
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_WMGHJVNM134XHBBGZFN2Y5F49R",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "private_helper",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::private_helper",
+      "signature": null,
+      "visibility": "module",
+      "w": 128,
+      "x": 1073,
+      "y": 385
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_XCB16CNK86CQVK8H9XQ2KVENA4",
+      "kind": "field",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "part",
+      "overlay": null,
+      "parentId": "n_6ZJW72TMZ15S54TE2X9D4VV5XM",
+      "qualifiedName": "rust_small::Bits::part",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1143.5,
+      "y": 181
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_Y0993HVGZVSFW6P9E60GW1JGFC",
+      "kind": "field",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "y",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::y",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1496,
+      "y": 714.5
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_YS8S3DFXTGVDDRD3NK5E1AGQ4C",
+      "kind": "constructor",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "new",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::new",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1264,
+      "y": 770
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_Z0CBJTQHB90VBCK14NH2A00F4G",
+      "kind": "constructor",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "origin",
+      "overlay": null,
+      "parentId": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "qualifiedName": "rust_small::Point::origin",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 1428.5,
+      "y": 843.5
+    },
+    {
+      "codeLines": null,
+      "depth": 3,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_ZDXX45AZ00SJNCD91W3EFHA0AM",
+      "kind": "variant",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Safe",
+      "overlay": null,
+      "parentId": "n_MV50RX5GHAPWGFSHM9XVMRH6E8",
+      "qualifiedName": "rust_small::inner::Mode::Safe",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 665.5,
+      "y": 655.5
+    },
+    {
+      "codeLines": null,
+      "depth": 1,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 209,
+      "id": "n_ZEN9GT6A9YHABY6HHJF6HT8GF0",
+      "kind": "struct",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "Point",
+      "overlay": null,
+      "parentId": "n_5JH92EASRG0VV3W5KJZEKAVVNR",
+      "qualifiedName": "rust_small::Point",
+      "signature": null,
+      "visibility": "public",
+      "w": 431.5,
+      "x": 1194.5,
+      "y": 680.5
+    },
+    {
+      "codeLines": null,
+      "depth": 2,
+      "diff": null,
+      "flags": {
+        "isAbstract": false,
+        "isAnnotation": false,
+        "isAsync": false,
+        "isComponent": false,
+        "isDataclass": false,
+        "isDeprecated": false,
+        "isEmbedded": false,
+        "isEntrypoint": false,
+        "isExternal": false,
+        "isGenerated": false,
+        "isGeneric": false,
+        "isRecord": false,
+        "isSealed": false,
+        "isStatic": false,
+        "isTest": false
+      },
+      "h": 36,
+      "id": "n_ZG34YWNA1T7DY6XMDW862V24ZC",
+      "kind": "function",
+      "metrics": {
+        "complexity": 0,
+        "fanIn": 0,
+        "fanOut": 0,
+        "loc": 0
+      },
+      "name": "describe",
+      "overlay": null,
+      "parentId": "n_BP5W52Y2X93741ZWXRN0AS0BE0",
+      "qualifiedName": "rust_small::inner::describe",
+      "signature": null,
+      "visibility": "public",
+      "w": 120,
+      "x": 518.5,
+      "y": 759
     }
   ],
   "revision": 1

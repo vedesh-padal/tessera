@@ -12,7 +12,8 @@ use serde_json::{Map, Value, json};
 use tess_core::NodeKind;
 
 use crate::{
-    GraphScene, HealthResult, InitializeParams, InitializeResult, PROTOCOL_VERSION, SceneRequest,
+    GraphScene, GraphStats, HealthResult, IndexProgress, IndexReady, IndexStartParams,
+    IndexStartResult, InitializeParams, InitializeResult, PROTOCOL_VERSION, SceneRequest,
     ShutdownResult,
 };
 
@@ -28,6 +29,11 @@ struct ProtocolSchema {
     node_kind: NodeKind,
     scene_request: SceneRequest,
     graph_scene: GraphScene,
+    index_start_params: IndexStartParams,
+    index_start_result: IndexStartResult,
+    index_progress: IndexProgress,
+    index_ready: IndexReady,
+    graph_stats: GraphStats,
 }
 
 /// The root schema: draft, version marker, and one `$defs` entry per wire type.

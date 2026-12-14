@@ -243,3 +243,63 @@ test("initialized is a notification with no id", async (t) => {
   assert.equal(notification.method, "initialized");
   assert.equal(notification.id, undefined);
 });
+
+test("indexStart sends index/start with a mode and resolves the job id", async (t) => {
+  const { client, reader, toClient } = harness(t);
+
+  const reply = client.indexStart("auto");
+  const sent = JSON.parse(await reader.next()) as {
+    id: number;
+    method: string;
+    params: { mode: string };
+  };
+  assert.equal(sent.method, "index/start");
+  assert.deepEqual(sent.params, { mode: "auto" });
+
+  toClient.write(frame({ jsonrpc: "2.0", id: sent.id, result: { jobId: "idx_1" } }));
+  assert.deepEqual(await reply, { jobId: "idx_1" });
+});
+
+test("notifications reach the handler without consuming pending replies", async (t) => {
+  const { client, reader, toClient } = harness(t);
+  const seen: { method: string; params: unknown }[] = [];
+  const unsubscribe = client.onNotification((method, params) => seen.push({ method, params }));
+
+  const health = client.health();
+  const sent = JSON.parse(await reader.next()) as { id: number };
+
+  const progress = {
+    jobId: "idx_1",
+    stage: "discover",
+    current: 2,
+    total: 3,
+    message: "walking workspace",
+  };
+  const ready = {
+    revision: 1,
+    cached: false,
+    stats: {
+      files: 2,
+      nodes: 36,
+      edges: 69,
+      byKind: { function: 9 },
+      unresolved: 0,
+      parseErrors: 0,
+      indexMs: 4,
+    },
+  };
+  toClient.write(frame({ jsonrpc: "2.0", method: "index/progress", params: progress }));
+  toClient.write(frame({ jsonrpc: "2.0", method: "index/ready", params: ready }));
+  toClient.write(frame({ jsonrpc: "2.0", id: sent.id, result: { status: "ok" } }));
+
+  assert.deepEqual(await health, { status: "ok" });
+  assert.deepEqual(seen, [
+    { method: "index/progress", params: progress },
+    { method: "index/ready", params: ready },
+  ]);
+
+  unsubscribe();
+  toClient.write(frame({ jsonrpc: "2.0", method: "index/progress", params: progress }));
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  assert.equal(seen.length, 2, "unsubscribe stops delivery");
+});

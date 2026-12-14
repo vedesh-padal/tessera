@@ -4,6 +4,9 @@ import {
   PROTOCOL_VERSION,
   type GraphScene,
   type HealthResult,
+  type IndexMode,
+  type IndexStartParams,
+  type IndexStartResult,
   type InitializeParams,
   type InitializeResult,
   type SceneRequest,
@@ -13,7 +16,14 @@ import {
 export {
   PROTOCOL_VERSION,
   type GraphScene,
+  type GraphStats,
   type HealthResult,
+  type IndexMode,
+  type IndexProgress,
+  type IndexReady,
+  type IndexStage,
+  type IndexStartParams,
+  type IndexStartResult,
   type InitializeParams,
   type InitializeResult,
   type SceneRequest,
@@ -45,10 +55,14 @@ interface RpcErrorBody {
 
 interface RpcReply {
   jsonrpc: string;
-  id: number;
+  id?: number;
   result?: unknown;
   error?: RpcErrorBody;
+  method?: string;
+  params?: unknown;
 }
+
+export type NotificationListener = (method: string, params: unknown) => void;
 
 export class EngineError extends Error {
   constructor(
@@ -63,6 +77,7 @@ export class EngineError extends Error {
 export class EngineClient {
   private nextId = 1;
   private readonly pending = new Map<number, Pending>();
+  private readonly notificationListeners = new Set<NotificationListener>();
   private buffer: Buffer = Buffer.alloc(0);
   private closed = false;
 
@@ -93,6 +108,20 @@ export class EngineClient {
   /** `layout/scene`: the extension's only graph read for TASK-030 (`04 §11`). */
   scene(request: SceneRequest): Promise<GraphScene> {
     return this.request("layout/scene", request);
+  }
+
+  /** `index/start`: async; progress and ready arrive as notifications (`06 §9`). */
+  indexStart(mode: IndexMode = "auto"): Promise<IndexStartResult> {
+    const params: IndexStartParams = { mode };
+    return this.request("index/start", params);
+  }
+
+  /** Registers a handler for server notifications (no `id`). Returns unsubscribe. */
+  onNotification(listener: NotificationListener): () => void {
+    this.notificationListeners.add(listener);
+    return () => {
+      this.notificationListeners.delete(listener);
+    };
   }
 
   shutdown(): Promise<ShutdownResult> {
@@ -176,6 +205,19 @@ export class EngineClient {
       reply = JSON.parse(body) as RpcReply;
     } catch {
       this.failAll(new EngineError(-32700, "reply is not JSON"));
+      return;
+    }
+    if (typeof reply.method === "string" && reply.id === undefined) {
+      for (const listener of [...this.notificationListeners]) {
+        try {
+          listener(reply.method, reply.params);
+        } catch {
+          // A listener bug must not poison the engine stream.
+        }
+      }
+      return;
+    }
+    if (typeof reply.id !== "number") {
       return;
     }
     const pending = this.pending.get(reply.id);

@@ -13,6 +13,7 @@ tess-protocol = { version = "0.1.0", path = "../tess-protocol" }
 tess-graph = { version = "0.1.0", path = "../tess-graph" }
 tess-layout = { version = "0.1.0", path = "../tess-layout" }
 tess-lang-rust = { version = "0.1.0", path = "../tess-lang-rust" }
+tess-workspace = { version = "0.1.0", path = "../tess-workspace" }
 serde_json.workspace = true
 
 [[bin]]

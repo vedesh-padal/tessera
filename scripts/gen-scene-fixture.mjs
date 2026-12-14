@@ -8,7 +8,7 @@
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const binary = join(
@@ -17,20 +17,21 @@ const binary = join(
   "debug",
   process.platform === "win32" ? "tessera-engine.exe" : "tessera-engine",
 );
-// The daemon seeds the layout with this value, so keep it checkout-independent:
-// an absolute path would make the committed coordinates differ on CI.
+// The engine seeds layout from the workspace-relative file list, so the
+// committed coordinates are checkout-independent.
 const fixture = "fixtures/rust-small";
 const target = join(root, "fixtures", "scene-module.json");
 const check = process.argv.includes("--check");
 
 const child = spawn(binary, [], {
   cwd: root,
-  env: { ...process.env, TESSERA_FIXTURE: fixture },
   stdio: ["pipe", "pipe", "inherit"],
 });
 
 let buffer = Buffer.alloc(0);
 const pending = new Map();
+const notifications = [];
+const waiters = new Map();
 let nextId = 1;
 
 child.stdout.on("data", (chunk) => {
@@ -44,6 +45,18 @@ child.stdout.on("data", (chunk) => {
     if (buffer.length < headerEnd + 4 + length) return;
     const body = JSON.parse(buffer.subarray(headerEnd + 4, headerEnd + 4 + length).toString("utf8"));
     buffer = buffer.subarray(headerEnd + 4 + length);
+    if (body.id === undefined) {
+      if (typeof body.method === "string") {
+        const waiter = waiters.get(body.method);
+        if (waiter) {
+          waiters.delete(body.method);
+          waiter(body.params);
+        } else {
+          notifications.push({ method: body.method, params: body.params });
+        }
+      }
+      continue;
+    }
     const waiter = pending.get(body.id);
     if (waiter) {
       pending.delete(body.id);
@@ -67,14 +80,28 @@ function send(method, params) {
   return new Promise((resolvePromise) => pending.set(id, resolvePromise));
 }
 
+function waitFor(method) {
+  const index = notifications.findIndex((item) => item.method === method);
+  if (index >= 0) {
+    return Promise.resolve(notifications.splice(index, 1)[0].params);
+  }
+  return new Promise((resolvePromise) => waiters.set(method, resolvePromise));
+}
+
 const initialized = await send("initialize", {
   protocolVersion: 1,
   clientInfo: { name: "scene-fixture", version: "0.0.0" },
-  workspaceFolders: [],
+  workspaceFolders: [
+    { name: "rust-small", uri: pathToFileURL(join(root, fixture)).href },
+  ],
   capabilities: { webview: false, lm: false, git: false },
   settings: {},
 });
 if (!initialized.result) throw new Error(`initialize failed: ${JSON.stringify(initialized)}`);
+
+const started = await send("index/start", { mode: "auto" });
+if (!started.result) throw new Error(`index/start failed: ${JSON.stringify(started)}`);
+await waitFor("index/ready");
 
 const scene = await send("layout/scene", {
   canvasId: "canvas_root",

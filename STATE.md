@@ -6,10 +6,11 @@
 
 **M1 — foundation. `Tessera: Open Map` opens the editor panel; TASK-031 indexes a real workspace.**
 
-The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`; a singleton `WebviewPanel` hosts the same Vite/Pixi canvas with the `06 §10.2` message channel and a nonce-only CSP; the sidebar keeps Scopes, Overlays and Index stubs. The standalone harness still loads the fixture for screenshots.
+The engine indexes the first workspace folder on `index/start` (bounded, contained Rust walk + `Cargo.toml` crate roots) and serves a 35-visible-block / 12-wire Module scene over `layout/scene` after `index/ready`; a singleton `WebviewPanel` hosts the same Vite/Pixi canvas with the `06 §10.2` message channel and a nonce-only CSP; the sidebar keeps Scopes, Overlays and Index stubs. The standalone harness still loads the fixture for screenshots.
 
 ## Done
 
+- [x] `TASK-031` workspace index: `ignore` 0.4 walk of one canonical workspace folder (hidden, ignored, `target/` and default excludes skipped; 5,000-file and 2 MB caps with diagnostics; symlink/escape refusal); every `Cargo.toml` with `src/lib.rs`/`src/main.rs` parsed by the Rust adapter, one merged graph, deterministic layout, scene. `index/start` replies `{jobId}` then ordered `index/progress`* and `index/ready` (`revision`, `stats`, `cached:false`); second start is a no-op; `layout/scene` before ready is `-32000`; `TESSERA_FIXTURE` removed from daemon and extension. `EngineClient` handles notifications; extension starts indexing on webview `ready`, reports status-bar progress, requests the scene on `index/ready`. Fixture graph is 36 nodes / 69 edges (scene 35/12); host smoke passes.
 - [x] `TASK-038` real-window capture: `pnpm ui:capture` launches VS Code via ExTester, asserts 35 blocks / 12 wires inside the webview, and writes `docs/design/ui/{dark,light,hc}.png` plus a 4 s `pan.mp4`. Local-only, not a CI gate.
 - [x] `TASK-038` real-window capture: `pnpm ui:capture` runs ExTester on VS Code 1.96.0, opens `fixtures/rust-small`, waits for 35 blocks, selects dark/light/HC through `workbench.colorTheme` + `Developer: Reload Window`, writes `docs/design/ui/{dark,light,hc}.png`, and records a 4s `pan.mp4` from WebDriver frames through ffmpeg. Local only; not in CI.
 - [x] `TASK-041` first scene: `SceneRequest.camera` is optional; the extension's first load omits it, the engine returns all 35 nodes plus the full extent, the webview fits and posts its camera, and later pans request a filtered scene only when the viewport leaves the loaded window, debounced 150 ms. CI green at `60e29ee` (run 49321918986).
@@ -61,7 +62,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - Protocol types are generated: `node scripts/gen-protocol.mjs` writes `packages/protocol/schema.json` and `src/index.ts`, both committed and never hand-edited; CI runs `--check`. `PROTOCOL_VERSION` comes from the schema's `x-protocol-version`, emitted from the Rust constant, so the literal `1` has one source.
 - zod validators (02 §7.1) are deferred; the generated header carries the `shortcut:` marker naming the trigger. The renderer handles only the schemars subset it was written for (`shortcut:` in `tools/render.mjs`); switch to `json-schema-to-typescript` when `allOf` or a recursive `$ref` appears (`oneOf`, `const` and `prefixItems` are handled).
 - Tests compile into `packages/extension/dist` (`shortcut:` marker in `tsconfig.json`); `.vscodeignore` must exclude them before packaging.
-- The daemon loads the fixture through `TESSERA_FIXTURE` (`shortcut:` in `dispatcher.rs`); a real `index/start` replaces it. Only Module LOD is served, scene metrics are zeros, and `SceneEdge.points` generates as `number[][]` rather than a tuple.
+- The daemon indexes the first `initialize.workspaceFolders` URI on `index/start` (canonicalized; at most 5,000 files, 2 MB each) and loads only Rust crate roots under `Cargo.toml` manifests (`shortcut:` in `indexer.rs`). No watchers, incremental re-index, other languages, or multi-root yet (`shortcut:` in `dispatcher.rs`); progress goes to the status bar, not a webview message. Only Module LOD is served, scene metrics are zeros, and `SceneEdge.points` generates as `number[][]` rather than a tuple.
 - `packages/webview` draws Module LOD only. It uses one `Graphics` per layer and a `Text` per label, not the instanced rounded-rect/SDF/MSDF pipeline of 04 §8.3–§8.4 (`shortcut:` in `renderer.ts`; upgrade at the 50k-node budget, `TASK-018`). Labels are screen-space and ellipsized; there is no collision pass, signatures, code lines, LOD cross-fade, minimap or ARIA mirror yet.
 - Wires come from the scene builder's cubic routes, so they can cross a container; 04 §7.1's container-avoiding detours are not implemented. Confidence controls dash and alpha, but there is no bundling or aggregate ribbon.
 - Screenshots and the bench are local-only: CI builds and unit-tests the webview but does not download a browser. `scripts/bench.ts` times the pan + render call because headless Chromium throttles `requestAnimationFrame` to ~12 Hz; it is a smoke number, not a 04 §12 gate.
@@ -69,9 +70,9 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - The webview channel types are hand-written in `packages/protocol/src/webview.ts`; `06 §10.2` says both unions are generated. Tracked in `docs/notes/spec-debt.md` for `TASK-035`.
 - The webview CSP allows only the nonced entry script, so Vite builds one bundle (`codeSplitting: false`) and the webview imports `pixi.js/unsafe-eval`, Pixi's no-eval polyfill. The hosted fixture import is only executed by the standalone harness, but it is inlined into the single bundle.
 - Packaged `media/webview` is populated by `pnpm -C packages/extension package:webview`; there is no VSIX packaging step yet. In F5 the extension reads `../webview/dist`. The manifest's `media/tessera.svg` resolves inside `packages/extension`.
-- The manual F5 check opens `fixtures/rust-small` as the workspace because `TESSERA_FIXTURE` is the workspace root for now; the extension finds `target/debug/tessera-engine` by walking up from that folder.
+- The manual F5 check opens `fixtures/rust-small` as the workspace; the extension finds `target/debug/tessera-engine` by walking up from that folder and sends the workspace URI in `initialize`, so the engine indexes the real folder. `TESSERA_FIXTURE` is gone.
 - `Tessera: Open Map` is a singleton per activation but has no `WebviewPanelSerializer`; closing the tab or reloading the window loses camera/selection. Multi-column/multi-panel behavior is deferred.
-- Scopes, Overlays and Index are one-item stubs. Overlays points at a forward `TASK-040`, which is not in `TASKS.md` yet; TASK-015 and TASK-031 cover the other two.
+- Scopes, Overlays and Index are one-item stubs; indexing progress now shows in the status bar, not the Index view. Overlays points at a forward `TASK-040`, which is not in `TASKS.md` yet; TASK-015 covers Scopes/trace.
 - The host smoke test only covers activation, command registration and the `Tessera Map` tab. It deliberately does not read the webview DOM or assert the CSP; those stay unit/harness tests. The panel's rendering is still manual.
 - The host test pins VS Code 1.96.0 and downloads ~142 MB into `.vscode-test/` on first run; CI does not cache it yet. Locally it ran on `DISPLAY=:0` because `xvfb-run` is not installed; CI uses `xvfb-run -a`.
 - Mocha is pinned to 11.7.5 (CommonJS) because VS Code 1.96's extension host runs Node 20; Mocha 12 is ESM-only.
@@ -79,7 +80,8 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - The UI capture switches themes through `workbench.colorTheme` in the test instance's user settings followed by `Developer: Reload Window`, not the theme quick pick (the picker reordered its recent items under WebDriver). `hc` uses `Default High Contrast`.
 - `pan.mp4` is encoded from WebDriver screenshots (8 fps, 4 s) through ffmpeg because x11grab recorded a black occluded root on the shared display. `@vscode/vsce-sign` is allowed in `pnpm-workspace.yaml` via `allowBuilds` because ExTester depends on `vsce`.
 - The first scene is requested without a camera, so it is the whole 35-node scene. Filtered scenes are full replacements, not patches, and the webview keeps its camera via `initialCamera`; there is no caching or LOD work yet.
-- Camera `x/y` is treated as the viewport centre everywhere in this path; the centre-vs-top-left ambiguity is spec-debt row 10. The fixture generator still sends an explicit camera, so `fixtures/scene-module.json` is byte-identical.
+- Camera `x/y` is treated as the viewport centre everywhere in this path; the centre-vs-top-left ambiguity is spec-debt row 10. `scripts/gen-scene-fixture.mjs` now initializes the fixture workspace, calls `index/start`, waits for `index/ready`, then sends an explicit camera; `fixtures/scene-module.json` was regenerated with workspace-relative manifest IDs and the walk fingerprint (still 35 scene nodes / 12 wires).
+- `index/ready` stats use `GraphStats` (`files` counts discovered `.rs` files, `byKind` string keys, `nodes`/`edges` from the merged graph); oversized and refused paths are reported as `index/progress` messages with stage `discover`. A second `index/start` returns the existing job id and emits no notifications.
 - Quench conflict: 04 §4.2 says 60 quench iterations, 04 §4.6 says one pass plus up to three. `tess-layout` now runs four area-sorted displacement passes with 0.5 snapping and bottom-up bounds, then a step-6 repeat that spreads or packs a parent whose children still overlap. The optional edge-alignment pass is the only quench step still missing (`shortcut:` in `lib.rs`); tests assert no sibling overlap on the synthetic graph and the fixture. Settle the spec conflict before visual tuning.
 - `tess-layout` is deterministic but not fast: repulsion is exact O(n²) (Barnes-Hut deferred), there is no persistence, leaf sizes come from a font-free name heuristic rather than metrics, and incremental relaxation is simplified to pinned previous positions plus a barycenter for new nodes.
 - Childless file nodes are hidden in the scene (`shortcut:` in `scene.rs`); `TASK-027` should parent module-body declarations to the file. The layout still allocates a slot for the hidden file, so its container can have a gap.
@@ -103,13 +105,14 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 - **Host smoke test:** real VS Code 1.96.0 on `fixtures/rust-small`, command + singleton tab only; no webview DOM and no CSP assertion. Mocha 11 CJS is pinned for the host's Node 20.
 - **First scene:** `layout/scene` without a camera means the whole scene. The webview fits the returned extent, then its camera is the loaded-window baseline; filtered requests fire only when the new world window leaves that baseline, debounced 150 ms.
 - **UI capture:** local-only ExTester script; themes by user-setting + reload, video by WebDriver frames + ffmpeg. It is deliberately not a CI gate until stable.
+- **Workspace index:** one canonical root from the first `initialize` workspace folder; `ignore` walk with default excludes and caps, `Cargo.toml` discovery, Rust adapter crate parsing, one merged graph/layout, `index/start` → reply → progress* → ready; scene gated on `-32000` before ready.
 - **Rust edition 2024** (ADR-0006): resolver 3, `unsafe_op_in_unsafe_fn` warn-by-default (moot under `unsafe_code = "forbid"`), `gen` reserved, RPIT captures all in-scope lifetimes. Reversing it is a new ADR.
 
 ## Next 3 tasks
 
-- `TASK-031` — Index a real workspace.
 - `TASK-009` — Hover + selection.
 - `TASK-010` — Java adapter: Maven/Gradle modules.
+- `TASK-011` — Java declarations.
 
 ## How to run
 

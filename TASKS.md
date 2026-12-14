@@ -127,7 +127,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: indexing, hover, trace, diff, AI.
 - CI: <https://github.com/vedesh-padal/tessera/actions/runs/49302664134>
 
-### TASK-031 — Index a real workspace · TODO
+### TASK-031 — Index a real workspace · DONE
 - Blocked by: `TASK-030`, `TASK-041`
 - Scope: `crates/tess-workspace/**`, `crates/tess-daemon/**`, `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-graph/**`, `crates/tess-lang-rust/**`, `packages/protocol/**`, `packages/extension/**`, `Cargo.toml`, `Cargo.lock`
 - Spec: 03 §6; 06 §5, §14; 02 §5.1

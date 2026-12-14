@@ -15,6 +15,8 @@ pub mod code {
     pub const INVALID_PARAMS: i32 = -32602;
     /// A bug in the engine.
     pub const INTERNAL_ERROR: i32 = -32603;
+    /// The index is not ready yet (`06 §12`); retry after `index/ready`.
+    pub const INDEX_NOT_READY: i32 = -32000;
     /// A request arrived before `initialize`.
     pub const NOT_INITIALIZED: i32 = -32002;
     /// `protocolVersion` is not the one this engine speaks.

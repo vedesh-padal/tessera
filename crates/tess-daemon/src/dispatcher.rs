@@ -2,18 +2,22 @@
 //! handshake can be tested without spawning a process; the binary wires it to
 //! stdio.
 
-use std::collections::BTreeMap;
 use std::io::{self, BufRead, Write};
+use std::path::PathBuf;
 use std::time::Instant;
 
-use serde_json::json;
+use serde_json::{Value, json};
 use tess_graph::Graph;
-use tess_layout::{LayoutOptions, Positions, SceneError};
+use tess_layout::{Positions, SceneError};
 use tess_protocol::{
-    CacheState, FrameError, HealthResult, Id, Incoming, InitializeParams, InitializeResult,
+    CacheState, FrameError, HealthResult, Id, Incoming, IndexMode, IndexProgress, IndexReady,
+    IndexStartParams, IndexStartResult, InitializeParams, InitializeResult, OutgoingNotification,
     PROTOCOL_VERSION, RpcError, SceneRequest, ShutdownResult, code, decode, read_frame,
     write_frame,
 };
+
+const CANVAS_ID: &str = "canvas_root";
+const INITIAL_REVISION: u64 = 1;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum State {
@@ -22,7 +26,14 @@ enum State {
     ShuttingDown,
 }
 
-/// The fixture graph, when `TESSERA_FIXTURE` names a crate directory.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum JobState {
+    Idle,
+    Indexing { job_id: String },
+    Ready { job_id: String },
+}
+
+/// The indexed graph and its layout; only present after `index/ready`.
 struct SceneSource {
     graph: Graph,
     positions: Positions,
@@ -30,11 +41,21 @@ struct SceneSource {
     revision: u64,
 }
 
+struct PendingIndex {
+    job_id: String,
+    root: PathBuf,
+}
+
 struct Engine {
     state: State,
     exit_requested: bool,
     started: Instant,
+    workspace_uri: Option<String>,
     scene: Option<SceneSource>,
+    revision: Option<u64>,
+    job: JobState,
+    pending_index: Option<PendingIndex>,
+    next_job: u64,
 }
 
 impl Engine {
@@ -43,7 +64,12 @@ impl Engine {
             state: State::New,
             exit_requested: false,
             started: Instant::now(),
-            scene: load_fixture(),
+            workspace_uri: None,
+            scene: None,
+            revision: None,
+            job: JobState::Idle,
+            pending_index: None,
+            next_job: 0,
         }
     }
 
@@ -97,7 +123,7 @@ impl Engine {
                 request.id,
                 json!(HealthResult {
                     status: "ok".to_owned(),
-                    revision: None,
+                    revision: self.revision,
                     memory: 0,
                     uptime: self.started.elapsed().as_millis() as u64,
                 }),
@@ -106,6 +132,7 @@ impl Engine {
                 self.state = State::ShuttingDown;
                 tess_protocol::Response::result(request.id, json!(ShutdownResult {}))
             }
+            "index/start" => self.index_start(request),
             "layout/scene" => self.layout_scene(request),
             _ => tess_protocol::Response::error(
                 request.id,
@@ -138,6 +165,10 @@ impl Engine {
             );
         }
 
+        self.workspace_uri = params
+            .workspace_folders
+            .first()
+            .map(|folder| folder.uri.clone());
         self.state = State::Initialized;
         tess_protocol::Response::result(
             request.id,
@@ -153,6 +184,132 @@ impl Engine {
             }),
         )
     }
+
+    fn index_start(&mut self, request: tess_protocol::Request) -> tess_protocol::Response {
+        let missing_mode = request.params.is_null()
+            || request
+                .params
+                .as_object()
+                .is_some_and(|object| object.is_empty());
+        let params: IndexStartParams = if missing_mode {
+            IndexStartParams {
+                mode: IndexMode::Auto,
+            }
+        } else {
+            match serde_json::from_value(request.params) {
+                Ok(params) => params,
+                Err(error) => {
+                    return tess_protocol::Response::error(
+                        request.id,
+                        RpcError::new(code::INVALID_PARAMS, error.to_string()),
+                    );
+                }
+            }
+        };
+        // shortcut: no watchers, incremental re-index or multi-root; all modes
+        // run one full workspace index, and a second start is a no-op. Upgrade
+        // when file watching and `files/changed` land.
+        let _ = params.mode;
+
+        if let JobState::Indexing { job_id } | JobState::Ready { job_id } = &self.job {
+            return tess_protocol::Response::result(
+                request.id,
+                json!(IndexStartResult {
+                    job_id: job_id.clone(),
+                }),
+            );
+        }
+
+        let Some(uri) = &self.workspace_uri else {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(
+                    code::INVALID_PARAMS,
+                    "index/start needs a workspace folder from initialize",
+                ),
+            );
+        };
+        let root = match tess_workspace::root_from_uri(uri)
+            .and_then(|path| tess_workspace::canonical_root(&path))
+        {
+            Ok(root) => root,
+            Err(error) => {
+                return tess_protocol::Response::error(
+                    request.id,
+                    RpcError::new(code::INVALID_PARAMS, error.to_string()),
+                );
+            }
+        };
+
+        self.next_job += 1;
+        let job_id = format!("idx_{}", self.next_job);
+        self.job = JobState::Indexing {
+            job_id: job_id.clone(),
+        };
+        self.pending_index = Some(PendingIndex {
+            job_id: job_id.clone(),
+            root,
+        });
+        tess_protocol::Response::result(request.id, json!(IndexStartResult { job_id }))
+    }
+
+    /// Runs the job registered by `index/start`, writing notifications in order.
+    ///
+    /// `serve` writes the `index/start` reply before calling this, so the
+    /// client receives `{jobId}` first, then `index/progress`*, then
+    /// `index/ready`.
+    fn run_pending_index<W: Write>(&mut self, output: &mut W) -> io::Result<()> {
+        let Some(pending) = self.pending_index.take() else {
+            return Ok(());
+        };
+        let job_id = pending.job_id.clone();
+        let mut emit = |progress: IndexProgress| -> io::Result<()> {
+            let params = serde_json::to_value(progress)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+            write_notification(output, "index/progress", params)
+        };
+
+        match crate::indexer::index_workspace(&pending.root, &job_id, &mut emit) {
+            Ok(result) => {
+                let revision = INITIAL_REVISION;
+                self.scene = Some(SceneSource {
+                    graph: result.graph,
+                    positions: result.positions,
+                    canvas_id: CANVAS_ID.to_owned(),
+                    revision,
+                });
+                self.revision = Some(revision);
+                self.job = JobState::Ready {
+                    job_id: job_id.clone(),
+                };
+                let ready = IndexReady {
+                    revision,
+                    stats: result.stats,
+                    cached: false,
+                };
+                let params = serde_json::to_value(ready)
+                    .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+                write_notification(output, "index/ready", params)
+            }
+            Err(error) => {
+                self.job = JobState::Idle;
+                let params = json!({
+                    "jobId": job_id,
+                    "code": "index_failed",
+                    "message": error.to_string(),
+                    "details": {},
+                });
+                write_notification(output, "index/error", params)
+            }
+        }
+    }
+}
+
+fn write_notification<W: Write>(writer: &mut W, method: &str, params: Value) -> io::Result<()> {
+    let notification = OutgoingNotification::new(method, params);
+    let encoded = serde_json::to_vec(&notification)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
+    write_frame(writer, &encoded)
 }
 
 /// Serves the handshake until `exit`, EOF, or a framing error.
@@ -170,6 +327,7 @@ pub fn serve<R: BufRead, W: Write>(mut input: R, mut output: W) -> io::Result<()
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
             write_frame(&mut output, &encoded)?;
         }
+        engine.run_pending_index(&mut output)?;
 
         if engine.exit_requested {
             return Ok(());
@@ -179,6 +337,13 @@ pub fn serve<R: BufRead, W: Write>(mut input: R, mut output: W) -> io::Result<()
 
 impl Engine {
     fn layout_scene(&mut self, request: tess_protocol::Request) -> tess_protocol::Response {
+        let Some(scene) = &self.scene else {
+            return tess_protocol::Response::error(
+                request.id,
+                RpcError::new(code::INDEX_NOT_READY, "index not ready"),
+            );
+        };
+
         let params: SceneRequest = match serde_json::from_value(request.params) {
             Ok(params) => params,
             Err(error) => {
@@ -189,12 +354,6 @@ impl Engine {
             }
         };
 
-        let Some(scene) = &self.scene else {
-            return tess_protocol::Response::error(
-                request.id,
-                RpcError::new(code::INVALID_PARAMS, "unknown canvas"),
-            );
-        };
         if params.canvas_id != scene.canvas_id {
             return tess_protocol::Response::error(
                 request.id,
@@ -221,45 +380,6 @@ impl Engine {
     }
 }
 
-// shortcut: the fixture is an env-gated seam for TASK-008; a real index/start
-// replaces it once the indexing pipeline exists.
-fn load_fixture() -> Option<SceneSource> {
-    let path = std::env::var("TESSERA_FIXTURE").ok()?;
-    let root = std::path::PathBuf::from(&path);
-    let source = std::fs::read_to_string(root.join("src/lib.rs")).ok()?;
-
-    let mut adapter = tess_lang_rust::RustAdapter::new().ok()?;
-    let package = tess_lang_rust::PackageContext {
-        manifest: "fixtures/rust-small/Cargo.toml",
-        name: "rust-small",
-    };
-    let parsed = adapter
-        .parse_crate(
-            &tess_lang_rust::SourceFile {
-                path: "src/lib.rs",
-                source: &source,
-            },
-            &package,
-            |module| std::fs::read_to_string(root.join(module)).ok(),
-        )
-        .ok()?;
-
-    let graph = Graph::with_edges(parsed.nodes, parsed.edges);
-    let options = LayoutOptions {
-        workspace_fingerprint: path.clone(),
-        canvas_root: None,
-        layout_version: 1,
-    };
-    let positions = tess_layout::layout(&graph, &BTreeMap::new(), &options).positions;
-
-    Some(SceneSource {
-        graph,
-        positions,
-        canvas_id: "canvas_root".to_owned(),
-        revision: 1,
-    })
-}
-
 fn frame_error(error: FrameError) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error)
 }
@@ -274,6 +394,23 @@ mod tests {
         format!(
             r#"{{"jsonrpc":"2.0","id":{id},"method":"initialize","params":{{"protocolVersion":{version},"clientInfo":{{"name":"test","version":"0.0.0"}},"workspaceFolders":[],"capabilities":{{"webview":true,"lm":false,"git":true}},"settings":{{}}}}}}"#
         )
+    }
+
+    fn initialize_at(id: i64, root: &std::path::Path) -> String {
+        let uri = format!("file://{}", root.display());
+        json!({
+            "jsonrpc": "2.0",
+            "id": id,
+            "method": "initialize",
+            "params": {
+                "protocolVersion": PROTOCOL_VERSION,
+                "clientInfo": { "name": "test", "version": "0.0.0" },
+                "workspaceFolders": [{ "name": "fixture", "uri": uri }],
+                "capabilities": { "webview": true, "lm": false, "git": true },
+                "settings": {}
+            }
+        })
+        .to_string()
     }
 
     fn request(id: i64, method: &str) -> String {
@@ -372,5 +509,117 @@ mod tests {
 
         assert_eq!(replies.len(), 1);
         assert_eq!(error_code(&replies[0]), i64::from(code::NOT_INITIALIZED));
+    }
+
+    #[test]
+    fn layout_scene_before_index_ready_is_index_not_ready() {
+        let scene = r#"{"jsonrpc":"2.0","id":2,"method":"layout/scene","params":{"canvasId":"canvas_root","level":"module","filters":{"kinds":null,"edgeKinds":[],"visibility":"all","languages":[],"tests":true,"external":true,"diff":"all","heatmap":"none"}}}"#;
+        let replies = run(&[initialize(1, PROTOCOL_VERSION), scene.to_owned()]);
+
+        assert_eq!(error_code(&replies[1]), i64::from(code::INDEX_NOT_READY));
+        assert_eq!(replies[1]["error"]["code"], -32000);
+    }
+
+    #[test]
+    fn index_start_without_a_workspace_folder_is_invalid_params() {
+        let replies = run(&[
+            initialize(1, PROTOCOL_VERSION),
+            r#"{"jsonrpc":"2.0","id":2,"method":"index/start","params":{"mode":"auto"}}"#
+                .to_owned(),
+        ]);
+
+        assert_eq!(error_code(&replies[1]), i64::from(code::INVALID_PARAMS));
+    }
+
+    #[test]
+    fn a_second_index_start_is_a_no_op_and_notifications_follow_the_reply_in_order() {
+        let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../../fixtures/rust-small")
+            .canonicalize()
+            .unwrap();
+        let replies = run(&[
+            initialize_at(1, &root),
+            r#"{"jsonrpc":"2.0","id":2,"method":"index/start","params":{"mode":"auto"}}"#
+                .to_owned(),
+            r#"{"jsonrpc":"2.0","id":3,"method":"index/start","params":{"mode":"auto"}}"#
+                .to_owned(),
+            request(4, "health"),
+        ]);
+
+        assert_eq!(replies[0]["id"], 1);
+        assert_eq!(replies[1]["id"], 2);
+        let first_job = replies[1]["result"]["jobId"].as_str().unwrap().to_owned();
+        assert_eq!(first_job, "idx_1");
+
+        let ready_positions: Vec<usize> = replies
+            .iter()
+            .enumerate()
+            .filter(|(_, reply)| reply["method"] == "index/ready")
+            .map(|(index, _)| index)
+            .collect();
+        assert_eq!(ready_positions.len(), 1, "a second start must not re-index");
+        let ready_at = ready_positions[0];
+
+        let progress: Vec<&Value> = replies
+            .iter()
+            .filter(|reply| reply["method"] == "index/progress")
+            .collect();
+        assert!(!progress.is_empty());
+        let mut stages: Vec<&str> = progress
+            .iter()
+            .map(|reply| reply["params"]["stage"].as_str().unwrap())
+            .collect();
+        let expected_order = ["discover", "parse", "layout"];
+        let mut last = 0;
+        for stage in stages.drain(..) {
+            let position = expected_order
+                .iter()
+                .position(|expected| *expected == stage)
+                .unwrap();
+            assert!(position >= last, "progress stage went backwards: {stage}");
+            last = position;
+        }
+        assert!(
+            ready_at > 1,
+            "index/ready must come after the index/start reply"
+        );
+        let first_progress = replies
+            .iter()
+            .position(|reply| reply["method"] == "index/progress")
+            .unwrap();
+        assert!(
+            first_progress > 1,
+            "index/progress must come after the index/start reply"
+        );
+        assert!(
+            progress
+                .iter()
+                .all(|reply| reply["params"]["jobId"] == first_job.as_str())
+        );
+        assert_eq!(replies[ready_at]["params"]["revision"], 1);
+        assert_eq!(replies[ready_at]["params"]["stats"]["nodes"], 36);
+        assert_eq!(replies[ready_at]["params"]["stats"]["edges"], 69);
+        assert_eq!(replies[ready_at]["params"]["cached"], false);
+
+        let second = replies
+            .iter()
+            .find(|reply| reply["id"] == 3)
+            .expect("second index/start reply");
+        assert_eq!(second["result"]["jobId"], first_job);
+        let health = replies
+            .iter()
+            .find(|reply| reply["id"] == 4)
+            .expect("health reply");
+        assert_eq!(health["result"]["revision"], 1);
+
+        let after_ready: Vec<&Value> = replies
+            .iter()
+            .skip(ready_at + 1)
+            .filter(|reply| reply["method"].is_string())
+            .collect();
+        assert!(
+            after_ready.is_empty(),
+            "second start must not emit notifications: {after_ready:?}"
+        );
     }
 }

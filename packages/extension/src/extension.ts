@@ -4,6 +4,7 @@ import * as path from "node:path";
 import * as vscode from "vscode";
 
 import { PROTOCOL_VERSION } from "./engine/client.js";
+import { progressStatus, readyStatus } from "./engine/index.js";
 import { spawnEngine, type EngineProcess } from "./engine/stdio.js";
 import { MapPanel } from "./webview/map-panel.js";
 import { MapWebview } from "./webview/map-webview.js";
@@ -34,7 +35,19 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return enginePromise;
   };
 
-  const webview = new MapWebview(context, ensureEngine, output);
+  const webview = new MapWebview(context, ensureEngine, output, {
+    progress(progress) {
+      const status = progressStatus(progress);
+      show(status.text, status.tooltip);
+    },
+    ready(ready) {
+      const status = readyStatus(ready);
+      show(status.text, status.tooltip);
+    },
+    failed(message) {
+      show("$(error) Tessera: index failed", message);
+    },
+  });
   const panel = new MapPanel(webview, context.extensionUri);
   context.subscriptions.push(
     webview,
@@ -77,8 +90,7 @@ async function startEngine(
   }
 
   try {
-    // shortcut: the fixture is the workspace root until TASK-031 indexes the workspace.
-    engine = spawnEngine(binary, { ...process.env, TESSERA_FIXTURE: folder.uri.fsPath });
+    engine = spawnEngine(binary);
     engine.onStderr((line) => output.appendLine(line));
     engine.onExit((code) => {
       show(

@@ -4,6 +4,7 @@
 //! unit-tested without spawning a process.
 
 pub mod dispatcher;
+pub mod indexer;
 
 pub use dispatcher::serve;
 
