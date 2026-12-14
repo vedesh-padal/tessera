@@ -290,7 +290,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Done when: the tree lists real overlays and opens them.
 - Do not: generate overlays or call a model.
 
-### TASK-041 — First scene covers the whole map · TODO
+### TASK-041 — First scene covers the whole map · DONE
 - Blocked by: `TASK-039`
 - Scope: `crates/tess-protocol/**`, `crates/tess-layout/**`, `crates/tess-daemon/**`, `packages/protocol/**`, `packages/extension/**`, `packages/webview/**`, `docs/notes/spec-debt.md`, `fixtures/scene-module.json`
 - Spec: 04 §6.2, §6.4; 03 §9.4
@@ -298,6 +298,7 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Tests: a null-camera request returns all 35 nodes; the first scene has 35 nodes; a pan that leaves the window triggers one re-request per debounce.
 - Done when: opening the map shows 35 blocks on the first render, and panning loads nodes outside the initial window.
 - Do not: caching, incremental scene patches, or LOD work.
+- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49321918986>
 
 ---
 

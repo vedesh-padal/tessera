@@ -10,7 +10,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## Done
 
-- [x] `TASK-041` first scene: `SceneRequest.camera` is optional; the extension's first load omits it, the engine returns all 35 nodes plus the full extent, the webview fits and posts its camera, and later pans request a filtered scene only when the viewport leaves the loaded window, debounced 150 ms. CI pending.
+- [x] `TASK-041` first scene: `SceneRequest.camera` is optional; the extension's first load omits it, the engine returns all 35 nodes plus the full extent, the webview fits and posts its camera, and later pans request a filtered scene only when the viewport leaves the loaded window, debounced 150 ms. CI green at `60e29ee` (run 49321918986).
 - [x] `TASK-036` extension host smoke test: real VS Code 1.96.0 on `fixtures/rust-small`; activates the extension, asserts `tessera.openMap`, executes it twice, and finds one `Tessera Map` webview tab. The suite runs under xvfb in CI with an 8-minute timeout; `.vscode-test/` is ignored. CI green at `fc9df51` (run 49312623682).
 - [x] `TASK-039` editor tab: `Tessera: Open Map` opens/reveals one `WebviewPanel` in the active column through the shared `MapWebview` session; `tessera.map` leaves the sidebar; Scopes/Overlays/Index have one-item stub providers; the narrow header hides stats/hint below 700 px with a 480×800 dark capture; Rust workspace is 0.1.0. CI green at `df3e48c` (run 49309663401).
 - [x] `TASK-030` embed: `tessera.map` view + `Tessera: Open Map`, hosted webview mode, CSP matching 04 §11.2 with a per-load nonce, `EngineClient.scene()`, dev/packaged bundle discovery, activity-bar icon. CI green at `69d25d5` (run 49302664134).
@@ -43,7 +43,7 @@ The engine serves a 35-visible-block / 12-wire Module scene over `layout/scene`;
 
 ## In progress
 
-- [ ] `TASK-041` CI green on push (local: 6 layout scene tests including null camera; daemon no-camera scene; 18 extension tests including the debounce burst; 13 webview tests; host smoke test).
+- (none)
 
 ## Blocked
 
