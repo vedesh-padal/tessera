@@ -208,12 +208,12 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 
 ### TASK-032 — TypeScript/JavaScript adapter · TODO
 - Blocked by: `TASK-031`
-- Scope: `fixtures/ts-small/**`, `crates/tess-lang-typescript/**`
-- Spec: 03 §5.2
-- Do: package discovery from `package.json`, files, modules, classes, interfaces, type aliases, functions, methods, properties, enums and JSX components; imports and re-exports; `implements` and `extends`; `isTest` from `*.test.*` and `*.spec.*`.
-- Tests: a golden node/edge set for the fixture, plus one JSX component and one `.d.ts` case.
-- Done when: the golden graph passes and unresolved imports are reported, not guessed.
-- Do not: run `npm install`, `tsc`, or a language server.
+- Scope: `fixtures/ts-small/**`, `crates/tess-lang-typescript/**`, `crates/tess-workspace/**`, `crates/tess-daemon/**`
+- Spec: 03 §5.2, §6
+- Do: generalise discovery so the walker dispatches files by extension and package discovery finds both `Cargo.toml` and `package.json` (workspace globs included). The TS/JS adapter parses packages, files, modules, classes, interfaces, type aliases, functions, methods, properties, enums and JSX components; imports and re-exports; `implements` and `extends`; `isTest` from `*.test.*` and `*.spec.*`.
+- Tests: a golden node/edge set for the fixture, one JSX component, one `.d.ts` case; a Nuxt-style TS repo indexes its `.ts`/`.js` files and reports the file cap if exceeded.
+- Done when: a TypeScript repo opens with a map, and the Rust fixture golden is unchanged.
+- Do not: run `npm install`, `tsc`, or a language server. No `.vue` single-file-component parsing in v1.
 
 ### TASK-033 — Python adapter · TODO
 - Blocked by: `TASK-031`
@@ -225,53 +225,31 @@ Status: `TODO` · `DOING` · `BLOCKED` · `DONE`.
 - Do not: run `pip`, `pytest`, or a language server.
 
 ### TASK-034 — LOD switching · TODO
-- Blocked by: `TASK-029`
+- Blocked by: `TASK-043`, `TASK-044`
 - Scope: `packages/webview/**`, `crates/tess-layout/**`, `packages/protocol/**`
-- Spec: 04 §6; 09 §5.3
-- Do: Architecture, Package and Code levels, using the band thresholds in 04 §6.2, a level control in the top bar, and level-appropriate content (package frames, file chips, code lines).
-- Tests: a screenshot at each level; the band switches by zoom and by the control; no node is drawn at two levels.
-- Done when: four levels render from the same scene request and the screenshots exist.
-- Do not: animation or camera history (`TASK-016`).
+- Spec: 04 §6; 09 §5.3, §5.4
+- Do: four levels with the band thresholds from 04 §6.2 (0.25 / 0.55 / 1.10, anchors 0.12 / 0.40 / 1.00 / 1.60, hysteresis 0.02). Architecture shows the workspace, crates and top-level directories only; Package shows directories, files and modules; Module is today's type/member view; Code shows the selected declaration's source lines. The level follows zoom and the top-bar control. On first open at workspace scale, fit the workspace and show Architecture; zooming into a crate reaches Package then Module. Labels are visible at every level.
+- Tests: a screenshot at each level of the tessera repo; the band switches by zoom and by the control; no node is drawn at two levels; the fixture default view is unchanged.
+- Done when: opening the tessera repo shows 20 named crate boxes, and zooming in switches to files, then types, with no dust cloud or hairball.
+- Do not: edge aggregation (`TASK-045`), animation, or camera history.
 
-### TASK-035 — Spec reconciliation · TODO
-- Blocked by: nothing; run at the end of Phase A and at each milestone
-- Scope: `docs/spec/**`, `docs/notes/spec-debt.md`, `docs/adr/**`
-- Spec: every row in `docs/notes/spec-debt.md`
-- Do: for each open row, decide whether the spec or the code is wrong, apply the smaller change, update cross-references, `INDEX.md` and the acceptance criteria, and add an ADR for anything expensive to reverse. Remove a row only when the text changed.
-- Tests: `check-refs`, `gen-index --check`, and a re-read of each changed section.
-- Done when: every row is applied, or rejected with a reason still in the ledger.
-- Do not: renumber sections or bundle unrelated rewrites.
+### TASK-044 — Pack crates and size blocks from their labels · TODO
+- Blocked by: `TASK-042`, `TASK-043`
+- Scope: `crates/tess-layout/**`, `fixtures/scene-module.json`, `docs/design/screenshots/**`
+- Spec: 04 §3.2, §4.1; 09 §5.1
+- Do: replace the uniform forest grid (every crate in a cell sized by the largest) with shelf packing by actual root size plus padding. Size leaves so the label fits at the legible font: raise the 240 width cap, use 8-9 px per character, keep the 120x36 minimum. Recompute container bounds after packing.
+- Tests: a two-crate graph with one small and one large root packs the small one next to the large one; a 20-character name renders without an ellipsis at zoom 1; fixture determinism holds; screenshots updated.
+- Done when: the tessera workspace view shows crates as a tight cluster and `walk_children` is not truncated at zoom 1.
+- Do not: LOD switching or edge aggregation.
 
-### TASK-036 — Extension host smoke test · DONE
-- Blocked by: `TASK-030`
-- Scope: `packages/extension/**`, `package.json`, `pnpm-lock.yaml`, `.gitignore`, `.github/workflows/ci.yml`
-- Spec: 06 §22.3
-- Deps: `@vscode/test-electron`, `mocha`, `@types/mocha`, `glob` (extension devDependencies). Nothing else.
-- Do: launch a real VS Code on `fixtures/rust-small`, activate the extension, assert `tessera.openMap` is registered, execute it, and assert a `Tessera Map` tab exists. The HTML/CSP assertion stays a plain unit test; the host test does not reach into the webview DOM.
-- Tests: the suite itself; a deliberately unregistered command must fail it. Run under `xvfb-run -a` in CI after the Rust and pnpm builds.
-- Done when: `xvfb-run -a pnpm -C packages/extension test:host` passes locally and in CI.
-- Do not: UI screenshots or video (`TASK-038`); no test-only hooks in production code.
-- CI: <https://github.com/vedesh-padal/tessera/actions/runs/49312623682>
-
-### TASK-037 — Multi-root workspaces · TODO
-- Blocked by: `TASK-031`
-- Scope: `crates/tess-workspace/**`, `crates/tess-daemon/**`, `packages/extension/**`, `packages/protocol/**`
-- Spec: 02 §9.1; 06 §3.4
-- Do: index each workspace folder as its own graph; a synthetic workspace root contains them; the scene merges folders with per-folder package keys; the engine reports per-folder progress and errors without failing the others.
-- Tests: a two-folder workspace with the Rust fixture and a second crate; one folder missing a manifest does not stop the other.
-- Done when: opening two folders shows both graphs under one workspace root.
-- Do not: cross-folder edges beyond what the resolver can prove.
-
-### TASK-038 — Real-window screenshots and video · DONE
-- Blocked by: `TASK-036`, `TASK-041`
-- Scope: `scripts/**`, `package.json`, `pnpm-lock.yaml`, `docs/design/ui/**`, `.gitignore`
-- Spec: 09 §9; 06 §22.3
-- Deps: `vscode-extension-tester` (root), plus the VS Code and ChromeDriver it downloads. `ffmpeg` is a system tool, not a package.
-- Do: launch VS Code with the extension under development on `fixtures/rust-small`, run `Tessera: Open Map`, switch into the webview frame and wait until it reports 35 blocks, then capture `docs/design/ui/{dark,light,hc}.png` and `docs/design/ui/pan.mp4` of a pan and zoom. Select the themes through the real workbench command.
-- Tests: the script exits non-zero if the webview never reports 35 blocks; the images are not blank; the video is at least three seconds.
-- Done when: one command produces the three images and the video from a clean checkout.
-- Do not: a CI gate until it is stable; no test hooks in production code.
-- Local: `pnpm ui:capture` (not in CI).
+### TASK-045 — Aggregate and filter edges per level · TODO
+- Blocked by: `TASK-034`
+- Scope: `crates/tess-layout/**`, `packages/webview/**`, `packages/protocol/**`
+- Spec: 04 §7.2; 03 §3.3
+- Do: at Architecture and Package levels roll calls, imports and references up to crate-to-crate or file-to-file aggregates with counts and the weakest confidence; at Module level draw only calls, references, implements, imports and re-exports between visible nodes; fade or hide wires whose on-screen span is tiny. Aggregates are a render layer and are never persisted as base edges.
+- Tests: the tessera workspace at Architecture shows one ribbon per crate dependency with a count; the adapter view at Module drops wires that leave the viewport; no aggregate appears in the graph golden.
+- Done when: the workspace view has one wire per crate pair, not 231 member wires.
+- Do not: base-graph changes.
 
 ### TASK-039 — Open the map as an editor tab · DONE
 - Blocked by: `TASK-030`

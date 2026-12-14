@@ -113,8 +113,8 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 ## Next 3 tasks
 
 - `TASK-043` — Workspace, crate and directory nodes.
+- `TASK-044` — Pack crates and size blocks from labels.
 - `TASK-034` — LOD switching (Architecture through Code).
-- `TASK-035` — Spec reconciliation (10 ledger rows).
 
 ## How to run
 
