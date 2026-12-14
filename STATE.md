@@ -55,6 +55,7 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## In progress
 
+- (none)
 
 ## Blocked
 
@@ -62,6 +63,8 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Known issues
 
+- Code LOD draws the first ≤6 source lines per declaration with muted 1-based gutter numbers in foreground only (no syntax colors, diff bars, AI overlays or selection yet: TASK-009 and later); lines hide when screen line height < 10 px; each level uses its own layout (no shared positions/cross-fade).
+- `fixtures/scene-module.json` stays the Module fixture (38/12); `repo-code.png` and `repo-z1.60.png` both capture the Code scene at 1.6 on the focus declaration. Tessera-repo aggregate counts track source growth (Architecture sum 117 / 11 pairs, Package 64 aggregates / sum 140 as of TASK-047) and tests use the measured values.
 - Cross-crate Rust `use` resolution covers direct paths and target-crate `pub use` re-exports only; glob `pub use m::*` re-exports are not expanded (`shortcut:` in `imports.rs`). Test-module imports remain real base edges (counts include them; tests can be filtered via `filters.tests`/`isTest`). No cross-crate type/call inference or unresolved diagnostics (`TASK-026`). Module/Code scenes hide childless module-file source nodes, so cross-crate wires from non-root module files are not in the Module scene even though graph stats and Architecture aggregates/fan counts include them.
 - Aggregate ribbons have no hover list/expansion, selection or bundling (`04 §7.3` deferred), and Package has no count labels (Architecture only per spec); Architecture/Package count labels hide on collision rather than overlapping. LOD levels are per-level layouts (no shared positions/cross-fade yet); the webview switches by zoom thresholds 0.25/0.55/1.10 with 0.02 hysteresis and by the top-bar tabs / Ctrl-Cmd+1..4; anchors 0.12/0.40/1.00/1.60; capture stills show loaded-subset counts because the standalone harness has no extension totals.
 - `scripts/scene-capture.mjs` (local-only, `pnpm scene:capture`) writes fixed `repo-*` files under `docs/design/screenshots` and `docs/design/ui/repo-zoom.{mp4,webm}`; run the default Tessera capture last so the committed stills are the real repo, not `fixtures/rust-small`. The standalone harness also accepts `?scene=<url>&camera=x,y,zoom` for capture; hosted mode ignores it.
@@ -135,9 +138,9 @@ The engine indexes the first workspace folder on `index/start` (bounded, contain
 
 ## Next 3 tasks
 
-- `TASK-035` — Spec reconciliation (10 ledger rows).
+- `TASK-035` — Spec reconciliation (13 ledger rows).
+- `TASK-032` — TypeScript/JavaScript adapter.
 - `TASK-009` — Hover + selection.
-- `TASK-015` — Trace / Interaction panel.
 
 ## How to run
 

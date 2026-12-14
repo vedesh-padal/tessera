@@ -14,3 +14,16 @@ Verification: `crates/tess-layout/tests/code.rs` (dedent/6-line cap/range-end/UT
 
 Findings: Code declarations that are also containers (struct/enum/trait/union) need per-node extra header height (`LayoutTree::extra_headers`, `header_for`/`inner_for`) so code lines sit above children without overlap. The Code capture camera was updated in `scene-capture.mjs` to center a ticketed code declaration inside the focus crate (instead of crate centre landing in empty space) and Code-band zoom stills (≥1.1, including `repo-z1.60.png`) now use the Code scene; the earlier blank Code frame was a focus/capture issue, not missing code data. Deferred unchanged: selection/hover (`TASK-009`), diff bars, AI overlays, syntax highlighting beyond foreground/muted gutter (09 §5.3).
 Verdict: done. Next: TASK-035.
+
+### Cycle 1 — review (run 46)
+
+**In short**
+- It was asked to make Code level show real source lines in taller code cards.
+- It did: 349 declarations across the Tessera repo carry up to six source lines with absolute gutter numbers; a Code-specific layout sizes the cards without overlap; other levels are untouched.
+- The 1.6× capture shows readable code with line numbers (e.g. `leaf_size` lines 421–426) and no clipped or overlapping cards.
+
+Commits: `2554a81`
+Verified: 91 Rust tests + pnpm tests (webview 25, extension 25, protocol 9, design 5); `gen-protocol --check`; `gen-scene-fixture --check` (38 nodes / 12 edges unchanged); CI 49396396372 and Docs 49396396494 green. Probe: 967 graph nodes / 1866 edges; Architecture 37 nodes / 0 edges / 11 aggregates (sum 117); Package 106 nodes / 0 edges / 64 aggregates (sum 140); Module 936 nodes / 415 edges / 0 aggregates / 0 code cards; Code 936 nodes / 415 edges / 0 aggregates / 349 code cards (function 170, struct 77, method 63, enum 22, constructor 13, type_alias 4), zero code lines on workspace/crate/directory/file/module at any level; sample `walk_children` start line 466 with 6 lines. Viewed `repo-code.png` and `repo-z1.60.png`.
+Findings: no must-fix. Notes — code cards show the first ≤6 lines only with foreground/muted gutters (no syntax colors, diff bars or AI yet per 09 §5.3 scope); lines hide below 10 px screen line height; `repo-code.png` and `repo-z1.60.png` are identical by design (both capture Code at 1.6 on the focus declaration); repo source growth between tasks changed the true TASK-045 aggregate counts (Architecture sum 111→117, Package 60/134→64/140), updated to the measured values; SceneNode gained optional `fileCount`, `density`, `codeStartLine` fields and levels use per-level positions — recorded as spec-debt rows 11–13 for TASK-035.
+Plan delta: docs/notes/spec-debt.md gains rows 11–13; Next 3 updated to TASK-035, TASK-032, TASK-009.
+Verdict: done. Next: TASK-035 (spec reconciliation) or TASK-032 (TypeScript/JavaScript adapter).
