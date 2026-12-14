@@ -13,3 +13,16 @@ Tessera engine probe: index stats 929 nodes / 1763 edges (109 cross-crate `impor
 
 Verified: `cargo test --workspace`, `pnpm test`, `cargo clippy --workspace --all-targets -- -D warnings`, `cargo fmt --all -- --check`, `node scripts/gen-scene-fixture.mjs --check` (rust-small unchanged, 38 nodes / 12 edges), `node scripts/gen-protocol.mjs --check`, `node scripts/check-refs.mjs`, `node scripts/gen-index.mjs --check`, plus the engine probe above. No new dependencies; `tess-core` untouched. `Module` scene shows the visible subset of cross-crate wires (8 imports total, 7 cross-crate from crate-root files); non-root module-file source nodes are hidden by the existing childless-file rule while graph/Architecture counts include all 109. Deferred/shortcut: glob `pub use m::*` re-export expansion (`shortcut:` in `imports.rs`), cross-crate type/call inference beyond `use` edges, unresolved diagnostics (`TASK-026`), edge aggregation (`TASK-045`).
 Verdict: done. Next: TASK-045.
+
+### Cycle 1 — review (run 43)
+
+**In short**
+- It was asked to connect workspace crates in the Rust graph by resolving `use` statements that name another crate.
+- It did: 109 cross-crate import edges across 11 crate pairs appear with evidence and resolved confidence; external imports produce no edges; 7 of 18 Architecture crates now show dependency counts.
+- Remaining copy issue folded into edge aggregation: the card says `42 deps` where it means 42 import relationships, not 5 dependent crates.
+
+Commits: `7935162`
+Verified: 81 Rust tests, pnpm tests, `gen-scene-fixture --check` (rust-small unchanged 38/12), CI 49387101966 and Docs 49387102058 green. Engine probe: 929 graph nodes / 1763 edges; Architecture 37 nodes, crates with non-zero fanIn/fanOut = 7 of 18 (`tess-core` in 51, `tess-daemon` out 42, `tess-lang-rust` in 10 / out 32, `tess-layout` in 3 / out 27, `tess-protocol` in 39 / out 6, `tess-graph` in 5 / out 2, `tess-workspace` in 1); Package scene 104 nodes / 1 wire / 0 aggregates; Module 899 nodes / 385 wires (references 127, calls 250, imports 8). Fixture `fixtures/rust-workspace` golden covers simple/alias/brace/nested/self/glob/`pub use`/target re-export alias/unresolved/external.
+Findings: no must-fix. Notes — Architecture card `X deps` currently prints `fanIn + fanOut` style edge counts (e.g. `tess-daemon` 42 vs 5 crate dependencies); TASK-045 derives distinct crates from aggregates and fixes `1 files`. Module scene shows only 8 imports because childless files are hidden in Module; Architecture metrics correctly use the full graph (109 edges). Loop log says run 1 instead of run 43 (cosmetic).
+Plan delta: TASK-045 wording updated for count = sum of contributing `edge.count`, skip self-container aggregates, distinct-dependency card counts and pluralization; scope adds `scripts/scene-capture.mjs`.
+Verdict: done. Next: TASK-045.
