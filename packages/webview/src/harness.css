@@ -158,3 +158,11 @@ body {
 .canvas canvas {
   display: block;
 }
+
+/* 09 §7: narrow map headers keep the title and LOD, not the counts or hint. */
+@media (max-width: 699px) {
+  .topbar__meta,
+  .topbar__hint {
+    display: none;
+  }
+}

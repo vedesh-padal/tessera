@@ -27,8 +27,9 @@
     }
   },
   "activationEvents": [
-    "onView:tessera.map",
     "onView:tessera.scopes",
+    "onView:tessera.overlays",
+    "onView:tessera.index",
     "onCommand:tessera.openMap",
     "onCommand:tessera.traceSelection",
     "workspaceContains:**/Cargo.toml",
@@ -50,7 +51,6 @@
     },
     "views": {
       "tessera": [
-        { "id": "tessera.map", "name": "Map", "type": "webview" },
         { "id": "tessera.scopes", "name": "Scopes" },
         { "id": "tessera.overlays", "name": "Overlays" },
         { "id": "tessera.index", "name": "Index" }

@@ -5,7 +5,10 @@ import * as vscode from "vscode";
 
 import { PROTOCOL_VERSION } from "./engine/client.js";
 import { spawnEngine, type EngineProcess } from "./engine/stdio.js";
-import { MapViewProvider } from "./webview/map-view.js";
+import { MapPanel } from "./webview/map-panel.js";
+import { MapWebview } from "./webview/map-webview.js";
+import { StubTreeProvider } from "./webview/stub-tree.js";
+import { STUB_VIEWS } from "./webview/stub-views.js";
 
 let engine: EngineProcess | undefined;
 let enginePromise: Promise<EngineProcess | undefined> | undefined;
@@ -31,21 +34,16 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     return enginePromise;
   };
 
-  const provider = new MapViewProvider(context, ensureEngine, output);
+  const webview = new MapWebview(context, ensureEngine, output);
+  const panel = new MapPanel(webview, context.extensionUri);
   context.subscriptions.push(
-    provider,
-    vscode.window.registerWebviewViewProvider("tessera.map", provider, {
-      webviewOptions: { retainContextWhenHidden: false },
-    }),
-    vscode.window.onDidChangeActiveColorTheme(() => provider.refreshTheme()),
-    vscode.commands.registerCommand("tessera.openMap", async () => {
-      try {
-        await vscode.commands.executeCommand("tessera.map.focus");
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        void vscode.window.showErrorMessage(`Tessera: could not open the map: ${message}`);
-      }
-    }),
+    webview,
+    panel,
+    vscode.window.onDidChangeActiveColorTheme(() => webview.refreshTheme()),
+    vscode.commands.registerCommand("tessera.openMap", () => panel.reveal()),
+    ...STUB_VIEWS.map((view) =>
+      vscode.window.registerTreeDataProvider(view.id, new StubTreeProvider(view)),
+    ),
   );
 }
 

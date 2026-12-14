@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Renders the built harness at 1280×800 in three themes and writes the screenshots.
+// Renders the built harness at 1280×800 in three themes plus a 480×800 narrow
+// dark shot, then writes docs/design/screenshots.
 //
 //   pnpm -C packages/webview build
 //   node scripts/screenshot.ts
 //
-// Fails when a theme is missing a --vscode-* variable or the canvas is blank.
+// Fails when a theme is missing a --vscode-* variable, the canvas is blank, or
+// the narrow header still shows the stats/hint.
 
 import { existsSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -16,7 +18,12 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = join(root, "packages", "webview", "dist");
 const outDir = join(root, "docs", "design", "screenshots");
 
-const THEMES = ["light", "dark", "hc"] as const;
+const SHOTS = [
+  { theme: "light", width: 1280, height: 800, file: "module-light.png" },
+  { theme: "dark", width: 1280, height: 800, file: "module-dark.png" },
+  { theme: "hc", width: 1280, height: 800, file: "module-hc.png" },
+  { theme: "dark", width: 480, height: 800, file: "module-dark-narrow.png", narrow: true },
+] as const;
 const VSCODE_VARS = [
   "--vscode-editor-background",
   "--vscode-sideBar-background",
@@ -46,9 +53,11 @@ mkdirSync(outDir, { recursive: true });
 
 const browser = await chromium.launch({ args: ["--allow-file-access-from-files"] });
 try {
-  for (const theme of THEMES) {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    await page.goto(`${pathToFileURL(join(dist, "index.html")).href}?theme=${theme}`);
+  for (const shot of SHOTS) {
+    const page = await browser.newPage({
+      viewport: { width: shot.width, height: shot.height },
+    });
+    await page.goto(`${pathToFileURL(join(dist, "index.html")).href}?theme=${shot.theme}`);
     await page.waitForFunction(() => window.__TESSERA_READY__ === true, null, {
       timeout: 15_000,
     });
@@ -61,7 +70,23 @@ try {
       VSCODE_VARS,
     );
     if (missing.length > 0) {
-      throw new Error(`${theme}: undefined variables ${missing.join(", ")}`);
+      throw new Error(`${shot.file}: undefined variables ${missing.join(", ")}`);
+    }
+
+    if (shot.narrow === true) {
+      const hidden = await page.evaluate(() => {
+        const meta = document.querySelector(".topbar__meta");
+        const hint = document.querySelector(".topbar__hint");
+        return (
+          meta !== null &&
+          hint !== null &&
+          getComputedStyle(meta).display === "none" &&
+          getComputedStyle(hint).display === "none"
+        );
+      });
+      if (!hidden) {
+        throw new Error(`${shot.file}: the narrow header still shows stats or the hint`);
+      }
     }
 
     const result = await page.evaluate(() => {
@@ -100,22 +125,22 @@ try {
       };
     });
 
-    if (result.rootTheme !== theme) {
-      throw new Error(`${theme}: data-theme is ${String(result.rootTheme)}`);
+    if (result.rootTheme !== shot.theme) {
+      throw new Error(`${shot.file}: data-theme is ${String(result.rootTheme)}`);
     }
     if (!result.stats || result.stats.nodes !== 35 || result.stats.edges !== 12) {
-      throw new Error(`${theme}: the scene did not report 35 nodes / 12 wires`);
+      throw new Error(`${shot.file}: the scene did not report 35 nodes / 12 wires`);
     }
     if (result.colors < 20) {
-      throw new Error(`${theme}: the canvas looks blank (${result.colors} sampled colors)`);
+      throw new Error(`${shot.file}: the canvas looks blank (${result.colors} sampled colors)`);
     }
     if (result.changed / result.total < 0.05) {
       throw new Error(
-        `${theme}: the canvas looks blank (${result.changed}/${result.total} non-background pixels)`,
+        `${shot.file}: the canvas looks blank (${result.changed}/${result.total} non-background pixels)`,
       );
     }
 
-    const path = join(outDir, `module-${theme}.png`);
+    const path = join(outDir, shot.file);
     await page.screenshot({ path });
     console.log(
       `Wrote ${path} (${result.colors} colors, ${Math.round((result.changed / result.total) * 100)}% covered)`,

@@ -66,15 +66,23 @@ test("the committed scene fixture is the engine's Module scene", () => {
   );
 });
 
-test("the three committed screenshots are 1280×800 and not empty", () => {
+test("the three wide screenshots are 1280×800 and not empty", () => {
   for (const theme of ["light", "dark", "hc"]) {
-    const path = join(root, "docs", "design", "screenshots", `module-${theme}.png`);
-    assert.ok(existsSync(path), `missing ${path}; run node scripts/screenshot.ts`);
-    assert.ok(statSync(path).size > 10_000, `${path} is suspiciously small`);
-
-    const png = readFileSync(path);
-    assert.equal(png.toString("ascii", 12, 16), "IHDR", `${path} is not a PNG`);
-    assert.equal(png.readUInt32BE(16), 1280, `${path} is not 1280 px wide`);
-    assert.equal(png.readUInt32BE(20), 800, `${path} is not 800 px tall`);
+    assertScreenshot(`module-${theme}.png`, 1280, 800);
   }
 });
+
+test("the narrow dark screenshot is 480×800", () => {
+  assertScreenshot("module-dark-narrow.png", 480, 800);
+});
+
+function assertScreenshot(file, width, height) {
+  const path = join(root, "docs", "design", "screenshots", file);
+  assert.ok(existsSync(path), `missing ${path}; run node scripts/screenshot.ts`);
+  assert.ok(statSync(path).size > 10_000, `${path} is suspiciously small`);
+
+  const png = readFileSync(path);
+  assert.equal(png.toString("ascii", 12, 16), "IHDR", `${path} is not a PNG`);
+  assert.equal(png.readUInt32BE(16), width, `${path} is not ${width} px wide`);
+  assert.equal(png.readUInt32BE(20), height, `${path} is not ${height} px tall`);
+}

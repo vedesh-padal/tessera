@@ -337,11 +337,11 @@ dependencies = [
 
 [[package]]
 name = "tess-cli"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-core"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "schemars",
@@ -350,7 +350,7 @@ dependencies = [
 
 [[package]]
 name = "tess-daemon"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "serde_json",
  "tess-graph",
@@ -361,30 +361,30 @@ dependencies = [
 
 [[package]]
 name = "tess-diff"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-graph"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "tess-core",
 ]
 
 [[package]]
 name = "tess-lang-go"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-lang-java"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-lang-python"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-lang-rust"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "tess-core",
  "tess-graph",
@@ -394,11 +394,11 @@ dependencies = [
 
 [[package]]
 name = "tess-lang-typescript"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-layout"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "blake3",
  "rand_chacha",
@@ -410,15 +410,15 @@ dependencies = [
 
 [[package]]
 name = "tess-mcp"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-parse"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-protocol"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "schemars",
  "serde",
@@ -428,19 +428,19 @@ dependencies = [
 
 [[package]]
 name = "tess-resolve"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-semantic"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-store"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tess-workspace"
-version = "0.0.0"
+version = "0.1.0"
 
 [[package]]
 name = "tree-sitter"
